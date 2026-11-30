@@ -5,9 +5,6 @@
     <title>{{ $project->name }} - {{ $event->title }} program</title>
     <style>
         @include('pdf.partials.company-program-styles')
-        .summary { margin:12px 0; width:100%; border-collapse:collapse; }
-        .summary td { width:33.33%; padding:5px 10px 5px 0; border-bottom:1px solid {{ $company['pdf_palette']['line'] }}; vertical-align:top; }
-        .value { margin-top:4px; font-size:14px; }
         .section { margin-top: 18px; }
         .journey-art { text-align:center; }
         .journey-art img { width:85%; }
@@ -41,38 +38,11 @@
     </header>
 
     <section class="section">
-        <h2>{{ $event->title }}</h2>
+        @include('pdf.partials.appointment-heading')
         @if ($event->description)
             <p>{{ $event->description }}</p>
         @endif
     </section>
-
-    <table class="summary">
-        <tr>
-            <td>
-                <div class="label">Start</div>
-                <div class="value">
-                    {{ $event->starts_at->format('F j, Y') }}
-                    @if (! $event->is_all_day)
-                        · {{ $project->formatTimeForDisplay($event->starts_at) }}
-                    @endif
-                </div>
-            </td>
-            <td>
-                <div class="label">End</div>
-                <div class="value">
-                    {{ ($event->ends_at ?: $event->starts_at)->format('F j, Y') }}
-                    @if (! $event->is_all_day)
-                        · {{ $project->formatTimeForDisplay($event->ends_at ?: $event->starts_at) }}
-                    @endif
-                </div>
-            </td>
-            <td>
-                <div class="label">Timing</div>
-                <div class="value">{{ $event->is_all_day ? 'All day' : 'Timed event' }}</div>
-            </td>
-        </tr>
-    </table>
 
     <section class="section">
         <div class="program">{!! $event->program_html !!}</div>

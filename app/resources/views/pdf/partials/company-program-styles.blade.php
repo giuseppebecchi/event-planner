@@ -38,3 +38,13 @@ a { color:{{ $company['pdf_palette']['primary'] }}; text-decoration:none; }
 .notes-label,.label { font-family:PdfCinzel,serif; font-size:9px; letter-spacing:1px; color:{{ $company['pdf_palette']['accent'] }}; }
 .notes { font-size:13px; margin:5px 0 12px; }
 .generated { margin-top:22px; font-size:9px; color:{{ $company['pdf_palette']['accent'] }}; }
+.event-heading { page-break-inside:avoid; }
+.appointment-title { font-size:25px; line-height:34px; letter-spacing:.8px; border-left:3px solid {{ $company['pdf_palette']['accent'] }}; padding-left:12px; margin:0 0 14px; }
+.appointment-schedule { width:100%; border-collapse:collapse; margin:0 0 16px; border-top:1px solid {{ $company['pdf_palette']['line'] }}; border-bottom:1px solid {{ $company['pdf_palette']['line'] }}; }
+.appointment-schedule td { padding:9px 0; vertical-align:top; }
+.appointment-date-cell { width:57%; }
+.appointment-schedule .appointment-time-cell { width:43%; padding-left:16px; border-left:1px solid {{ $company['pdf_palette']['line'] }}; }
+.schedule-label { font-family:PdfCinzel,serif; font-size:9px; line-height:14px; letter-spacing:1px; color:{{ $company['pdf_palette']['primary'] }}; }
+.schedule-date { font-family:PdfBody,serif; font-size:18px; line-height:25px; font-weight:bold; color:{{ $company['pdf_palette']['primary'] }}; margin-top:4px; }
+.schedule-time { font-family:PdfBody,serif; font-size:21px; line-height:27px; font-weight:bold; color:{{ $company['pdf_palette']['primary'] }}; margin-top:4px; }
+.schedule-until { font-size:15px; line-height:22px; }
