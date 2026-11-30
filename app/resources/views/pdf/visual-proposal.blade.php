@@ -108,6 +108,7 @@
         .rich p { margin: 0; }
         .rich ul, .rich ol { margin: 0; padding-left: 4mm; }
         .conditions-copy, .planning-copy { white-space:normal; }
+        .planning-copy { font-size:10px; line-height:1.18; }
         .conditions-copy p, .conditions-copy ul, .conditions-copy ol { margin:0 0 3.3mm; }
         .planning-copy p, .planning-copy ul, .planning-copy ol { margin:0 0 3.3mm; }
         @if ($preview)
@@ -148,7 +149,7 @@
         <div data-edit="planning_service" data-limit="154" class="body-copy rich planning-copy" style="left: 9mm; top: 48mm; width: 76mm;">{!! $rich['planning_service'] !!}</div>
 
         <img class="photo" data-edit="images.table_cypress" src="{{ $images['table_cypress'] }}" style="left: 108mm; top: 4.6mm; width: 82mm; height: 118.5mm;">
-        <div data-edit="planning_service_right" data-limit="77" class="body-copy rich planning-copy" style="left: 105mm; top: 129mm; width: 87mm; font-size: 9px; line-height: 1.12;">{!! $rich['planning_service_right'] !!}</div>
+        <div data-edit="planning_service_right" data-limit="77" class="body-copy rich planning-copy" style="left: 105mm; top: 129mm; width: 87mm;">{!! $rich['planning_service_right'] !!}</div>
 
         <div class="offer-box box-blue" style="left: 203mm; top: 7.5mm; width: 75mm; height: 64mm;">
             <div data-edit="proposal_title" class="title offer-title rich">{!! $rich['proposal_title'] !!}</div>
