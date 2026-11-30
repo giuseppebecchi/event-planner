@@ -19,9 +19,9 @@ class ConsecutiveProjectEventsTest extends TestCase
     private function event(Project $project, string $start, ?string $end = null, array $attributes = []): ProjectEvent
     {
         return $project->projectEvents()->create(array_merge([
-            'title' => 'Tasting ' . $start,
-            'starts_at' => $start . ' 09:00:00',
-            'ends_at' => ($end ?: $start) . ' 17:00:00',
+            'title' => 'Tasting '.$start,
+            'starts_at' => $start.' 09:00:00',
+            'ends_at' => ($end ?: $start).' 17:00:00',
             'is_all_day' => false,
             'program_html' => '<h3>Menu</h3><p>Seasonal dishes.</p>',
         ], $attributes));
@@ -118,6 +118,7 @@ class ConsecutiveProjectEventsTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $response->getContent());
 
         $html = view('pdf.project-events-program', [
+            'company' => app(\App\Support\CompanyProfile::class)->forProject($project),
             'project' => $project,
             'events' => app(ConsecutiveProjectEvents::class)->forEvent($anchor),
             'startsAt' => $first->starts_at,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Filament\Resources\ProjectResource;
 use App\Models\Project;
 use App\Models\ProjectEvent;
+use App\Support\CompanyProfile;
 use App\Support\ConsecutiveProjectEvents;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
@@ -28,6 +29,7 @@ class ProjectEventsProgramPdfController extends Controller
             'startsAt' => $startsAt,
             'endsAt' => $endsAt,
             'generatedAt' => now(),
+            'company' => app(CompanyProfile::class)->forProject($project),
         ])->setPaper('a4', 'portrait')->download(sprintf(
             '%s-program-%s-%s.pdf',
             Str::slug($project->name) ?: 'project',

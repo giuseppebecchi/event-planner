@@ -404,6 +404,43 @@ visibili da completare. Sono disponibili anche `[REGION]`, `[VENUE]` e `[COUPLE]
 I file sostituiti non vengono eliminati automaticamente, perché potrebbero essere
 ancora utilizzati da altre proposte o modelli.
 
+### Profilo aziendale e PDF appuntamenti
+
+In **Setup → Configs → Company information** sono modificabili ragione sociale,
+indirizzo, logo PNG/JPEG, email, telefono, WhatsApp, note di contatto e canali social
+(nome e URL). Le note usano `[WHATSAPP]` per riportare automaticamente il numero
+configurato. Le impostazioni sono salvate come record `company-*` nella tabella
+`configs`, senza modificare i valori già esistenti come la firma dei contratti.
+
+La sezione **PDF style** gestisce la palette (Olive & champagne, Dusty rose,
+Coastal blue oppure colori personalizzati), l'header illustrato degli appuntamenti
+e la frase introduttiva. I colori sono salvati centralmente e applicati a testi,
+titoli, sfondi, separatori e contatti dei PDF appuntamenti. L'illustrazione iniziale
+è in `public/images/pdf/events-header-watercolor.png`; il prompt di generazione è
+in `resources/artwork/events-header-watercolor.prompt.txt`. Il seeder ne copia una
+versione in `storage/app/public/configs` senza sostituire header già personalizzati.
+I font Great Vibes, Cinzel e Halant sono incorporati dai file locali in
+`public/fonts/pdf`, con le relative licenze; non dipendono dal caricamento di font
+esterni durante il download del PDF. I PDF legacy delle proposte rimangono esclusi
+da questa nuova grafica per preservare i documenti già inviati.
+
+Per inizializzare i valori esistenti e il logo già usato nelle proposte:
+
+```sh
+docker compose exec -T app php artisan db:seed --class=CompanyProfileSeeder --force
+```
+
+Il seeder è idempotente e non sovrascrive personalizzazioni. I due PDF del calendario
+(evento singolo e programma consecutivo) leggono questi dati ad ogni download:
+intestazione e contatti si ripetono sulle pagine, con collegamento WhatsApp e social.
+I dati degli appuntamenti e le proposte/contratti esistenti non vengono modificati.
+
+`CompanyProfile::forProject()` è il punto unico di risoluzione per i documenti:
+attualmente usa il profilo globale; la futura associazione progetto–azienda e
+l'isolamento dei dati richiederanno una modifica dedicata, senza dover distribuire
+informazioni aziendali fisse nei template PDF. Le proposte mantengono per ora il
+proprio branding, come previsto per la successiva integrazione dei social.
+
 ### Backup automatici (Spatie Laravel Backup 9)
 
 Il backup comprende MySQL e gli allegati in `storage/app/public`. Codice, dipendenze,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\ProjectEvent;
+use App\Support\CompanyProfile;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
 
@@ -18,6 +19,7 @@ class ProjectEventProgramPdfController extends Controller
             'project' => $project,
             'event' => $event,
             'generatedAt' => now(),
+            'company' => app(CompanyProfile::class)->forProject($project),
         ])->setPaper('a4', 'portrait');
 
         return $pdf->download($this->filename($project, $event));
@@ -31,6 +33,6 @@ class ProjectEventProgramPdfController extends Controller
             'program',
         ])->filter()->implode(' ');
 
-        return (Str::slug($name) ?: 'event-program') . '.pdf';
+        return (Str::slug($name) ?: 'event-program').'.pdf';
     }
 }

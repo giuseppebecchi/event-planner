@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ChecklistSeeder::class,
             ConfigSeeder::class,
+            CompanyProfileSeeder::class,
             TemplateSeeder::class,
         ]);
     }

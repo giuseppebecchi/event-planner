@@ -4,31 +4,26 @@
     <meta charset="utf-8">
     <title>{{ $project->name }} - Event program</title>
     <style>
-        @page { margin: 36px 40px; }
-        body { font-family: DejaVu Sans, sans-serif; color: #2d2a26; font-size: 11px; line-height: 1.55; }
-        h1 { margin: 0; font-size: 25px; }
-        h2 { margin: 0 0 8px; font-size: 18px; color: #2e4a62; }
-        h3 { margin: 14px 0 7px; font-size: 13px; }
-        p { margin: 0 0 8px; }
-        .header { padding-bottom: 16px; border-bottom: 2px solid #2e4a62; }
-        .meta { margin-top: 6px; color: #746d66; }
-        .event { margin-top: 24px; }
+        @include('pdf.partials.company-program-styles')
+        .event { margin-top:28px; }
+        .event + .event { padding-top:22px; border-top:1px solid {{ $company['pdf_palette']['line'] }}; }
         .event-heading { page-break-inside: avoid; }
-        .timing { margin: 12px 0; padding: 10px; background: #fbf8f4; border: 1px solid #e4ddd5; }
-        .program { padding: 14px 16px; border: 1px solid #e4ddd5; background: #fffdfa; }
-        .program ul, .program ol { margin-top: 6px; padding-left: 20px; }
-        .program li { margin-bottom: 4px; }
-        .notes { margin-bottom: 12px; }
-        .generated { margin-top: 20px; color: #91877d; font-size: 9px; }
+        .timing { margin:6px 0 12px; font-size:13px; color:{{ $company['pdf_palette']['primary'] }}; }
     </style>
 </head>
 <body>
-    <header class="header">
+    @include('pdf.partials.company-program-branding')
+    @include('pdf.partials.events-illustration')
+    <header class="journey-header">
+        @if ($company['events_heading'])
+            <div class="journey-script">{{ $company['events_heading'] }}</div>
+        @endif
         <h1>{{ $project->name }}</h1>
         <div class="meta">Event program from {{ $startsAt->format('F j, Y') }} to {{ $endsAt->format('F j, Y') }}</div>
         @if ($project->coupleNames())
             <div class="meta">{{ $project->coupleNames() }}</div>
         @endif
+        <div class="journey-rule"></div>
     </header>
 
     @foreach ($events as $event)
@@ -44,7 +39,7 @@
                 </div>
             </div>
             @if (filled($event->description))
-                <h3>Notes</h3>
+                <div class="notes-label">Notes</div>
                 <div class="notes">{!! nl2br(e($event->description)) !!}</div>
             @endif
             @if (filled($event->program_html))
@@ -53,6 +48,5 @@
         </section>
     @endforeach
 
-    <div class="generated">Generated on {{ $generatedAt->format('F j, Y \a\t H:i') }}</div>
 </body>
 </html>
