@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ConfigResource\Pages;
 use App\Models\Config;
+use App\Support\PdfPalettes;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -13,8 +14,8 @@ use Filament\Forms\Components;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -82,6 +83,12 @@ class ConfigResource extends Resource
                         ->downloadable()
                         ->columnSpanFull()
                         ->visible(fn (callable $get): bool => $get('type') === Config::TYPE_IMAGE),
+                    Components\ColorPicker::make('color_value')->label('Color')->required()
+                        ->rules(['regex:/^#[0-9A-Fa-f]{6}$/'])
+                        ->visible(fn (callable $get): bool => $get('type') === Config::TYPE_COLOR),
+                    Components\Radio::make('palette_value')->label('Palette')->required()->columns(2)->columnSpanFull()
+                        ->options(fn (?Config $record) => PdfPalettes::options($record?->text))
+                        ->visible(fn (callable $get): bool => $get('type') === Config::TYPE_PALETTE),
                 ]),
         ]);
     }
@@ -92,25 +99,19 @@ class ConfigResource extends Resource
             ->defaultSort('label')
             ->columns([
                 TextColumn::make('label')
-                    ->searchable()
+                    ->label('Title')
+                    ->searchable(['label', 'slug'])
+                    ->tooltip(fn (Config $record): string => $record->slug)
                     ->sortable(),
-                TextColumn::make('slug')
-                    ->searchable()
-                    ->copyable(),
                 TextColumn::make('type')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => Config::TYPE_OPTIONS[$state] ?? $state),
-                TextColumn::make('text')
-                    ->limit(80)
-                    ->toggleable(),
-                ImageColumn::make('img')
-                    ->label('Image')
-                    ->disk('public')
-                    ->height(48)
+                ViewColumn::make('value')->label('Value')->view('filament.configs.value')
                     ->toggleable(),
                 TextColumn::make('updated_at')
                     ->dateTime('d/m/Y H:i')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->recordActions([
                 EditAction::make(),

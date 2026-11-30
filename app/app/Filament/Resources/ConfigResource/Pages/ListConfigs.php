@@ -4,12 +4,13 @@ namespace App\Filament\Resources\ConfigResource\Pages;
 
 use App\Filament\Resources\ConfigResource;
 use App\Support\CompanyProfile;
+use App\Support\PdfPalettes;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -57,8 +58,8 @@ class ListConfigs extends ListRecords
                             ]),
                     ]),
                     Section::make('PDF style')->columns(2)->schema([
-                        Select::make('pdf_palette.preset')->label('Colour palette')
-                            ->options(['olive' => 'Olive & champagne', 'rose' => 'Dusty rose', 'coastal' => 'Coastal blue', 'custom' => 'Custom'])
+                        Radio::make('pdf_palette.preset')->label('Colour palette')->columns(2)
+                            ->options(fn () => [...PdfPalettes::options(), 'custom' => 'Custom colours'])
                             ->required()->live()->columnSpanFull()
                             ->afterStateUpdated(function (?string $state, callable $set): void {
                                 foreach (CompanyProfile::PDF_PALETTES[$state] ?? [] as $key => $color) {
@@ -67,6 +68,7 @@ class ListConfigs extends ListRecords
                             }),
                         ...collect(['primary' => 'Headings', 'accent' => 'Accents', 'ink' => 'Text', 'paper' => 'Page background', 'line' => 'Fine lines'])
                             ->map(fn ($label, $key) => ColorPicker::make('pdf_palette.'.$key)->label($label)->required()
+                                ->visible(fn (callable $get): bool => $get('pdf_palette.preset') === 'custom')
                                 ->rules(['regex:/^#[0-9A-Fa-f]{6}$/'])->live(onBlur: true)
                                 ->afterStateUpdated(fn (callable $set) => $set('pdf_palette.preset', 'custom')))->values()->all(),
                         FileUpload::make('events_header')->label('Events PDF header image')->disk('public')->directory('configs')->image()

@@ -35,7 +35,7 @@ class CompanyProfileSeeder extends Seeder
         foreach (CompanyProfile::FIELDS as $key => [$slug, $label]) {
             $isImage = in_array($key, CompanyProfile::IMAGE_FIELDS, true);
             Config::firstOrCreate(['slug' => $slug], ['label' => $label,
-                'type' => $isImage ? Config::TYPE_IMAGE : Config::TYPE_TEXT,
+                'type' => $isImage ? Config::TYPE_IMAGE : ($key === 'pdf_palette' ? Config::TYPE_PALETTE : Config::TYPE_TEXT),
                 'img' => $isImage ? $defaults[$key] : null,
                 'text' => $isImage ? null : $defaults[$key]]);
         }

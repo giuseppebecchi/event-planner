@@ -25,11 +25,7 @@ class CompanyProfile
 
     public const IMAGE_FIELDS = ['logo', 'events_header'];
 
-    public const PDF_PALETTES = [
-        'olive' => ['primary' => '#59634C', 'accent' => '#B59A62', 'ink' => '#47453F', 'paper' => '#FFFDF8', 'line' => '#E3DCCB'],
-        'rose' => ['primary' => '#8B6870', 'accent' => '#B39779', 'ink' => '#514347', 'paper' => '#FFFBF9', 'line' => '#EADBD6'],
-        'coastal' => ['primary' => '#536E7A', 'accent' => '#B89D73', 'ink' => '#414E53', 'paper' => '#FCFDFC', 'line' => '#DCE4E2'],
-    ];
+    public const PDF_PALETTES = PdfPalettes::COLORS;
 
     public function settings(): array
     {
@@ -57,7 +53,7 @@ class CompanyProfile
                 }
                 $isImage = in_array($key, self::IMAGE_FIELDS, true);
                 Config::updateOrCreate(['slug' => $slug], ['label' => $label,
-                    'type' => $isImage ? Config::TYPE_IMAGE : Config::TYPE_TEXT,
+                    'type' => $isImage ? Config::TYPE_IMAGE : ($key === 'pdf_palette' ? Config::TYPE_PALETTE : Config::TYPE_TEXT),
                     'img' => $isImage ? $value : null, 'text' => $isImage ? null : $value]);
             }
         });

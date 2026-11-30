@@ -413,7 +413,7 @@ configurato. Le impostazioni sono salvate come record `company-*` nella tabella
 `configs`, senza modificare i valori già esistenti come la firma dei contratti.
 
 La sezione **PDF style** gestisce la palette (Olive & champagne, Dusty rose,
-Coastal blue oppure colori personalizzati), l'header illustrato degli appuntamenti
+Coastal blue, Tuscan terracotta, Plum & lavender oppure colori personalizzati), l'header illustrato degli appuntamenti
 e la frase introduttiva. I colori sono salvati centralmente e applicati a testi,
 titoli, sfondi, separatori e contatti dei PDF appuntamenti. L'illustrazione iniziale
 è in `public/images/pdf/events-header-watercolor.png`; il prompt di generazione è
@@ -423,6 +423,15 @@ I font Great Vibes, Cinzel e Halant sono incorporati dai file locali in
 `public/fonts/pdf`, con le relative licenze; non dipendono dal caricamento di font
 esterni durante il download del PDF. I PDF legacy delle proposte rimangono esclusi
 da questa nuova grafica per preservare i documenti già inviati.
+
+La risorsa Configs supporta i tipi **Text**, **Image**, **Color** e **Palette**.
+Color usa un picker RGB esadecimale; Palette propone cinque schede con campioni
+visivi, definiti una sola volta in `PdfPalettes`. Anche la tabella mostra i colori
+al posto del JSON. I valori restano nella colonna `text`: un esadecimale per Color,
+la palette con preset e ruoli colore per Palette. La migrazione converte soltanto
+il tipo della configurazione `company-pdf-palette`, mantenendone intatti i valori.
+Eventuali palette personalizzate preesistenti si possono conservare senza dover
+scegliere uno dei nuovi preset.
 
 Per inizializzare i valori esistenti e il logo già usato nelle proposte:
 
