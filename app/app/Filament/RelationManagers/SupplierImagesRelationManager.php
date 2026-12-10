@@ -40,6 +40,8 @@ class SupplierImagesRelationManager extends RelationManager
                 ->directory('suppliers/images')
                 ->image()
                 ->imageEditor()
+                ->imageEditorAspectRatios([null, '2:3', '3:2', '1:1'])
+                ->helperText('Venue proposals show the full image without automatic cropping. Use the image editor for a custom crop: portrait, landscape or square.')
                 ->openable()
                 ->downloadable()
                 ->required(),
@@ -66,7 +68,8 @@ class SupplierImagesRelationManager extends RelationManager
                 ImageColumn::make('image_path')
                     ->label('Image')
                     ->disk('public')
-                    ->square(),
+                    ->imageSize(200)
+                    ->extraImgAttributes(['style' => 'object-fit: contain;']),
                 TextColumn::make('title')
                     ->placeholder('Untitled')
                     ->searchable(),

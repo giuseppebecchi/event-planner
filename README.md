@@ -523,3 +523,21 @@ MySQL Docker. Per un database esterno con CA verificata adeguare
 - Il servizio `node` serve per sviluppo. In produzione è preferibile usare `make npm-build` e avviare con `make up-prod`.
 - Se metti il progetto dietro reverse proxy HTTPS, imposta `APP_URL` con `https://...` e configura il proxy verso `http://127.0.0.1:8080`.
 - Le credenziali database non vanno committate: `.env` e `app/.env` sono ignorati da Git.
+
+## Design delle proposte venue
+
+Nella scheda della venue, il tab **Proposal Design** permette di scegliere tra
+tre foto orizzontali, due orizzontali grandi, quattro verticali in griglia 2×2
+oppure due orizzontali e due verticali sfalsate. Trascinare le foto dalla galleria
+nei riquadri dell'anteprima, oppure selezionare un riquadro e cliccare una foto.
+Trascinando una foto in un riquadro già occupato le due foto vengono scambiate.
+Ogni modifica viene salvata automaticamente e applicata ai successivi PDF della venue.
+In ogni riquadro **Cover** (predefinito) riempie lo spazio con un ritaglio centrale;
+**Fit** mostra la foto intera. Lo sfondo si sceglie con il radio sotto una foto o
+trascinandola nella zona **Drop background here** dell'anteprima.
+
+Layout, ID delle foto, modalità Fit/Cover e sfondo sono salvati nel campo JSON nullable
+`suppliers.loc_proposal_design`. Le immagini originali e il loro ordine nella
+fotogallery non cambiano. Le venue senza design salvato mantengono la disposizione
+automatica. L'anteprima usa gli stessi riquadri e lo stesso adattamento delle foto
+del PDF; note e importi specifici della coppia vengono aggiunti durante l'export.

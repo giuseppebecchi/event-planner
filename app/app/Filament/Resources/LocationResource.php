@@ -548,7 +548,10 @@ class LocationResource extends Resource
 
     public static function getRelations(): array
     {
-        return SupplierResourceSupport::assetRelations();
+        return [
+            ...SupplierResourceSupport::assetRelations(),
+            \App\Filament\RelationManagers\VenueProposalDesignRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

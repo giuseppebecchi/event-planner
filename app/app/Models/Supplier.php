@@ -61,6 +61,7 @@ class Supplier extends Model
     ];
 
     protected $fillable = [
+        'loc_proposal_design',
         'name',
         'website',
         'company_name',
@@ -149,6 +150,7 @@ class Supplier extends Model
     ];
 
     protected $casts = [
+        'loc_proposal_design' => 'array',
         'additional_contacts' => 'array',
         'loc_latitude' => 'decimal:7',
         'loc_longitude' => 'decimal:7',

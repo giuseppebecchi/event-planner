@@ -209,6 +209,29 @@
             width: 115.6mm;
             height: 47.6mm;
         }
+        .venue-photo {
+            box-sizing: content-box;
+            position: absolute;
+            padding: 1mm;
+            border: 0.5mm solid #d6cec3;
+            background: #fff;
+        }
+        .venue-photo img { display: block; }
+        .conditions-card {
+            position: absolute;
+            left: 15mm;
+            top: 14mm;
+            width: 267mm;
+            padding: 7mm 8mm;
+        }
+        .condition { margin: 0 0 4mm; }
+        .condition-text { margin: 0; line-height: 4.8mm; }
+        .conditions-page .footer { color: #5f5953; }
+        .facts a { color: #2e4a62; text-decoration: none; }
+        @if ($previewOnly)
+            /* Match Dompdf, which does not apply min-height to the content card. */
+            .content-card { min-height: 0; }
+        @endif
         .empty-image {
             width: 100%;
             height: 100%;
@@ -229,6 +252,7 @@
     </style>
 </head>
 <body>
+    @if (! $previewOnly)
     <section class="page">
         @if ($coverBackground)
             <img class="cover-bg" src="{{ $coverBackground }}" alt="">
@@ -240,7 +264,7 @@
                 <img class="logo" src="{{ $logo }}" alt="">
             @endif
             <p class="kicker">{{ $usesFallback ? 'Received proposals' : 'Shortlist presentation' }}</p>
-            <h1 class="cover-title">{{ $budget->displayLabel($budget->category?->label_it ?? 'Supplier') }} proposals</h1>
+            <h1 class="cover-title">{{ $isVenue ? 'Venue Proposal' : $budget->displayLabel($budget->category?->label_it ?? 'Supplier') . ' proposals' }}</h1>
             <div class="cover-meta">
                 <div><strong>{{ $partners ?: $project->name }}</strong></div>
                 <div>{{ collect([$project->locality, $project->region])->filter()->implode(', ') ?: 'Italy' }}</div>
@@ -249,19 +273,24 @@
             </div>
         </div>
     </section>
+    @endif
 
     @foreach ($proposals as $proposal)
         @php
             $supplier = $proposal->supplier;
             $images = $supplier?->images ?? collect();
-            $heroImage = $images->firstWhere('image_type', 'hero') ?? $images->first();
-            $hero = $imageResolver($heroImage?->image_path);
-            $gallery = $images
+            $heroImage = ($isVenue ? $images->firstWhere('id', $supplier?->loc_proposal_design['background_id'] ?? null) : null)
+                ?? $images->firstWhere('image_type', 'hero') ?? $images->first();
+            $hero = $isVenue && $supplier?->loc_proposal_design ? $backgroundImageResolver($heroImage?->image_path) : $imageResolver($heroImage?->image_path);
+            $galleryImages = $images
                 ->reject(fn ($image): bool => $heroImage && (int) $image->id === (int) $heroImage->id)
-                ->take(3)
+                ->take(3);
+            $gallery = ($isVenue ? collect() : $galleryImages)
                 ->map(fn ($image): ?string => $galleryImageResolver($image->image_path))
                 ->filter()
                 ->values();
+            $venuePhotos = $isVenue ? ($supplier?->loc_proposal_design ? $configuredGallery($supplier) : $venueGallery($galleryImages)) : [];
+            $instagram = $instagramUrl($supplier?->instagram_profile);
             $address = collect([
                 $supplier?->address_line_1,
                 $supplier?->address_line_2,
@@ -305,8 +334,10 @@
                     {{ collect([$supplier?->loc_locality, $supplier?->city, $supplier?->region])->filter()->implode(' · ') }}
                 </div>
 
-                <p class="section-title">Proposal summary</p>
-                <p class="summary">{{ $proposal->proposal_summary ?: $proposal->response_text ?: 'No proposal summary has been added yet.' }}</p>
+                @if (filled($proposal->proposal_summary))
+                    <p class="section-title">Proposal summary</p>
+                    <p class="summary">{{ $proposal->proposal_summary }}</p>
+                @endif
 
                 <p class="section-title">Main information</p>
                 <table class="facts">
@@ -322,13 +353,25 @@
                             <td>{{ $website }}</td>
                         </tr>
                     @endif
-                    @if ($supplier?->email)
+                    @if ($isVenue && filled($supplier?->instagram_profile))
+                        <tr>
+                            <td>Instagram</td>
+                            <td>
+                                @if ($instagram)
+                                    <a href="{{ $instagram }}">{{ $supplier->instagram_profile }}</a>
+                                @else
+                                    {{ $supplier->instagram_profile }}
+                                @endif
+                            </td>
+                        </tr>
+                    @endif
+                    @if (! $isVenue && $supplier?->email)
                         <tr>
                             <td>Email</td>
                             <td>{{ $supplier->email }}</td>
                         </tr>
                     @endif
-                    @if ($supplier?->phone)
+                    @if (! $isVenue && $supplier?->phone)
                         <tr>
                             <td>Phone</td>
                             <td>{{ $supplier->phone }}</td>
@@ -408,7 +451,13 @@
             </div>
 
             <div class="gallery">
-                @if ($gallery->isNotEmpty())
+                @if ($isVenue && $venuePhotos !== [])
+                    @foreach ($venuePhotos as $photo)
+                        <div class="venue-photo" style="left: {{ $photo['left'] }}mm; top: {{ $photo['top'] }}mm; width: {{ $photo['width'] }}mm; height: {{ $photo['height'] }}mm;">
+                            <img src="{{ $photo['src'] }}" style="width: {{ $photo['width'] }}mm; height: {{ $photo['height'] }}mm; object-fit: {{ ($photo['mode'] ?? 'fit') === 'cover' ? 'cover' : 'contain' }};" alt="">
+                        </div>
+                    @endforeach
+                @elseif (! $isVenue && $gallery->isNotEmpty())
                     @foreach ($gallery as $image)
                         <div class="gallery-thumb">
                             <img class="gallery-img" src="{{ $image }}" alt="">
@@ -423,6 +472,22 @@
 
             <div class="footer">{{ $project->name }} · {{ $budget->displayLabel($budget->category?->label_it ?? 'Proposals') }}</div>
         </section>
+        @foreach ($isVenue && ! $previewOnly ? $venueConditions($supplier) : [] as $conditions)
+            <section class="page conditions-page">
+                <div class="conditions-card">
+                    <p class="kicker">Venue conditions &amp; restrictions</p>
+                    <h2 class="proposal-title">{{ $supplier?->name }}</h2>
+                    <div class="proposal-subtitle">Practical information for your event</div>
+                    @foreach ($conditions as $condition)
+                        <div class="condition">
+                            <p class="section-title">{{ $condition['label'] }}</p>
+                            <p class="condition-text">{!! nl2br(e($condition['text'])) !!}</p>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="footer">{{ $project->name }} · Venue conditions &amp; restrictions</div>
+            </section>
+        @endforeach
     @endforeach
 </body>
 </html>
