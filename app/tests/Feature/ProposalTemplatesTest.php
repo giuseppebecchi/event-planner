@@ -7,6 +7,7 @@ use App\Filament\Resources\ProposalTemplateResource\Pages\CreateProposalTemplate
 use App\Filament\Resources\ProposalTemplateResource\Pages\ViewProposalTemplate;
 use App\Http\Controllers\VisualProposalPdfController;
 use App\Models\Lead;
+use App\Models\Project;
 use App\Models\ProposalTemplate;
 use App\Models\Role;
 use App\Models\User;
@@ -228,8 +229,40 @@ class ProposalTemplatesTest extends TestCase
     {
         $lead = $this->lead(['wedding_period' => 'September 2027']);
         $this->assertSame('MAY 2028', ProposalConfiguration::replaceVariables('[MONTH] [YYYY]', $lead));
+        $this->assertSame('18 May 2028', ProposalConfiguration::replaceVariables('[DATE]', $lead));
         $lead->wedding_date = null;
         $this->assertSame('SEPTEMBER 2027', ProposalConfiguration::replaceVariables('[MONTH] [YYYY]', $lead));
+        $this->assertSame('September 2027', ProposalConfiguration::replaceVariables('[DATE]', $lead));
+
+        $lead->setRelation('project', new Project(['event_date' => '2028-05-19', 'event_start_date' => '2028-05-17', 'event_end_date' => '2028-05-20']));
+        $this->assertSame('19 May 2028', ProposalConfiguration::replaceVariables('[DATE]', $lead));
+        $lead->wedding_date = '2028-05-18';
+        $this->assertSame('18 May 2028', ProposalConfiguration::replaceVariables('[DATE]', $lead));
+
+        $lead->wedding_date = null;
+        $lead->wedding_period = null;
+        $lead->setRelation('project', new Project(['wedding_period' => 'June 2029']));
+        $this->assertSame('June 2029', ProposalConfiguration::replaceVariables('[DATE]', $lead));
+        $lead->setRelation('project', null);
+        $this->assertSame('Date to be confirmed', ProposalConfiguration::replaceVariables('[DATE]', $lead));
+    }
+
+    public function test_date_migration_upgrades_default_subtitles_without_touching_custom_or_sent_proposals(): void
+    {
+        $previousDefault = '<p>[MONTH] [YYYY]</p>';
+        $template = $this->template();
+        $template->update(['configuration' => [...$template->configuration, 'proposal_subtitle' => $previousDefault]]);
+        $draft = $this->lead(['proposal_layout' => ['proposal_subtitle' => $previousDefault, 'cover_title' => '<p>Draft title</p>']]);
+        $sent = $this->lead(['proposal_sent_at' => now(), 'proposal_layout' => ['proposal_subtitle' => $previousDefault]]);
+        $custom = $this->lead(['proposal_layout' => ['proposal_subtitle' => '<p>Autumn [YYYY]</p>']]);
+
+        (require database_path('migrations/2026_12_15_120000_use_wedding_date_in_default_proposal_subtitles.php'))->up();
+
+        $this->assertSame('<p>[DATE]</p>', $template->fresh()->configuration['proposal_subtitle']);
+        $this->assertSame('<p>[DATE]</p>', $draft->fresh()->proposal_layout['proposal_subtitle']);
+        $this->assertSame('<p>Draft title</p>', $draft->fresh()->proposal_layout['cover_title']);
+        $this->assertSame($previousDefault, $sent->fresh()->proposal_layout['proposal_subtitle']);
+        $this->assertSame('<p>Autumn [YYYY]</p>', $custom->fresh()->proposal_layout['proposal_subtitle']);
     }
 
     public function test_conditions_render_as_one_rich_text_block_with_all_edited_content(): void
@@ -300,7 +333,7 @@ class ProposalTemplatesTest extends TestCase
         $this->assertSame('4.200 euros', $result['data']['main_fee']);
         $this->assertCount(8, $result['data']['extra_rows']);
         $this->assertSame(['Template deposit'], $result['data']['confirmation_rows']);
-        $this->assertStringContainsString('MAY 2028', $result['rich']['proposal_subtitle']);
+        $this->assertStringContainsString('18 May 2028', $result['rich']['proposal_subtitle']);
         $this->assertCount(15, $result['images']);
     }
 
@@ -412,7 +445,7 @@ class ProposalTemplatesTest extends TestCase
         $before = $lead->fresh()->getAttributes();
         $response = $this->get(route('admin.leads.proposal.preview', $lead))->assertOk();
         $this->assertSame(4, substr_count($response->getContent(), '<section class="page">'));
-        $response->assertSee('proposal-edit')->assertSee('MAY 2028');
+        $response->assertSee('proposal-edit')->assertSee('18 May 2028');
         $this->assertSame($before, $lead->fresh()->getAttributes());
     }
 
@@ -431,7 +464,7 @@ class ProposalTemplatesTest extends TestCase
         ProposalConfiguration::apply($lead, $this->template(), false);
         $pdf = Mockery::mock(\Barryvdh\DomPDF\PDF::class);
         Pdf::shouldReceive('loadView')->once()->with('pdf.visual-proposal', Mockery::on(
-            fn (array $data): bool => $data['preview'] === false && str_contains($data['rich']['proposal_subtitle'], 'MAY 2028')
+            fn (array $data): bool => $data['preview'] === false && str_contains($data['rich']['proposal_subtitle'], '18 May 2028')
         ))->andReturn($pdf);
         $pdf->shouldReceive('setPaper')->with('a4', 'landscape')->andReturnSelf();
         $pdf->shouldReceive('download')->once()->andReturn(response('visual-pdf'));

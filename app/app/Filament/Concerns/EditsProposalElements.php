@@ -54,7 +54,7 @@ trait EditsProposalElements
                 }
 
                 return [RichEditor::make('content')->label('Text')->required()->maxLength(30000)
-                    ->helperText('Variables: [MONTH], [YYYY], [REGION], [VENUE], [COUPLE]. The subtitle uses the event date; template previews show September 2027.')
+                    ->helperText('[DATE] shows the wedding date (e.g. 18 September 2027) or the period if the date is unconfirmed. Other variables: [MONTH], [YYYY], [REGION], [VENUE], [COUPLE].')
                     ->toolbarButtons(['bold', 'italic', 'underline', 'h2', 'h3', 'bulletList', 'orderedList', 'undo', 'redo'])];
             })
             ->action(function (array $data, array $arguments): void {

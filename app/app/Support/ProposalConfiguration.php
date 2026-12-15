@@ -69,7 +69,7 @@ class ProposalConfiguration
             'service_heading' => '<p>Wedding planning service</p>',
             ...self::splitPlanningService((string) Template::where('slug', 'proposal-wedding-planning-service')->where('language', 'en')->value('content')),
             'proposal_title' => $variant === 'lake_como' ? '<p>Wedding Lake Como</p>' : '<p>Wedding in [REGION]</p>',
-            'proposal_subtitle' => '<p>[MONTH] [YYYY]</p>',
+            'proposal_subtitle' => '<p>[DATE]</p>',
             'extras_heading' => '<p>Extra services:</p>',
             'vat_note' => '<p>All the prices include VAT</p>',
             'confirmation_heading' => '<p>To proceed with the<br>confirmation</p>',
@@ -205,7 +205,11 @@ class ProposalConfiguration
             $year = $date->format('Y');
         }
 
+        $weddingDate = $lead->wedding_date ?: $lead->project?->event_date ?: $date;
+        $period = trim((string) $lead->wedding_period) ?: trim((string) $lead->project?->wedding_period);
+
         return strtr($text, [
+            '[DATE]' => $weddingDate ? Carbon::parse($weddingDate)->locale('en')->translatedFormat('j F Y') : e($period ?: 'Date to be confirmed'),
             '[MONTH]' => $month,
             '[YYYY]' => $year,
             '[REGION]' => e($lead->project?->region ?: $lead->desired_region ?: 'Tuscany'),
