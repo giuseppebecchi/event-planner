@@ -1121,6 +1121,7 @@
                             $supplierName = $proposal->supplier?->name ?? 'Supplier';
                             $supplierArea = collect([$proposal->supplier?->service_area, $proposal->supplier?->city])->filter()->implode(' • ');
                             $isConfirmed = $proposal->proposal_status === \App\Models\CategoryBudgetSupplier::STATUS_CONFIRMED;
+                            $awaitsQuote = $proposal->requested_at && ! $isConfirmed && $proposal->scouting_status !== 'discarded' && ! $proposal->hasResponse();
                             $availabilityBadgeClass = match ($proposal->availability_status) {
                                 'available' => 'is-success',
                                 'unavailable' => 'is-danger',
@@ -1176,7 +1177,7 @@
                                     </div>
                                     <div class="wm-scout-data">
                                         <p class="wm-scout-data-label">Responded</p>
-                                        <p class="wm-scout-data-value">{{ $proposal->responded_at?->format('d/m/Y H:i') ?? '—' }}</p>
+                                        <p class="wm-scout-data-value">{{ $awaitsQuote ? 'Awaiting quote' : ($proposal->responded_at?->format('d/m/Y H:i') ?? '—') }}</p>
                                     </div>
                                     <div class="wm-scout-data">
                                         <p class="wm-scout-data-label">Quote</p>
@@ -1246,6 +1247,17 @@
 
                                 @if (! $isCustomer)
                                     <div class="wm-scout-card-actions">
+                                        @if ($proposal->supplier)
+                                            <x-filament::button
+                                                color="gray"
+                                                size="sm"
+                                                icon="heroicon-m-paper-airplane"
+                                                wire:click="{{ $proposal->requested_at ? 'startSendRequest' : 'markRequestSent' }}({{ $proposal->supplier_id }})"
+                                                wire:loading.attr="disabled"
+                                            >
+                                                {{ $proposal->requested_at ? 'Update request' : 'Request sent' }}
+                                            </x-filament::button>
+                                        @endif
                                         <x-filament::button
                                             color="gray"
                                             size="sm"
@@ -1272,6 +1284,72 @@
                                                 Manage
                                             </a>
                                         @endif
+                                    </div>
+                                @endif
+
+                                @if (! $isCustomer && $requestSupplierId !== null && $requestSupplierId === $proposal->supplier_id)
+                                    <div class="wm-scout-inline-form">
+                                        <div class="wm-scout-form-section">
+                                            <p class="wm-scout-form-section-title">Request details</p>
+                                            <div class="wm-scout-inline-grid">
+                                                <div>
+                                                    <label class="wm-scout-label" for="requested-at-{{ $proposal->supplier_id }}">Request sent at</label>
+                                                    <input
+                                                        id="requested-at-{{ $proposal->supplier_id }}"
+                                                        type="datetime-local"
+                                                        class="wm-scout-field"
+                                                        wire:model="requestForm.requested_at"
+                                                    >
+                                                </div>
+
+                                                <div>
+                                                    <label class="wm-scout-label" for="scouting-status-{{ $proposal->supplier_id }}">Scouting status</label>
+                                                    <select
+                                                        id="scouting-status-{{ $proposal->supplier_id }}"
+                                                        class="wm-scout-select"
+                                                        wire:model="requestForm.scouting_status"
+                                                    >
+                                                        @foreach (\App\Models\CategoryBudgetSupplier::SCOUTING_STATUS_OPTIONS as $value => $label)
+                                                            <option value="{{ $value }}">{{ $label }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div style="margin-top: 0.75rem;">
+                                                <label class="wm-scout-label" for="request-text-{{ $proposal->supplier_id }}">Request text (optional)</label>
+                                                <textarea
+                                                    id="request-text-{{ $proposal->supplier_id }}"
+                                                    class="wm-scout-textarea"
+                                                    wire:model="requestForm.request_text"
+                                                ></textarea>
+                                            </div>
+
+                                            <div style="margin-top: 0.75rem;">
+                                                <label class="wm-scout-label" for="planner-notes-{{ $proposal->supplier_id }}">Planner notes</label>
+                                                <textarea
+                                                    id="planner-notes-{{ $proposal->supplier_id }}"
+                                                    class="wm-scout-textarea"
+                                                    wire:model="requestForm.planner_notes"
+                                                ></textarea>
+                                            </div>
+                                        </div>
+
+                                        @foreach ($errors->get('requestForm.*') as $messages)
+                                            @foreach ($messages as $message)
+                                                <p class="text-sm text-danger-600" role="alert">{{ $message }}</p>
+                                            @endforeach
+                                        @endforeach
+
+                                        <div class="wm-scout-actions" style="margin-top: 0;">
+                                            <x-filament::button icon="heroicon-m-check" wire:click="saveSendRequest">
+                                                Save request
+                                            </x-filament::button>
+
+                                            <x-filament::button color="gray" icon="heroicon-m-x-mark" wire:click="cancelSendRequest">
+                                                Cancel
+                                            </x-filament::button>
+                                        </div>
                                     </div>
                                 @endif
 
@@ -1453,11 +1531,12 @@
 
                             <div class="wm-scout-card-actions">
                                 <x-filament::button
-                                    color="{{ $existingProposal ? 'gray' : 'primary' }}"
-                                    icon="{{ $existingProposal ? 'heroicon-m-pencil-square' : 'heroicon-m-paper-airplane' }}"
-                                    wire:click="startSendRequest({{ $supplier->id }})"
+                                    color="primary"
+                                    icon="heroicon-m-paper-airplane"
+                                    wire:click="markRequestSent({{ $supplier->id }})"
+                                    wire:loading.attr="disabled"
                                 >
-                                    {{ $existingProposal ? 'Update request' : 'Request sent' }}
+                                    Request sent
                                 </x-filament::button>
 
                                 <x-filament::button
@@ -1468,66 +1547,6 @@
                                     Insert quote
                                 </x-filament::button>
                             </div>
-
-                            @if ($requestSupplierId === $supplier->id)
-                                <div class="wm-scout-inline-form">
-                                    <div class="wm-scout-form-section">
-                                        <p class="wm-scout-form-section-title">Request details</p>
-                                        <div class="wm-scout-inline-grid">
-                                            <div>
-                                                <label class="wm-scout-label" for="requested-at-{{ $supplier->id }}">Request sent at</label>
-                                                <input
-                                                    id="requested-at-{{ $supplier->id }}"
-                                                    type="datetime-local"
-                                                    class="wm-scout-field"
-                                                    wire:model="requestForm.requested_at"
-                                                >
-                                            </div>
-
-                                            <div>
-                                                <label class="wm-scout-label" for="scouting-status-{{ $supplier->id }}">Scouting status</label>
-                                                <select
-                                                    id="scouting-status-{{ $supplier->id }}"
-                                                    class="wm-scout-select"
-                                                    wire:model="requestForm.scouting_status"
-                                                >
-                                                    @foreach (\App\Models\CategoryBudgetSupplier::SCOUTING_STATUS_OPTIONS as $value => $label)
-                                                        <option value="{{ $value }}">{{ $label }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <div style="margin-top: 0.75rem;">
-                                            <label class="wm-scout-label" for="request-text-{{ $supplier->id }}">Request text</label>
-                                            <textarea
-                                                id="request-text-{{ $supplier->id }}"
-                                                class="wm-scout-textarea"
-                                                wire:model="requestForm.request_text"
-                                            ></textarea>
-                                        </div>
-
-                                        <div style="margin-top: 0.75rem;">
-                                            <label class="wm-scout-label" for="planner-notes-{{ $supplier->id }}">Planner notes</label>
-                                            <textarea
-                                                id="planner-notes-{{ $supplier->id }}"
-                                                class="wm-scout-textarea"
-                                                wire:model="requestForm.planner_notes"
-                                            ></textarea>
-                                        </div>
-                                    </div>
-
-                                    <div class="wm-scout-actions" style="margin-top: 0;">
-                                        <x-filament::button icon="heroicon-m-check" wire:click="saveSendRequest">
-                                            Save request
-                                        </x-filament::button>
-
-                                        <x-filament::button color="gray" icon="heroicon-m-x-mark" wire:click="cancelSendRequest">
-                                            Cancel
-                                        </x-filament::button>
-                                    </div>
-                                </div>
-                            @endif
 
                             @if ($responseFormContext === 'supplier' && (($existingProposal && $responseProposalId === $existingProposal->id) || $responseSupplierId === $supplier->id))
                                 @include('filament.resources.project-resource.pages.partials.budget-response-form', [

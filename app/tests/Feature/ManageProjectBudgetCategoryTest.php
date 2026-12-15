@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\LocationResource;
-use App\Filament\Resources\SupplierResource\Pages\EditSupplier;
 use App\Filament\Resources\ProjectResource\Pages\ManageProjectBudgetCategory;
+use App\Filament\Resources\SupplierResource\Pages\EditSupplier;
 use App\Models\Category;
 use App\Models\CategoryBudget;
 use App\Models\CategoryBudgetSupplier;
@@ -20,11 +20,74 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ManageProjectBudgetCategoryTest extends TestCase
 {
     use DatabaseTransactions;
+
+    public static function requestCategoryTypes(): array
+    {
+        return ['supplier' => [false], 'venue' => [true]];
+    }
+
+    #[DataProvider('requestCategoryTypes')]
+    public function test_request_sent_tracks_the_supplier_before_a_quote_exists(bool $venue): void
+    {
+        $role = Role::query()->firstOrCreate(['name' => Role::ADMIN]);
+        $this->actingAs(User::factory()->create(['role_id' => $role->id]));
+        $category = $venue
+            ? Category::query()->findOrFail(Supplier::LOCATION_CATEGORY_ID)
+            : Category::query()->create(['label' => 'Quote request category', 'label_it' => 'Categoria richieste']);
+        $project = Project::query()->create(['name' => 'Quote request test', 'last_name' => 'Client']);
+        $budget = CategoryBudget::query()->create(['project_id' => $project->id, 'category_id' => $category->id]);
+        $supplier = Supplier::query()->create(['name' => 'Waiting for quotation', 'category_id' => $category->id]);
+        $arguments = ['record' => $project->id, 'categoryBudget' => $budget->id];
+
+        Livewire::test(ManageProjectBudgetCategory::class, $arguments)
+            ->set('supplierFilters.search', $supplier->name)
+            ->assertSeeHtml('wire:click="markRequestSent('.$supplier->id.')"')
+            ->call('markRequestSent', $supplier->id)
+            ->assertHasNoErrors()
+            ->assertSee('Awaiting quote')
+            ->assertSee('Update request');
+
+        $proposal = $budget->supplierProposals()->sole();
+        $requestedAt = $proposal->requested_at;
+        $this->assertNotNull($requestedAt);
+        $this->assertSame(CategoryBudgetSupplier::STATUS_REQUESTED, $proposal->proposal_status);
+        $this->assertSame('contacted', $proposal->scouting_status);
+        $this->assertSame('pending', $proposal->availability_status);
+        $this->assertNull($proposal->proposed_amount);
+        $this->assertNull($proposal->request_text);
+        $this->assertFalse($proposal->hasResponse());
+        $this->assertNull($budget->fresh()->final_amount);
+        $this->assertSame('quote_request', $proposal->communications()->sole()->communication_type);
+        $this->assertNull($proposal->communications()->sole()->message);
+
+        Livewire::test(ManageProjectBudgetCategory::class, $arguments)
+            ->assertSee($supplier->name)
+            ->assertSee('Awaiting quote')
+            ->call('markRequestSent', $supplier->id)
+            ->call('startSendRequest', $supplier->id)
+            ->set('requestForm.planner_notes', 'Contacted by phone')
+            ->call('saveSendRequest')
+            ->assertHasNoErrors()
+            ->call('openRecordResponseModal', $proposal->id)
+            ->set('responseForm.availability_status', 'available')
+            ->set('responseForm.proposed_amount', '725')
+            ->call('saveRecordResponse')
+            ->assertHasNoErrors()
+            ->assertDontSee('Awaiting quote');
+
+        $this->assertEquals($requestedAt->startOfMinute(), $proposal->refresh()->requested_at);
+        $this->assertSame('725.00', $proposal->proposed_amount);
+        $this->assertSame('Contacted by phone', $proposal->planner_notes);
+        $this->assertSame(CategoryBudgetSupplier::STATUS_RECEIVED, $proposal->proposal_status);
+        $this->assertSame(1, $budget->supplierProposals()->count());
+        $this->assertSame(1, $proposal->communications()->where('communication_type', 'quote_request')->count());
+    }
 
     public function test_supplier_created_from_budget_saves_billing_information_in_shared_supplier_record(): void
     {

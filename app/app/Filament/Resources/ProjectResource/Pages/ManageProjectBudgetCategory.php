@@ -21,8 +21,10 @@ use Filament\Support\Enums\Width;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification as MailNotification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\WithFileUploads;
 
 class ManageProjectBudgetCategory extends Page
@@ -139,9 +141,10 @@ class ManageProjectBudgetCategory extends Page
     {
         $this->ensureCanManageScouting();
 
-        $this->findSearchableSupplierOrFail($supplierId);
-
         $proposal = $this->findProposalBySupplier($supplierId);
+        if (! $proposal?->supplier) {
+            $this->findSearchableSupplierOrFail($supplierId);
+        }
 
         $this->requestSupplierId = $supplierId;
         $this->responseProposalId = null;
@@ -153,6 +156,16 @@ class ManageProjectBudgetCategory extends Page
             'scouting_status' => (string) ($proposal?->scouting_status ?? 'contacted'),
             'planner_notes' => (string) ($proposal?->planner_notes ?? ''),
         ];
+    }
+
+    public function markRequestSent(int $supplierId): void
+    {
+        $this->ensureCanManageScouting();
+        $this->recordQuoteRequest($supplierId);
+        $this->refreshBudgetContext();
+        $this->cancelSendRequest();
+
+        Notification::make()->title('Request saved')->success()->send();
     }
 
     public function cancelSendRequest(): void
@@ -178,61 +191,66 @@ class ManageProjectBudgetCategory extends Page
             return;
         }
 
-        $data = validator($this->requestForm, [
-            'requested_at' => ['required', 'date'],
-            'request_text' => ['required', 'string'],
-            'scouting_status' => ['required', 'string'],
-            'planner_notes' => ['nullable', 'string'],
-        ])->validate();
-
-        $supplier = $this->findSearchableSupplierOrFail($supplierId);
-
-        $proposal = $this->categoryBudgetRecord->supplierProposals()
-            ->firstOrNew(['supplier_id' => $supplier->id]);
-
-        $proposal->fill([
-            'supplier_id' => $supplier->id,
-            'requested_at' => Carbon::parse($data['requested_at']),
-            'request_text' => $data['request_text'],
-            'planner_notes' => $data['planner_notes'],
-            'scouting_status' => $data['scouting_status'],
-            'proposal_status' => $this->proposalStatusForScoutingStatus(
-                $data['scouting_status'],
-                $proposal->proposal_status,
-                $proposal
-            ),
+        $data = $this->validate([
+            'requestForm.requested_at' => ['required', 'date'],
+            'requestForm.request_text' => ['nullable', 'string'],
+            'requestForm.scouting_status' => ['required', Rule::in(array_keys(CategoryBudgetSupplier::SCOUTING_STATUS_OPTIONS))],
+            'requestForm.planner_notes' => ['nullable', 'string'],
         ]);
-
-        if ($proposal->proposal_status !== CategoryBudgetSupplier::STATUS_CONFIRMED) {
-            $proposal->confirmed_at = null;
-        }
-
-        if (blank($proposal->availability_status)) {
-            $proposal->availability_status = 'pending';
-        }
-
-        $proposal->save();
-
-        $proposal->communications()->updateOrCreate(
-            ['communication_type' => 'quote_request'],
-            [
-                'project_id' => $proposal->project_id,
-                'supplier_id' => $proposal->supplier_id,
-                'direction' => 'outgoing',
-                'communication_at' => Carbon::parse($data['requested_at']),
-                'subject' => 'Quote request',
-                'message' => $data['request_text'],
-                'notes' => $data['planner_notes'] ?: null,
-            ]
-        );
-
+        $this->recordQuoteRequest($supplierId, $data['requestForm']);
         $this->refreshBudgetContext();
         $this->cancelSendRequest();
 
-        Notification::make()
-            ->title('Request saved')
-            ->success()
-            ->send();
+        Notification::make()->title('Request saved')->success()->send();
+    }
+
+    protected function recordQuoteRequest(int $supplierId, ?array $details = null): void
+    {
+        $supplier = $this->findProposalBySupplier($supplierId)?->supplier ?? $this->findSearchableSupplierOrFail($supplierId);
+
+        DB::transaction(function () use ($supplier, $details): void {
+            $budget = CategoryBudget::query()->lockForUpdate()->findOrFail($this->categoryBudgetRecord->getKey());
+            $proposal = $budget->supplierProposals()->firstOrNew(['supplier_id' => $supplier->id]);
+            if ($details === null && $proposal->requested_at) {
+                return;
+            }
+
+            if ($details !== null) {
+                $proposal->fill([
+                    'requested_at' => Carbon::parse($details['requested_at']),
+                    'request_text' => filled($details['request_text'] ?? null) ? $details['request_text'] : null,
+                    'planner_notes' => filled($details['planner_notes'] ?? null) ? $details['planner_notes'] : null,
+                    'scouting_status' => $details['scouting_status'],
+                    'proposal_status' => $this->proposalStatusForScoutingStatus($details['scouting_status'], $proposal->proposal_status, $proposal),
+                ]);
+
+                if ($proposal->proposal_status !== CategoryBudgetSupplier::STATUS_CONFIRMED) {
+                    $proposal->confirmed_at = null;
+                }
+            } else {
+                $proposal->requested_at = now();
+                $proposal->scouting_status ??= 'contacted';
+                $proposal->proposal_status ??= $proposal->hasResponse()
+                    ? CategoryBudgetSupplier::STATUS_RECEIVED
+                    : CategoryBudgetSupplier::STATUS_REQUESTED;
+            }
+
+            $proposal->availability_status ??= 'pending';
+            $proposal->save();
+
+            $proposal->communications()->updateOrCreate(
+                ['communication_type' => 'quote_request'],
+                [
+                    'project_id' => $proposal->project_id,
+                    'supplier_id' => $proposal->supplier_id,
+                    'direction' => 'outgoing',
+                    'communication_at' => $proposal->requested_at,
+                    'subject' => 'Quote request',
+                    'message' => $proposal->request_text,
+                    'notes' => $proposal->planner_notes,
+                ]
+            );
+        }, attempts: 3);
     }
 
     public function openRecordResponseModal(int $proposalId): void
@@ -997,17 +1015,21 @@ class ManageProjectBudgetCategory extends Page
     {
         $supplier = $this->findSearchableSupplierOrFail($supplierId);
 
-        return $this->categoryBudgetRecord
+        $proposal = $this->categoryBudgetRecord
             ->supplierProposals()
-            ->firstOrNew(['supplier_id' => $supplier->id])
-            ->fill([
-                'supplier_id' => $supplier->id,
+            ->firstOrNew(['supplier_id' => $supplier->id]);
+
+        if (! $proposal->exists) {
+            $proposal->fill([
                 'requested_at' => now(),
                 'request_text' => null,
                 'scouting_status' => 'chosen',
                 'proposal_status' => CategoryBudgetSupplier::STATUS_CONFIRMED,
                 'availability_status' => 'available',
             ]);
+        }
+
+        return $proposal;
     }
 
     protected function prefilledCostItemsForNewQuote(): array
