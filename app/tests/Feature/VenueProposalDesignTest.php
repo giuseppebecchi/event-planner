@@ -12,6 +12,7 @@ use App\Models\SupplierImage;
 use App\Models\User;
 use App\Services\VenueProposalDesign;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -215,6 +216,59 @@ class VenueProposalDesignTest extends TestCase
         $foreign = SupplierImage::create(['supplier_id' => $other->id, 'image_path' => 'other.png', 'image_type' => 'gallery']);
         Livewire::test(VenueProposalDesignRelationManager::class, ['ownerRecord' => $venue, 'pageClass' => EditLocation::class])
             ->call('setBackground', $foreign->id)->assertStatus(422);
+        $this->assertNull($venue->fresh()->loc_proposal_design);
+    }
+
+    public function test_one_gallery_photo_can_be_used_as_both_background_and_frame(): void
+    {
+        $venue = $this->venue();
+        $photo = $venue->images->last();
+        Livewire::test(VenueProposalDesignRelationManager::class, ['ownerRecord' => $venue, 'pageClass' => EditLocation::class])
+            ->call('setBackground', $photo->id)
+            ->call('assignPhoto', 0, $photo->id)
+            ->assertHasNoErrors();
+
+        $venue->refresh();
+        $this->assertSame($photo->id, $venue->loc_proposal_design['background_id']);
+        $this->assertSame($photo->id, $venue->loc_proposal_design['photo_ids'][0]);
+        $preview = app(ProjectBudgetProposalPdfController::class)->previewHtml($venue);
+        $this->assertSame(2, substr_count($preview, 'src="'.Storage::disk('public')->url($photo->image_path).'"'));
+    }
+
+    public function test_uploading_to_a_frame_adds_to_the_gallery_and_reuses_identical_uploads(): void
+    {
+        $venue = $this->venue();
+        $file = UploadedFile::fake()->image('terrace.png', 650, 400);
+        $component = Livewire::test(VenueProposalDesignRelationManager::class, ['ownerRecord' => $venue, 'pageClass' => EditLocation::class]);
+        $component->set('frameUpload', $file)
+            ->call('importFrameImage', 0, 'three_landscape')
+            ->assertHasNoErrors()
+            ->assertSee('terrace');
+
+        $imported = $venue->images()->where('title', 'terrace')->sole();
+        $this->assertFalse($imported->is_client_visible);
+        $this->assertSame($file->get(), Storage::disk('public')->get($imported->image_path));
+        $this->assertSame($imported->id, $venue->fresh()->loc_proposal_design['photo_ids'][0]);
+
+        $component->set('frameUpload', $file)
+            ->call('importFrameImage', 1, 'three_landscape')
+            ->assertHasNoErrors();
+        $this->assertSame(6, $venue->images()->count());
+        $this->assertSame($imported->id, $venue->fresh()->loc_proposal_design['photo_ids'][1]);
+    }
+
+    public function test_invalid_image_or_stale_layout_does_not_create_a_gallery_entry(): void
+    {
+        $venue = $this->venue();
+        $component = Livewire::test(VenueProposalDesignRelationManager::class, ['ownerRecord' => $venue, 'pageClass' => EditLocation::class]);
+        $component->set('frameUpload', UploadedFile::fake()->createWithContent('wrong.png', 'not an image'))
+            ->call('importFrameImage', 0, 'three_landscape')
+            ->assertHasErrors(['frameUpload']);
+        $component->set('frameUpload', UploadedFile::fake()->image('garden.png'))
+            ->call('importFrameImage', 3, 'four_portrait')
+            ->assertHasErrors(['frameUpload']);
+
+        $this->assertSame(5, $venue->images()->count());
         $this->assertNull($venue->fresh()->loc_proposal_design);
     }
 }

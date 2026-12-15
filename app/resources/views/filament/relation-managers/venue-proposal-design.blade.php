@@ -1,5 +1,45 @@
 <div class="venue-design" x-data="{
     activeSlot: 0,
+    uploading: false,
+    uploadMessage: '',
+    chooseFile(slot) {
+        this.activeSlot = slot;
+        this.$refs.frameFile.click();
+    },
+    uploadImage(file, slot) {
+        if (!file || this.uploading || slot < 0) return;
+        this.uploadMessage = '';
+        if (file.size > 20 * 1024 * 1024) {
+            this.uploadMessage = 'Choose a photo of 20 MB or less.';
+            return;
+        }
+        const layout = $wire.layout;
+        this.uploading = true;
+        $wire.upload('frameUpload', file, async () => {
+            try {
+                await $wire.importFrameImage(slot, layout);
+            } catch {
+                this.uploadMessage = 'The photo could not be added. Please try again.';
+            } finally {
+                this.uploading = false;
+            }
+        }, () => {
+            this.uploading = false;
+            this.uploadMessage = 'The upload failed. Try another image or try again.';
+        });
+    },
+    pasteImage(event) {
+        if (this.activeSlot < 0 || !event.clipboardData || event.target.matches('input, textarea, select, [contenteditable]')) return;
+        const clipboard = event.clipboardData;
+        const image = Array.from(clipboard.files).find(file => file.type.startsWith('image/'))
+            ?? Array.from(clipboard.items).find(item => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile();
+        if (image) {
+            event.preventDefault();
+            this.uploadImage(image, this.activeSlot);
+        } else if (clipboard.getData('text/plain') || clipboard.getData('text/html')) {
+            this.uploadMessage = 'Copy the image itself from the source page, then paste it here.';
+        }
+    },
     resizePreview() {
         const grid = this.$el.querySelector('.vd-grid');
         const paper = this.$el.querySelector('.vd-paper');
@@ -14,6 +54,13 @@
     dropPhoto(event, slot) {
         event.preventDefault();
         event.stopPropagation();
+        if (this.uploading) return;
+        const file = event.dataTransfer.files[0];
+        if (file && slot >= 0) {
+            this.activeSlot = slot;
+            this.uploadImage(file, slot);
+            return;
+        }
         const id = Number(event.dataTransfer.getData('text/plain'));
         if (id > 0) {
             if (slot === -1) $wire.setBackground(id);
@@ -21,7 +68,9 @@
         }
     }
 }" x-init="$nextTick(() => resizePreview()); new ResizeObserver(() => resizePreview()).observe($el)"
-    x-on:resize.window="resizePreview()" x-on:scroll.window.debounce.120ms="resizePreview()">
+    x-on:resize.window="resizePreview()" x-on:scroll.window.debounce.120ms="resizePreview()" x-on:paste="pasteImage($event)">
+    <input type="file" hidden x-ref="frameFile" accept="image/jpeg,image/png,image/webp,image/gif"
+        x-on:change="uploadImage($event.target.files[0], activeSlot); $event.target.value = ''">
     <style>
         .venue-design { --vd-border: #ded8ce; --vd-green: #627563; color: #2d2a26; }
         .venue-design .vd-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 32vw, 460px); gap: 20px; align-items: start; }
@@ -34,7 +83,8 @@
         .venue-design .vd-number { position: absolute; top: 3px; left: 3px; min-width: 20px; padding: 1px 5px; background: #fff; color: #2d2a26; border-radius: 4px; font-size: 11px; font-weight: 700; }
         .venue-design .vd-remove { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 4px; background: #fff; color: #8d2929; font-size: 17px; line-height: 18px; }
         .venue-design .vd-fit { position: absolute; left: 3px; bottom: 3px; width: 70px; border: 1px solid var(--vd-border); border-radius: 4px; padding: 2px 20px 2px 5px; background-color: #fff; color: #2d2a26; font-size: 11px; line-height: 18px; }
-        .venue-design .vd-empty { position: absolute; inset: 25px 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; text-align: center; text-shadow: 0 1px 3px #000; }
+        .venue-design .vd-empty { position: absolute; inset: 23px 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; text-align: center; text-shadow: 0 1px 3px #000; }
+        .venue-design .vd-upload { position: absolute; top: 3px; right: 27px; padding: 1px 5px; background: #fff; color: #2d2a26; border-radius: 4px; font-size: 11px; }
         .venue-design .vd-background-target { position: absolute; left: 5%; bottom: 3%; padding: 6px 9px; border: 1px dashed #fff; border-radius: 5px; background: #2d2a268c; color: #fff; font-size: 11px; }
         .venue-design .vd-background-target.active { border: 2px solid #d5b571; }
         .venue-design .vd-library { display: flex; flex-direction: column; min-height: 260px; height: var(--vd-stage-height, calc(100dvh - 220px)); padding: 14px; border: 1px solid var(--vd-border); border-radius: 14px; background: #fff; overflow: hidden; }
@@ -61,23 +111,24 @@
 
     <div class="vd-grid">
         <div class="vd-preview">
-            <div class="vd-paper">
+            <div class="vd-paper" x-bind:inert="uploading">
                 <iframe title="Venue proposal page preview" srcdoc="{{ $previewHtml }}" sandbox="" tabindex="-1" x-on:load="resizePreview()"></iframe>
                 @foreach ($photoSlots as $index => [$x, $y, $width, $height])
-                    <div wire:key="venue-slot-{{ $layout }}-{{ $index }}" class="vd-slot" role="button" tabindex="0"
+                    <div wire:key="venue-slot-{{ $layout }}-{{ $index }}" class="vd-slot" role="group" tabindex="-1"
                         aria-label="Photo frame {{ $index + 1 }}"
                         :class="{ active: activeSlot === {{ $index }} }"
                         style="left: {{ (159 + $x) / 297 * 100 }}%; top: {{ (18 + $y) / 210 * 100 }}%; width: {{ $width / 297 * 100 }}%; height: {{ $height / 210 * 100 }}%;"
-                        x-on:click="activeSlot = {{ $index }}" x-on:keydown.enter.prevent="activeSlot = {{ $index }}" x-on:keydown.space.prevent="activeSlot = {{ $index }}"
+                        x-on:focusin="activeSlot = {{ $index }}" x-on:click.self="$el.focus()"
                         draggable="{{ filled($photoIds[$index] ?? null) ? 'true' : 'false' }}"
                         x-on:dragstart="$event.dataTransfer.setData('text/plain', '{{ $photoIds[$index] ?? '' }}')"
-                        x-on:dragover.prevent="$event.dataTransfer.dropEffect = 'move'"
+                        x-on:dragover.prevent="$event.dataTransfer.dropEffect = $event.dataTransfer.types.includes('Files') ? 'copy' : 'move'"
                         x-on:drop="dropPhoto($event, {{ $index }})">
-                        <span class="vd-number">{{ $index + 1 }}</span>
+                        <button type="button" class="vd-number" aria-label="Select frame {{ $index + 1 }} for pasting or assigning a photo" :aria-pressed="activeSlot === {{ $index }}">{{ $index + 1 }}</button>
                         @if (filled($photoIds[$index] ?? null))
+                            <button type="button" class="vd-upload" aria-label="Upload replacement for frame {{ $index + 1 }}" x-on:click.stop="chooseFile({{ $index }})">Upload</button>
                             <button type="button" class="vd-remove" aria-label="Remove photo from frame {{ $index + 1 }}" wire:click="assignPhoto({{ $index }}, null)" x-on:click.stop>×</button>
                         @else
-                            <span class="vd-empty">Drop photo</span>
+                            <button type="button" class="vd-empty" aria-label="Upload photo to frame {{ $index + 1 }}" x-on:click.stop="chooseFile({{ $index }})">Upload or drop photo</button>
                         @endif
                         <select class="vd-fit" aria-label="Image sizing for frame {{ $index + 1 }}"
                             wire:change="setFitMode({{ $index }}, $event.target.value)" x-on:click.stop x-on:dragstart.prevent>
@@ -94,22 +145,24 @@
         <aside class="vd-library">
             <div class="vd-controls">
                 <label class="vd-layout-label" for="venue-proposal-layout-{{ $this->getId() }}">Photo layout</label>
-                <select class="vd-layout-select" id="venue-proposal-layout-{{ $this->getId() }}" wire:model.live="layout" x-on:change="activeSlot = 0">
+                <select class="vd-layout-select" id="venue-proposal-layout-{{ $this->getId() }}" wire:model.live="layout" x-on:change="activeSlot = 0" x-bind:disabled="uploading">
                     @foreach ($layouts as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
                 </select>
-                <p class="vd-hint">Drag photos into frames, or select a frame and click a photo. Drag between frames to swap.</p>
+                <p class="vd-hint">Select a frame to paste an image (Ctrl+V / ⌘V) or pick one from the gallery. You can also upload or drop a file directly in the frame.</p>
                 <p class="vd-hint"><strong>Cover:</strong> fill the frame. <strong>Fit:</strong> show the whole photo.</p>
                 <div class="vd-status" role="status" aria-live="polite">
-                    <span wire:loading>Saving…</span>
-                    <span wire:loading.remove>{{ $lastSavedAt ? 'Saved · ' . $lastSavedAt : 'Changes save automatically' }}</span>
+                    <span x-show="uploading" x-cloak>Adding photo…</span>
+                    <span x-show="!uploading"><span wire:loading>Saving…</span>
+                        <span wire:loading.remove>{{ $lastSavedAt ? 'Saved · ' . $lastSavedAt : 'Changes save automatically' }}</span></span>
                 </div>
+                <p class="vd-error" role="alert" x-show="uploadMessage" x-text="uploadMessage" x-cloak></p>
                 @foreach ($errors->all() as $error)
                     <p class="vd-error">{{ $error }}</p>
                 @endforeach
             </div>
-            <div class="vd-library-grid">
+            <div class="vd-library-grid" x-bind:inert="uploading">
                 @forelse ($photos as $photo)
                     <div class="vd-photo {{ $backgroundId === $photo->id ? 'is-background' : '' }}" wire:key="venue-library-{{ $photo->id }}">
                         <button type="button" class="vd-photo-button" draggable="true"

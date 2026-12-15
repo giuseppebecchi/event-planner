@@ -6,11 +6,18 @@ use App\Filament\Resources\LocationResource;
 use App\Http\Controllers\ProjectBudgetProposalPdfController;
 use App\Services\VenueProposalDesign;
 use Filament\Resources\RelationManagers\RelationManager;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 class VenueProposalDesignRelationManager extends RelationManager
 {
+    use WithFileUploads;
+
     protected static string $relationship = 'images';
 
     protected static ?string $title = 'Proposal Design';
@@ -28,6 +35,8 @@ class VenueProposalDesignRelationManager extends RelationManager
     public ?int $backgroundId = null;
 
     public ?string $lastSavedAt = null;
+
+    public ?TemporaryUploadedFile $frameUpload = null;
 
     public function mount(): void
     {
@@ -69,6 +78,59 @@ class VenueProposalDesignRelationManager extends RelationManager
     public function updatedLayout(): void
     {
         $this->saveDesign();
+    }
+
+    public function importFrameImage(int $slot, string $layout): void
+    {
+        $this->authorizeDesign();
+        $newPath = null;
+        $disk = Storage::disk('public');
+
+        try {
+            $this->validateOnly('frameUpload', [
+                'frameUpload' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:20480', 'dimensions:max_width=6000,max_height=6000'],
+            ], attributes: ['frameUpload' => 'photo']);
+            $upload = $this->frameUpload;
+            $hash = hash_file('sha256', $upload->getRealPath());
+
+            DB::transaction(function () use ($slot, $layout, $upload, $hash, $disk, &$newPath): void {
+                $this->ownerRecord->newQuery()->whereKey($this->ownerRecord->getKey())->lockForUpdate()->firstOrFail();
+                $this->loadDesign();
+                if ($layout !== $this->layout || ! isset(app(VenueProposalDesign::class)->slots($this->layout)[$slot])) {
+                    throw ValidationException::withMessages(['frameUpload' => 'The layout changed during upload. Select a frame and try again.']);
+                }
+
+                $image = $this->ownerRecord->images->first(function ($photo) use ($disk, $hash, $upload): bool {
+                    $path = $disk->path($photo->image_path);
+
+                    return is_file($path) && filesize($path) === $upload->getSize() && $hash === hash_file('sha256', $path);
+                });
+
+                if (! $image) {
+                    $newPath = $upload->store('suppliers/images', 'public');
+                    if (! $newPath) {
+                        throw ValidationException::withMessages(['frameUpload' => 'The photo could not be stored. Please try again.']);
+                    }
+                    $image = $this->ownerRecord->images()->create([
+                        'title' => Str::limit(pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME), 255, ''),
+                        'image_type' => 'gallery',
+                        'image_path' => $newPath,
+                        'is_client_visible' => false,
+                        'sort_order' => (int) $this->ownerRecord->images->max('sort_order') + 1,
+                    ]);
+                }
+
+                $this->assignPhoto($slot, $image->id);
+            });
+        } catch (\Throwable $exception) {
+            if ($newPath) {
+                $disk->delete($newPath);
+            }
+
+            throw $exception;
+        } finally {
+            $this->frameUpload = null;
+        }
     }
 
     public function setFitMode(int $slot, string $mode): void
