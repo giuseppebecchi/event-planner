@@ -632,6 +632,20 @@ class Project extends Model
         return $this->hasMany(CategoryBudgetSupplier::class);
     }
 
+    public function confirmedSupplierOptions(): array
+    {
+        return $this->categoryBudgetSuppliers()
+            ->where('proposal_status', CategoryBudgetSupplier::STATUS_CONFIRMED)
+            ->with('supplier')
+            ->get()
+            ->pluck('supplier')
+            ->filter()
+            ->unique('id')
+            ->sortBy('name')
+            ->pluck('name', 'id')
+            ->all();
+    }
+
     public function confirmedVenueProposal(): ?CategoryBudgetSupplier
     {
         return $this->categoryBudgetSuppliers()

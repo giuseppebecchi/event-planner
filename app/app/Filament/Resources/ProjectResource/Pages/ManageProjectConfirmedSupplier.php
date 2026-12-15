@@ -1003,7 +1003,7 @@ class ManageProjectConfirmedSupplier extends Page
             'details' => ['nullable', 'string'],
             'to_be_filled' => ['nullable', 'boolean'],
             'insert_into_recap' => ['nullable', 'boolean'],
-            'supplier_id' => ['nullable', 'integer', Rule::in(array_keys($this->getSupplierOptions()))],
+            'supplier_id' => ['nullable', 'integer', Rule::in([...array_keys($this->getSupplierOptions()), $item->supplier_id])],
         ])->validate();
 
         $item->forceFill([
@@ -1094,6 +1094,7 @@ class ManageProjectConfirmedSupplier extends Page
 
         $assignedTo = ProjectChecklistOption::normalizeAssignedTo($assignedTo);
         $supplierId = $supplierId ?: $this->proposalRecord->supplier_id;
+        abort_unless(isset($this->getSupplierOptions()[$supplierId]), 422);
 
         $customChecklist = Checklist::query()->firstOrCreate(
             ['title' => 'Custom checklist'],
@@ -2032,15 +2033,7 @@ class ManageProjectConfirmedSupplier extends Page
 
     public function getSupplierOptions(): array
     {
-        return $this->getRecord()
-            ->loadMissing('categoryBudgetSuppliers.supplier')
-            ->categoryBudgetSuppliers
-            ->map(fn ($proposal) => $proposal->supplier)
-            ->filter()
-            ->unique('id')
-            ->sortBy('name')
-            ->mapWithKeys(fn ($supplier): array => [$supplier->id => $supplier->name])
-            ->all();
+        return $this->getRecord()->confirmedSupplierOptions();
     }
 
     protected function findChecklistItem(int $itemId): ProjectChecklistOption
