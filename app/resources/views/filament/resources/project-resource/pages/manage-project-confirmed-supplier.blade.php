@@ -1239,6 +1239,10 @@
             cursor: pointer;
         }
 
+        .wm-checklist-action.is-save {
+            color: #42644c;
+        }
+
         .wm-checklist-divider {
             height: 1px;
             background: #ece4da;
@@ -2494,19 +2498,23 @@
                         @if (! $isCustomer)
                             <div class="wm-checklist-add-row">
                                 @if (str_starts_with($section['key'], 'supplier-'))
-                                    <button type="button" class="wm-checklist-add-button" wire:click="addChecklistItem('supplier', {{ $this->proposalRecord->supplier_id ?: 'null' }})">
+                                    <button type="button" class="wm-checklist-add-button" @disabled($newChecklistSection !== null) wire:click="addChecklistItem('supplier', {{ $this->proposalRecord->supplier_id ?: 'null' }})">
                                         + Add task
                                     </button>
                                 @elseif ($section['key'] === 'client')
-                                    <button type="button" class="wm-checklist-add-button" wire:click="addChecklistItem('client', {{ $this->proposalRecord->supplier_id ?: 'null' }})">
+                                    <button type="button" class="wm-checklist-add-button" @disabled($newChecklistSection !== null) wire:click="addChecklistItem('client', {{ $this->proposalRecord->supplier_id ?: 'null' }})">
                                         + Add task
                                     </button>
                                 @else
-                                    <button type="button" class="wm-checklist-add-button" wire:click="addChecklistItem('admin', {{ $this->proposalRecord->supplier_id ?: 'null' }})">
+                                    <button type="button" class="wm-checklist-add-button" @disabled($newChecklistSection !== null) wire:click="addChecklistItem('admin', {{ $this->proposalRecord->supplier_id ?: 'null' }})">
                                         + Add task
                                     </button>
                                 @endif
                             </div>
+                        @endif
+
+                        @if (! $isCustomer && $newChecklistSection === $section['key'])
+                            @include('filament.resources.project-resource.pages.partials.checklist-draft', ['checklistRowClass' => 'wm-checklist-row'])
                         @endif
 
                         @if ($section['items']->isEmpty())
@@ -2666,6 +2674,7 @@
                                                         </div>
                                                     @endif
 
+
                                                     <div class="wm-checklist-meta">
                                                         <span class="wm-checklist-pill">{{ $item->checklist?->title ?? 'Checklist' }}</span>
                                                         @if ($item->supplier)
@@ -2682,6 +2691,18 @@
                                         <div class="wm-checklist-side">
                                             @if ($isExpanded && ! $isCustomer)
                                                 <div class="wm-checklist-actions">
+                                                    <button
+                                                        type="button"
+                                                        class="wm-checklist-action is-save"
+                                                        x-on:mousedown.stop
+                                                        wire:click.stop="saveChecklistItem({{ $item->id }}, true)"
+                                                        wire:loading.attr="disabled"
+                                                        wire:target="saveChecklistItem({{ $item->id }}, true)"
+                                                        aria-label="Save task"
+                                                        title="Save task"
+                                                    >
+                                                        <x-heroicon-o-check width="16" height="16" />
+                                                    </button>
                                                     <button
                                                         type="button"
                                                         class="wm-checklist-action"

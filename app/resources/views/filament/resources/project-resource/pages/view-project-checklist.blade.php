@@ -741,6 +741,10 @@
             cursor: pointer;
         }
 
+        .wm-checklist-action.is-save {
+            color: #42644c;
+        }
+
         .wm-checklist-action.is-delete {
             color: #a16c63;
         }
@@ -957,21 +961,25 @@
                             @if (str_starts_with($section['key'], 'supplier-'))
                                 <button
                                     type="button"
-                                    class="wm-checklist-add-button"
-                                    wire:click="addChecklistItem('supplier', {{ $section['items']->first()?->supplier_id ? $section['items']->first()->supplier_id : 'null' }})"
+                                    class="wm-checklist-add-button" @disabled($newChecklistSection !== null)
+                                    wire:click="addChecklistItem('supplier', {{ ((int) substr($section['key'], 9)) ?: 'null' }})"
                                 >
                                     + Add task
                                 </button>
                             @elseif ($section['key'] === 'client')
-                                <button type="button" class="wm-checklist-add-button" wire:click="addChecklistItem('client')">
+                                <button type="button" class="wm-checklist-add-button" @disabled($newChecklistSection !== null) wire:click="addChecklistItem('client')">
                                     + Add task
                                 </button>
                             @else
-                                <button type="button" class="wm-checklist-add-button" wire:click="addChecklistItem('admin')">
+                                <button type="button" class="wm-checklist-add-button" @disabled($newChecklistSection !== null) wire:click="addChecklistItem('admin')">
                                     + Add task
                                 </button>
                             @endif
                         </div>
+                    @endif
+
+                    @if (! $isCustomer && $newChecklistSection === $section['key'])
+                        @include('filament.resources.project-resource.pages.partials.checklist-draft', ['checklistRowClass' => 'wm-checklist-item'])
                     @endif
 
                     @if ($section['items']->isEmpty())
@@ -1160,6 +1168,7 @@
                                                 </div>
                                                 @endif
 
+
                                                 <div class="wm-checklist-meta">
                                                     <span class="wm-checklist-pill">{{ $item->checklist?->title ?? 'Checklist' }}</span>
                                                     @if ($item->supplier)
@@ -1191,6 +1200,18 @@
                                     @if ($isExpanded && ! $isCustomer)
                                         <div class="wm-checklist-side">
                                             <div class="wm-checklist-actions">
+                                                <button
+                                                    type="button"
+                                                    class="wm-checklist-action is-save"
+                                                    x-on:mousedown.stop
+                                                    wire:click.stop="saveChecklistItem({{ $item->id }}, true)"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="saveChecklistItem({{ $item->id }}, true)"
+                                                    aria-label="Save task"
+                                                    title="Save task"
+                                                >
+                                                    <x-heroicon-o-check width="16" height="16" />
+                                                </button>
                                                 <button
                                                     type="button"
                                                     class="wm-checklist-action is-delete"

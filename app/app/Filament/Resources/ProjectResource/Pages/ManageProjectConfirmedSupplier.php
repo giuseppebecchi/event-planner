@@ -3,11 +3,11 @@
 namespace App\Filament\Resources\ProjectResource\Pages;
 
 use App\Filament\Resources\ProjectResource;
+use App\Filament\Resources\ProjectResource\Pages\Concerns\InteractsWithChecklistDrafts;
 use App\Filament\Resources\ProjectResource\Pages\Concerns\InteractsWithProjectDateEditor;
 use App\Filament\Resources\ProjectResource\Pages\Concerns\InteractsWithSupplierEventDays;
 use App\Models\CategoryBudget;
 use App\Models\CategoryBudgetSupplier;
-use App\Models\Checklist;
 use App\Models\Payment;
 use App\Models\PaymentMode;
 use App\Models\ProjectChecklistOption;
@@ -47,6 +47,7 @@ use Livewire\WithFileUploads;
 
 class ManageProjectConfirmedSupplier extends Page
 {
+    use InteractsWithChecklistDrafts;
     use InteractsWithProjectDateEditor;
     use InteractsWithRecord;
     use InteractsWithSupplierEventDays;
@@ -989,7 +990,7 @@ class ManageProjectConfirmedSupplier extends Page
             });
     }
 
-    public function saveChecklistItem(int $itemId): void
+    public function saveChecklistItem(int $itemId, bool $finishEditing = false): void
     {
         if (auth()->user()?->isCustomer()) {
             abort(403);
@@ -1012,9 +1013,17 @@ class ManageProjectConfirmedSupplier extends Page
             'to_be_filled' => (bool) ($data['to_be_filled'] ?? false),
             'insert_into_recap' => (bool) ($data['insert_into_recap'] ?? false),
             'supplier_id' => filled($data['supplier_id'] ?? null) ? (int) $data['supplier_id'] : null,
+            ...($finishEditing ? $this->checklistScheduleAttributes($data) : []),
         ])->save();
 
         $this->syncChecklistForm($item->fresh());
+
+        if ($finishEditing) {
+            $this->expandedChecklistItemId = null;
+            if ($this->pinnedChecklistItemId === $itemId) {
+                $this->pinnedChecklistItemId = null;
+            }
+        }
     }
 
     public function updatedChecklistForms(mixed $value, string $name): void
@@ -1088,46 +1097,19 @@ class ManageProjectConfirmedSupplier extends Page
 
     public function addChecklistItem(string $assignedTo, ?int $supplierId = null): void
     {
-        if (auth()->user()?->isCustomer()) {
-            abort(403);
-        }
+        abort_if(auth()->user()?->isCustomer(), 403);
 
         $assignedTo = ProjectChecklistOption::normalizeAssignedTo($assignedTo);
         $supplierId = $supplierId ?: $this->proposalRecord->supplier_id;
         abort_unless(isset($this->getSupplierOptions()[$supplierId]), 422);
 
-        $customChecklist = Checklist::query()->firstOrCreate(
-            ['title' => 'Custom checklist'],
-            ['category_id' => null, 'options' => []],
-        );
+        $section = $assignedTo === 'supplier' ? 'supplier-'.$this->proposalRecord->supplier_id : $assignedTo;
+        $this->openChecklistDraft($section, $assignedTo, $supplierId);
+    }
 
-        $nextOrder = ((int) $this->getRecord()->projectChecklistOptions()
-            ->where('checkbox_id', $customChecklist->id)
-            ->max('order')) + 1;
-
-        $item = $this->getRecord()->projectChecklistOptions()->create([
-            'supplier_id' => $supplierId,
-            'category_budget_id' => $this->categoryBudgetRecord->getKey(),
-            'checkbox_id' => $customChecklist->id,
-            'order' => $nextOrder > 0 ? $nextOrder : 1,
-            'title' => '',
-            'details' => null,
-            'response' => null,
-            'default' => false,
-            'to_be_filled' => false,
-            'insert_into_recap' => false,
-            'anticipation' => null,
-            'assigned_to' => $assignedTo,
-            'due_date' => null,
-            'enabled' => true,
-            'completed' => false,
-            'completed_at' => null,
-        ]);
-
-        $this->reloadChecklistState();
-        $this->syncChecklistForm($item->fresh());
-        $this->expandedChecklistItemId = $item->id;
-        $this->pinnedChecklistItemId = $item->id;
+    protected function newChecklistBudgetId(): ?int
+    {
+        return $this->categoryBudgetRecord->getKey();
     }
 
     public function saveChecklistSchedule(int $itemId): void
@@ -1138,33 +1120,13 @@ class ManageProjectConfirmedSupplier extends Page
 
         $item = $this->findChecklistItem($itemId);
         $data = $this->checklistForms[$itemId] ?? [];
-        $mode = $data['due_date_mode'] ?? 'relative';
+        $schedule = $this->checklistScheduleAttributes($data);
 
-        if ($mode === 'exact') {
-            $exactDueDate = filled($data['exact_due_date'] ?? null)
-                ? Carbon::parse((string) $data['exact_due_date'])->startOfDay()
-                : null;
-
-            $item->forceFill([
-                'anticipation' => null,
-                'due_date' => $exactDueDate,
-            ])->save();
-
-            $this->syncChecklistForm($item->fresh());
-
+        if (($data['due_date_mode'] ?? 'relative') === 'relative' && $schedule['anticipation'] === null && $item->anticipation === null) {
             return;
         }
 
-        $anticipation = ChecklistTiming::fromForm($data);
-        if ($anticipation === null && $item->anticipation === null) {
-            return;
-        }
-
-        $item->forceFill([
-            'anticipation' => $anticipation,
-            'due_date' => $this->getRecord()->checklistDueDate($anticipation),
-        ])->save();
-
+        $item->forceFill($schedule)->save();
         $this->syncChecklistForm($item->fresh());
     }
 
