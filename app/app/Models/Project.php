@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ChecklistTiming;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -147,7 +148,7 @@ class Project extends Model
                 $project->syncChecklistOptionsFromTemplates();
             }
 
-            if ($project->wasChanged('event_date')) {
+            if ($project->wasChanged(['event_date', 'event_end_date'])) {
                 $project->refreshChecklistOptionDueDates();
             }
 
@@ -935,7 +936,6 @@ class Project extends Model
         $this->loadMissing('categoryBudgets.supplierProposals');
 
         $categoryBudgets = $this->categoryBudgets->keyBy('category_id');
-        $eventDate = $this->event_date;
 
         foreach (Checklist::query()->with('category')->orderBy('title')->get() as $checklist) {
             foreach (array_values($checklist->options ?? []) as $index => $option) {
@@ -962,12 +962,12 @@ class Project extends Model
                     'default' => $isDefault,
                     'to_be_filled' => (bool) ($option['to_be_filled'] ?? false),
                     'insert_into_recap' => (bool) ($option['insert_into_recap'] ?? false),
-                    'anticipation' => filled($option['anticipation'] ?? null) ? trim((string) $option['anticipation']) : null,
                     'assigned_to' => ProjectChecklistOption::normalizeAssignedTo($option['assigned_to'] ?? null),
-                    'due_date' => static::calculateChecklistDueDate($eventDate, $option['anticipation'] ?? null),
                 ]);
 
                 if (! $item->exists) {
+                    $item->anticipation = filled($option['anticipation'] ?? null) ? trim((string) $option['anticipation']) : null;
+                    $item->due_date = $this->checklistDueDate($item->anticipation);
                     $item->enabled = $isDefault;
                     $item->completed = false;
                     $item->completed_at = null;
@@ -989,10 +989,8 @@ class Project extends Model
             return;
         }
 
-        $eventDate = $this->event_date;
-
-        $this->projectChecklistOptions()->get()->each(function (ProjectChecklistOption $item) use ($eventDate): void {
-            $dueDate = static::calculateChecklistDueDate($eventDate, $item->anticipation);
+        $this->projectChecklistOptions()->whereNotNull('anticipation')->get()->each(function (ProjectChecklistOption $item): void {
+            $dueDate = $this->checklistDueDate($item->anticipation);
 
             if (($item->due_date?->format('Y-m-d')) !== ($dueDate?->format('Y-m-d'))) {
                 $item->forceFill([
@@ -1002,26 +1000,27 @@ class Project extends Model
         });
     }
 
-    public static function calculateChecklistDueDate(?Carbon $eventDate, mixed $anticipation): ?Carbon
+    public function checklistDueDate(?string $anticipation): ?Carbon
     {
-        if (! $eventDate || blank($anticipation)) {
+        return static::calculateChecklistDueDate($this->event_date, $anticipation, $this->event_end_date);
+    }
+
+    public static function calculateChecklistDueDate(?Carbon $eventDate, mixed $anticipation, ?Carbon $eventEndDate = null): ?Carbon
+    {
+        $timing = ChecklistTiming::parse(is_string($anticipation) ? $anticipation : null);
+        if (! $timing) {
             return null;
         }
 
-        $parts = preg_split('/\s+/', trim((string) $anticipation), 2);
-
-        if (! is_array($parts) || count($parts) < 2 || ! is_numeric($parts[0])) {
-            return null;
-        }
-
-        $amount = (int) $parts[0];
-        $unit = Str::singular(Str::lower(trim((string) $parts[1])));
+        [$amount, $unit, $direction] = $timing;
+        $after = $direction === 'after';
+        $date = ($after ? ($eventEndDate ?? $eventDate) : $eventDate)?->copy();
+        $offset = $after ? $amount : -$amount;
 
         return match ($unit) {
-            'day' => $eventDate->copy()->subDays($amount),
-            'week' => $eventDate->copy()->subWeeks($amount),
-            'month' => $eventDate->copy()->subMonths($amount),
-            default => null,
+            'days' => $date?->addDays($offset),
+            'weeks' => $date?->addWeeks($offset),
+            'months' => $date?->addMonths($offset),
         };
     }
 }

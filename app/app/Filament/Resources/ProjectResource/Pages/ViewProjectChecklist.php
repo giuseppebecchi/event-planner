@@ -7,6 +7,7 @@ use App\Filament\Resources\ProjectResource\Pages\Concerns\InteractsWithProjectDa
 use App\Models\Checklist;
 use App\Models\Project;
 use App\Models\ProjectChecklistOption;
+use App\Support\ChecklistTiming;
 use Filament\Actions\Action;
 use Filament\Forms\Components\RichEditor;
 use Filament\Notifications\Notification;
@@ -252,7 +253,7 @@ class ViewProjectChecklist extends Page
 
     public function updatedChecklistForms(mixed $value, string $name): void
     {
-        if (! preg_match('/^(\d+)\.(title|details|to_be_filled|insert_into_recap|supplier_id|response|anticipation_value|anticipation_unit|exact_due_date)$/', $name, $matches)) {
+        if (! preg_match('/^(\d+)\.(title|details|to_be_filled|insert_into_recap|supplier_id|response|anticipation_value|anticipation_unit|anticipation_direction|exact_due_date)$/', $name, $matches)) {
             return;
         }
 
@@ -386,20 +387,14 @@ class ViewProjectChecklist extends Page
             return;
         }
 
-        $value = isset($data['anticipation_value']) && $data['anticipation_value'] !== ''
-            ? (int) $data['anticipation_value']
-            : null;
-        $unit = in_array(($data['anticipation_unit'] ?? null), ['days', 'weeks', 'months'], true)
-            ? (string) $data['anticipation_unit']
-            : null;
-
-        $anticipation = ($value && $value > 0 && $unit)
-            ? $value . ' ' . $unit
-            : null;
+        $anticipation = ChecklistTiming::fromForm($data);
+        if ($anticipation === null && $item->anticipation === null) {
+            return;
+        }
 
         $item->forceFill([
             'anticipation' => $anticipation,
-            'due_date' => Project::calculateChecklistDueDate($this->getRecord()->event_date, $anticipation),
+            'due_date' => $this->getRecord()->checklistDueDate($anticipation),
         ])->save();
 
         $this->syncChecklistForm($item->fresh());
@@ -534,7 +529,7 @@ class ViewProjectChecklist extends Page
 
     protected function makeChecklistFormState(ProjectChecklistOption $item): array
     {
-        [$anticipationValue, $anticipationUnit] = $this->splitAnticipation($item->anticipation);
+        [$anticipationValue, $anticipationUnit, $anticipationDirection] = ChecklistTiming::parse($item->anticipation) ?? ['', 'weeks', 'before'];
 
         return [
             'title' => $item->title ?? '',
@@ -546,26 +541,9 @@ class ViewProjectChecklist extends Page
             'insert_into_recap' => (bool) $item->insert_into_recap,
             'due_date_mode' => $item->anticipation ? 'relative' : 'exact',
             'anticipation_value' => $anticipationValue,
-            'anticipation_unit' => $anticipationUnit ?? 'weeks',
+            'anticipation_unit' => $anticipationUnit,
+            'anticipation_direction' => $anticipationDirection,
             'exact_due_date' => $item->due_date?->format('Y-m-d') ?? '',
-        ];
-    }
-
-    protected function splitAnticipation(?string $anticipation): array
-    {
-        if (! $anticipation) {
-            return ['', null];
-        }
-
-        $parts = preg_split('/\s+/', trim($anticipation), 2);
-
-        if (! is_array($parts) || count($parts) < 2) {
-            return ['', null];
-        }
-
-        return [
-            is_numeric($parts[0]) ? (string) ((int) $parts[0]) : '',
-            trim((string) $parts[1]),
         ];
     }
 

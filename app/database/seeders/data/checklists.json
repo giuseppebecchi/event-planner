@@ -188,11 +188,11 @@
         "title": "After the Wedding",
         "category": null,
         "options": [
-            { "order": 1, "title": "Send thank-you notes for gifts received.", "default": true, "anticipation": "2 weeks", "assigned_to": "client" },
-            { "order": 2, "title": "Settle any remaining vendor balances.", "default": true, "anticipation": "1 week", "assigned_to": "admin" },
-            { "order": 3, "title": "Return rentals, attire or borrowed items, if applicable.", "default": false, "anticipation": "3 days", "assigned_to": "admin" },
-            { "order": 4, "title": "Clean or preserve wedding attire, if desired.", "default": false, "anticipation": "2 weeks", "assigned_to": "client" },
-            { "order": 5, "title": "Start name change or administrative updates, if applicable.", "default": false, "anticipation": "3 weeks", "assigned_to": "client" }
+            { "order": 1, "title": "Send thank-you notes for gifts received.", "default": true, "anticipation": "2 weeks after", "assigned_to": "client" },
+            { "order": 2, "title": "Settle any remaining vendor balances.", "default": true, "anticipation": "1 week after", "assigned_to": "admin" },
+            { "order": 3, "title": "Return rentals, attire or borrowed items, if applicable.", "default": false, "anticipation": "3 days after", "assigned_to": "admin" },
+            { "order": 4, "title": "Clean or preserve wedding attire, if desired.", "default": false, "anticipation": "2 weeks after", "assigned_to": "client" },
+            { "order": 5, "title": "Start name change or administrative updates, if applicable.", "default": false, "anticipation": "3 weeks after", "assigned_to": "client" }
         ]
     }
 ]

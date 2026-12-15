@@ -119,13 +119,13 @@ class ChecklistResource extends Resource
                                         ->default('none'),
                                     Components\TextInput::make('anticipation')
                                         ->label('Timing')
-                                        ->placeholder('e.g. 3 days, 4 weeks, 9 months')
+                                        ->placeholder('e.g. 3 days or 2 weeks after')
                                         ->columnSpan([
                                             'default' => 1,
                                             'lg' => 3,
                                         ])
                                         ->visible(fn (callable $get): bool => (bool) $get('default'))
-                                        ->helperText('Only for default items.'),
+                                        ->helperText('Enter a duration before the wedding, or add “after” to count from the last day of the event.'),
                                     Components\Toggle::make('default')
                                         ->label('Default')
                                         ->default(false)

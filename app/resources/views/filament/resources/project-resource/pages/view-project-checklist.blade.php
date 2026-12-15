@@ -652,6 +652,10 @@
             align-items: center;
         }
 
+        .wm-checklist-schedule-direction {
+            grid-column: 1 / -1;
+        }
+
         .wm-checklist-schedule-input,
         .wm-checklist-schedule-select,
         .wm-checklist-supplier-select {
@@ -1146,6 +1150,11 @@
                                                             <option value="days">Days</option>
                                                             <option value="weeks">Weeks</option>
                                                             <option value="months">Months</option>
+                                                        </select>
+                                                        <select class="wm-checklist-schedule-select wm-checklist-schedule-direction" aria-label="Before or after the wedding"
+                                                            wire:model.live="checklistForms.{{ $item->id }}.anticipation_direction">
+                                                            <option value="before">Before the wedding</option>
+                                                            <option value="after">After the event ends</option>
                                                         </select>
                                                     </div>
                                                 </div>
