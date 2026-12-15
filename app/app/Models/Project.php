@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\ChecklistTiming;
+use App\Support\SideEventBudget;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -90,6 +91,10 @@ class Project extends Model
         'final_guest_count',
         'budget_amount',
         'venue_included_in_budget',
+        'welcome_event_included_in_budget',
+        'farewell_event_included_in_budget',
+        'welcome_event_estimate',
+        'farewell_event_estimate',
         'status',
         'logistics_notes',
         'cover_image_path',
@@ -109,6 +114,10 @@ class Project extends Model
         'venue_id' => 'integer',
         'budget_amount' => 'decimal:2',
         'venue_included_in_budget' => 'boolean',
+        'welcome_event_included_in_budget' => 'boolean',
+        'farewell_event_included_in_budget' => 'boolean',
+        'welcome_event_estimate' => 'decimal:2',
+        'farewell_event_estimate' => 'decimal:2',
         'rsvp_configuration' => 'array',
         'rsvp_submissions_locked' => 'boolean',
         'website_json' => 'array',
@@ -128,6 +137,14 @@ class Project extends Model
 
             if (blank($project->alias)) {
                 $project->alias = static::generateUniqueAlias($project->name);
+            }
+
+            if ($project->lead_id && ($lead = $project->lead)) {
+                foreach ([...SideEventBudget::INCLUSION_FIELDS, ...array_keys(SideEventBudget::ESTIMATES)] as $field) {
+                    if ($project->{$field} === null && $lead->{$field} !== null) {
+                        $project->{$field} = $lead->{$field};
+                    }
+                }
             }
 
             $project->normalizeEventDates();

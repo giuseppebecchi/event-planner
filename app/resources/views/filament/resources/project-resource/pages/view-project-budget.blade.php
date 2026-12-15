@@ -804,6 +804,28 @@
                     </div>
                 </div>
 
+                @php
+                    $sideEvents = \App\Support\SideEventBudget::rows($record->only([
+                        ...\App\Support\SideEventBudget::INCLUSION_FIELDS,
+                        ...array_keys(\App\Support\SideEventBudget::ESTIMATES),
+                    ]));
+                @endphp
+
+                @if ($sideEvents !== [])
+                    <div class="wm-budget-days">
+                        <div class="wm-budget-days-heading">
+                            <h4 class="wm-budget-days-title">Welcome and farewell</h4>
+                            <span class="wm-budget-table-note">Estimates from the lead</span>
+                        </div>
+                        @foreach ($sideEvents as $event)
+                            <article class="wm-budget-day">
+                                <p class="wm-budget-day-label">{{ $event['label'] }}<br><small>{{ $event['included'] ? 'Included in budget' : 'Outside budget' }}</small></p>
+                                <p class="wm-budget-day-total">{{ $event['amount'] !== null ? 'EUR ' . number_format($event['amount'], 2, ',', '.') : 'To be estimated' }}</p>
+                            </article>
+                        @endforeach
+                    </div>
+                @endif
+
                 @if ($isMultiDayEvent && ($budgetDayBreakdown->isNotEmpty() || $wholeEventCost > 0))
                     <div class="wm-budget-days">
                         <div class="wm-budget-days-heading">

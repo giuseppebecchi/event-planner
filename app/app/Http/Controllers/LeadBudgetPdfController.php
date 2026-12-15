@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lead;
+use App\Support\SideEventBudget;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
 
@@ -11,12 +12,15 @@ class LeadBudgetPdfController extends Controller
     public function __invoke(Lead $lead)
     {
         $lead->loadMissing('project');
+        $sections = $this->sections($lead);
+        $sideEvents = SideEventBudget::rows($lead->only([...SideEventBudget::INCLUSION_FIELDS, ...array_keys(SideEventBudget::ESTIMATES)]));
 
         $pdf = Pdf::loadView('pdf.lead-budget', [
             'lead' => $lead,
             'summary' => $this->summary($lead),
-            'sections' => $this->sections($lead),
-            'grandTotal' => $this->grandTotal($lead),
+            'sections' => $sections,
+            'sideEvents' => $sideEvents,
+            'totals' => $this->budgetTotals($sections, $sideEvents),
             'money' => fn (mixed $amount): string => $this->money($amount),
         ])->setPaper('a4', 'portrait');
 
@@ -106,15 +110,11 @@ class LeadBudgetPdfController extends Controller
         return in_array($label, ['wedding planner', 'wedding planning'], true);
     }
 
-    protected function grandTotal(Lead $lead): float
+    protected function budgetTotals(array $sections, array $sideEvents): array
     {
-        return collect($this->sections($lead))
-            ->sum(fn (array $section): float => $this->sectionTotal($section['rows']));
-    }
+        $baseTotal = collect($sections)->sum(fn (array $section): float => array_sum(array_column($section['rows'], 'amount')));
 
-    protected function sectionTotal(array $rows): float
-    {
-        return collect($rows)->sum(fn (array $row): float => (float) $row['amount']);
+        return SideEventBudget::totals($baseTotal, $sideEvents);
     }
 
     protected function numericAmount(mixed $value): float

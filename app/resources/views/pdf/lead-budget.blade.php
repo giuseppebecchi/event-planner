@@ -149,6 +149,9 @@
             font-weight: 700;
             white-space: nowrap;
         }
+        .side-event-budget .item { width: 45%; }
+        .side-event-budget .notes { width: 33%; }
+        .side-event-budget .amount { width: 22%; }
         .budget tr.total td {
             background: #f3dfc9;
             color: #3b2b20;
@@ -169,6 +172,10 @@
             background: #fffdf9;
             color: #6f5540;
             font-size: 10px;
+        }
+        .note-box.with-side-events {
+            margin-top: 0;
+            padding: 2mm 3mm;
         }
     </style>
 </head>
@@ -191,11 +198,37 @@
     <table class="total-strip">
         <tr>
             <td class="total-title">Estimated total budget</td>
-            <td class="total-value">{{ $money($grandTotal) }}</td>
+            <td class="total-value">{{ $money($totals['grand_total']) }}</td>
         </tr>
     </table>
 
+    @if ($sideEvents !== [])
+        <section class="section" style="page-break-inside: avoid;">
+            <div class="section-head">
+                <h2>Welcome and farewell estimates</h2>
+                <p class="section-description">Only the amount included in the budget is compared with the couple's budget.</p>
+            </div>
+            <table class="budget side-event-budget">
+                <thead>
+                    <tr><th>Event</th><th>Budget treatment</th><th>Estimate</th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($sideEvents as $event)
+                        <tr>
+                            <td class="item">{{ $event['label'] }}</td>
+                            <td class="notes">{{ $event['included'] ? 'Included in budget' : 'Outside budget' }}</td>
+                            <td class="amount">{{ $event['amount'] === null ? 'To be estimated' : ($event['amount'] === 0.0 ? 'EUR 0,00' : $money($event['amount'])) }}</td>
+                        </tr>
+                    @endforeach
+                    <tr class="total"><td colspan="2">Total included in budget</td><td class="amount">{{ $money($totals['included_total']) }}</td></tr>
+                    <tr class="total"><td colspan="2">Total outside budget</td><td class="amount">{{ $totals['outside_total'] > 0 ? $money($totals['outside_total']) : 'EUR 0,00' }}</td></tr>
+                </tbody>
+            </table>
+        </section>
+    @endif
+
     @foreach ($sections as $section)
+        @continue($sideEvents !== [] && $section['rows'] === [])
         <section class="section">
             <div class="section-head">
                 <h2>{{ $section['title'] }}</h2>
@@ -231,7 +264,7 @@
         </section>
     @endforeach
 
-    <div class="note-box">
+    <div class="note-box{{ $sideEvents !== [] ? ' with-side-events' : '' }}">
         This budget is an estimate prepared for planning purposes. Vendor prices, availability, taxes and final scope may change until services are confirmed in writing.
     </div>
 </body>

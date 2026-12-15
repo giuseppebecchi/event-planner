@@ -115,6 +115,10 @@ class LeadResource extends Resource
                             Components\Toggle::make('venue_included_in_budget')
                                 ->label('Venue included in budget')
                                 ->helperText('If enabled, project totals include Venue; otherwise Venue is tracked separately.'),
+                            Components\Toggle::make('welcome_event_included_in_budget')
+                                ->label('Welcome event included in budget'),
+                            Components\Toggle::make('farewell_event_included_in_budget')
+                                ->label('Farewell event included in budget'),
                             Components\Select::make('status')
                                 ->label('Lead status')
                                 ->options(Lead::STATUS_OPTIONS)

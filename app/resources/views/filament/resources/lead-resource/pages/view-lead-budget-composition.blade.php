@@ -2,6 +2,8 @@
     @php
         $budgetTotals = $this->getBudgetTotals();
         $budgetDifference = $budgetTotals['difference'];
+        $sideEvents = $this->getSideEventEstimates();
+        $sideEventLabels = \App\Support\SideEventBudget::ESTIMATES;
     @endphp
 
     <style>
@@ -305,7 +307,7 @@
                 </p>
             </div>
             <div class="lead-budget-recap-card">
-                <p class="lead-budget-recap-label">Total budget</p>
+                <p class="lead-budget-recap-label">{{ $sideEvents !== [] ? 'Total estimated cost' : 'Total budget' }}</p>
                 <p class="lead-budget-recap-value">EUR {{ number_format($budgetTotals['grand_total'], 2, ',', '.') }}</p>
             </div>
             <div class="lead-budget-recap-card">
@@ -315,7 +317,7 @@
                 </p>
             </div>
             <div class="lead-budget-recap-card">
-                <p class="lead-budget-recap-label">Difference</p>
+                <p class="lead-budget-recap-label">{{ $sideEvents !== [] ? 'Difference on included budget' : 'Difference' }}</p>
                 <p class="lead-budget-recap-value {{ $budgetDifference !== null ? ($budgetDifference > 0 ? 'is-negative' : ($budgetDifference < 0 ? 'is-positive' : '')) : '' }}">
                     @if ($budgetDifference === null)
                         -
@@ -325,6 +327,16 @@
                 </p>
             </div>
             <div class="lead-budget-breakdown">
+                @if ($sideEvents !== [])
+                    <div class="lead-budget-breakdown-item">
+                        <p class="lead-budget-breakdown-label">Included in budget</p>
+                        <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['included_total'], 2, ',', '.') }}</p>
+                    </div>
+                    <div class="lead-budget-breakdown-item">
+                        <p class="lead-budget-breakdown-label">Outside budget</p>
+                        <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['outside_total'], 2, ',', '.') }}</p>
+                    </div>
+                @endif
                 <div class="lead-budget-breakdown-item">
                     <p class="lead-budget-breakdown-label">Vendor budget</p>
                     <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['vendors_total'], 2, ',', '.') }}</p>
@@ -345,6 +357,26 @@
         </section>
 
         <form wire:submit="save">
+            <div class="lead-budget-panel" style="margin-bottom: 16px;">
+                <h3 class="lead-budget-panel-title">Welcome and farewell estimates</h3>
+                <p class="lead-budget-copy">Add one estimate per event for costs that are not already included in the vendor budget or planning fees below. Budget inclusion is set on the lead.</p>
+                <table class="lead-budget-table">
+                    <thead><tr><th>Event</th><th>Budget treatment</th><th>Estimate (EUR)</th></tr></thead>
+                    <tbody>
+                        @foreach ($sideEventLabels as $field => $label)
+                            <tr>
+                                <td><label for="{{ $field }}">{{ $label }}</label></td>
+                                <td>{{ ($sideEvents[$field]['included'] ?? false) ? 'Included in budget' : (isset($sideEvents[$field]) ? 'Outside budget' : 'Outside budget if estimated') }}</td>
+                                <td>
+                                    <input id="{{ $field }}" class="lead-budget-input" type="number" min="0" max="9999999999.99" step="0.01"
+                                        placeholder="Optional" wire:model.live.debounce.500ms="data.{{ $field }}">
+                                    @error('data.' . $field)<p class="text-sm text-danger-600" role="alert">{{ $message }}</p>@enderror
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
             <div class="lead-budget-columns">
                 <div class="lead-budget-panel">
                     <h3 class="lead-budget-panel-title">Vendor budget</h3>

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\LeadResource\Pages;
 
 use App\Filament\Resources\LeadResource;
 use App\Models\Category;
+use App\Support\SideEventBudget;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
@@ -52,7 +53,7 @@ class ViewLeadBudgetComposition extends Page
                 ->color('gray')
                 ->requiresConfirmation()
                 ->action(function (): void {
-                    $this->data = $this->getDefaultData();
+                    $this->data = [...$this->data, ...$this->getDefaultData()];
 
                     Notification::make()
                         ->title('Budget defaults loaded')
@@ -65,8 +66,17 @@ class ViewLeadBudgetComposition extends Page
     public function save(): void
     {
         $state = $this->data;
+        $rules = [];
+        foreach (array_keys(SideEventBudget::ESTIMATES) as $field) {
+            $rules['data.'.$field] = ['nullable', 'numeric', 'min:0', 'max:9999999999.99', 'decimal:0,2'];
+        }
+        $estimates = $this->validate($rules)['data'];
+        foreach ($estimates as $field => $amount) {
+            $estimates[$field] = filled($amount) ? $amount : null;
+        }
 
         $this->getRecord()->forceFill([
+            ...$estimates,
             'budget_vendors' => $this->normalizeRows($state['budget_vendors'] ?? [], true),
             'budget_wedding_planner' => $this->normalizeRows($state['budget_wedding_planner'] ?? []),
             'budget_wedding_planner_extra_services' => $this->normalizeRows($state['budget_wedding_planner_extra_services'] ?? []),
@@ -101,7 +111,9 @@ class ViewLeadBudgetComposition extends Page
         $weddingPlannerTotal = $this->rowsTotal($this->data['budget_wedding_planner'] ?? []);
         $extraServicesTotal = $this->rowsTotal($this->data['budget_wedding_planner_extra_services'] ?? [], true);
         $specialPackagesTotal = $this->rowsTotal($this->data['budget_wedding_planner_special_packages'] ?? [], true);
-        $grandTotal = $vendorsTotal + $weddingPlannerTotal + $extraServicesTotal + $specialPackagesTotal;
+        $baseTotal = $vendorsTotal + $weddingPlannerTotal + $extraServicesTotal + $specialPackagesTotal;
+        $sideEvents = $this->getSideEventEstimates();
+        $totals = SideEventBudget::totals($baseTotal, $sideEvents);
         $clientBudget = $this->getRecord()->budget_amount !== null ? (float) $this->getRecord()->budget_amount : null;
 
         return [
@@ -109,10 +121,18 @@ class ViewLeadBudgetComposition extends Page
             'wedding_planner_total' => $weddingPlannerTotal,
             'extra_services_total' => $extraServicesTotal,
             'special_packages_total' => $specialPackagesTotal,
-            'grand_total' => $grandTotal,
+            ...$totals,
             'client_budget' => $clientBudget,
-            'difference' => $clientBudget !== null ? $grandTotal - $clientBudget : null,
+            'difference' => $clientBudget !== null ? round($totals['included_total'] - $clientBudget, 2) : null,
         ];
+    }
+
+    public function getSideEventEstimates(): array
+    {
+        return SideEventBudget::rows([
+            ...$this->getRecord()->only(SideEventBudget::INCLUSION_FIELDS),
+            ...array_intersect_key($this->data, SideEventBudget::ESTIMATES),
+        ]);
     }
 
     protected function getInitialData(): array
@@ -120,6 +140,7 @@ class ViewLeadBudgetComposition extends Page
         $record = $this->getRecord();
 
         return [
+            ...$record->only(array_keys(SideEventBudget::ESTIMATES)),
             'budget_vendors' => filled($record->budget_vendors) ? $this->hydrateVendorRows($record->budget_vendors) : $this->defaultVendorRows()->all(),
             'budget_wedding_planner' => filled($record->budget_wedding_planner)
                 ? $this->collapseNotesIntoLabel($record->budget_wedding_planner)

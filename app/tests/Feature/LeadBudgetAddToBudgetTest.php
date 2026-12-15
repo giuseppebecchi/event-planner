@@ -31,11 +31,11 @@ class LeadBudgetAddToBudgetTest extends TestCase
 
         $controller = new LeadBudgetPdfController();
         $sections = $this->callProtected($controller, 'sections', $lead);
-        $grandTotal = $this->callProtected($controller, 'grandTotal', $lead);
+        $totals = $this->callProtected($controller, 'budgetTotals', $sections, []);
 
         $this->assertSame(['Selected extra'], collect($sections[2]['rows'])->pluck('label')->all());
         $this->assertSame(['Selected package'], collect($sections[3]['rows'])->pluck('label')->all());
-        $this->assertSame(6000.0, $grandTotal);
+        $this->assertSame(6000.0, $totals['grand_total']);
     }
 
     public function test_contract_total_fee_includes_selected_extra_services_and_special_packages(): void
