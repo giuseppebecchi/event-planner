@@ -39,6 +39,8 @@ class ProjectBudgetProposalPdfController extends Controller
 
     protected function viewData(Project $project, CategoryBudget $categoryBudget, Collection $proposals, bool $usesFallback): array
     {
+        $isVenue = (int) $categoryBudget->category_id === Supplier::LOCATION_CATEGORY_ID;
+
         return [
             'previewOnly' => false,
             'project' => $project,
@@ -46,14 +48,14 @@ class ProjectBudgetProposalPdfController extends Controller
             'proposals' => $proposals,
             'usesFallback' => $usesFallback,
             'dateRange' => $this->projectDateRangeLabel($project),
-            'isVenue' => (int) $categoryBudget->category_id === Supplier::LOCATION_CATEGORY_ID,
+            'isVenue' => $isVenue,
             'venueGallery' => fn (Collection $images): array => $this->venueGallery($images),
             'configuredGallery' => fn (Supplier $supplier): array => app(VenueProposalDesign::class)->photos($supplier, fn ($path, $width, $height) => $width && $height ? $this->croppedStorageImageDataUri($path, $width, $height) : $this->storageImageDataUri($path)),
             'backgroundImageResolver' => fn ($path) => $this->croppedStorageImageDataUri($path, 1684, 1191),
             'venueConditions' => fn (?Supplier $supplier): array => $this->venueConditions($supplier),
             'instagramUrl' => fn (?string $profile): ?string => $this->instagramUrl($profile),
             'partners' => $project->coupleNames(),
-            'coverBackground' => $this->publicImageDataUri('images/bg.jpg'),
+            'coverBackground' => $this->publicImageDataUri($isVenue ? 'images/venue-proposal-cover.jpg' : 'images/bg.jpg'),
             'logo' => $this->publicImageDataUri('images/logo-positive.png'),
             'imageResolver' => fn (?string $path): ?string => $this->storageImageDataUri($path),
             'galleryImageResolver' => fn (?string $path): ?string => $this->croppedStorageImageDataUri($path, 1200, 494),
