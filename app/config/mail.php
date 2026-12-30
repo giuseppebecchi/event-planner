@@ -1,5 +1,45 @@
 <?php
 
+$notifyFrom = [
+    'address' => env('NOTIFY_MAIL_FROM_ADDRESS', 'notify@aurily.app'),
+    'name' => env('NOTIFY_MAIL_FROM_NAME', env('APP_NAME', 'Aurily')),
+];
+
+$agencyMailers = [];
+$agencyMailerNames = [];
+foreach (explode(',', (string) env('AGENCY_SMTP_COMPANIES', '')) as $company) {
+    $slug = trim($company);
+    if (! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+        continue;
+    }
+
+    $prefix = 'AGENCY_SMTP_'.strtoupper(str_replace('-', '_', $slug)).'_';
+    $host = env($prefix.'HOST');
+    $port = filter_var(env($prefix.'PORT', 465), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]]);
+    $username = env($prefix.'USERNAME');
+    $password = env($prefix.'PASSWORD');
+    $address = env($prefix.'FROM_ADDRESS');
+    $scheme = env($prefix.'SCHEME', $port === 465 ? 'smtps' : 'smtp');
+    if (blank($host) || $port === false || blank($username) || blank($password)
+        || ! filter_var($address, FILTER_VALIDATE_EMAIL) || ! in_array($scheme, ['smtp', 'smtps'], true)) {
+        continue;
+    }
+
+    $name = 'agency-'.$slug;
+    $agencyMailerNames[$slug] = $name;
+    $agencyMailers[$name] = [
+        'transport' => 'smtp',
+        'scheme' => $scheme,
+        'host' => $host,
+        'port' => $port,
+        'username' => $username,
+        'password' => $password,
+        'timeout' => 15,
+        'local_domain' => env($prefix.'EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        'from' => ['address' => $address, 'name' => env($prefix.'FROM_NAME', $address)],
+    ];
+}
+
 return [
 
     /*
@@ -59,6 +99,7 @@ return [
             'password' => env('NOTIFY_MAIL_PASSWORD'),
             'timeout' => null,
             'local_domain' => env('NOTIFY_MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+            'from' => $notifyFrom,
         ],
 
         'ses' => [
@@ -107,7 +148,10 @@ return [
             ],
         ],
 
+        ...$agencyMailers,
     ],
+
+    'agency_mailers' => $agencyMailerNames,
 
     /*
     |--------------------------------------------------------------------------
@@ -121,14 +165,11 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        'address' => env('MAIL_FROM_ADDRESS', $notifyFrom['address']),
+        'name' => env('MAIL_FROM_NAME', $notifyFrom['name']),
     ],
 
-    'notify_from' => [
-        'address' => env('NOTIFY_MAIL_FROM_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
-        'name' => env('NOTIFY_MAIL_FROM_NAME', env('MAIL_FROM_NAME', 'Example')),
-    ],
+    'notify_from' => $notifyFrom,
 
     'test_to' => env('MAIL_TEST_TO'),
 

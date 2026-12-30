@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class SubscriptionPlan extends Model
 {
+    public const AGENCY = 'Agency';
+
     public const PROJECT_MODULES = [
         'budget' => 'Budget',
         'suppliers' => 'Suppliers',

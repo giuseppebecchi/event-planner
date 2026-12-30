@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\Payment;
 use App\Models\Template;
 use App\Support\Language;
+use App\Support\OrganizationMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -42,7 +43,7 @@ class PaymentReminderNotification extends Notification
             ->filter(fn (string $content): bool => trim($content) !== '')
             ->implode("\n");
 
-        return (new MailMessage)
+        return OrganizationMail::message($this->payment->organization_id)
             ->subject($subject)
             ->view('mail.lead-contract', [
                 'bodyHtml' => $bodyHtml,

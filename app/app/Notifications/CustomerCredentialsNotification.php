@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Project;
+use App\Support\OrganizationMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -26,7 +27,7 @@ class CustomerCredentialsNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return $this->project->materialLanguage()->run(fn () => (new MailMessage)
+        return $this->project->materialLanguage()->run(fn () => OrganizationMail::message($this->project->organization_id)
             ->subject(__('Your portal access is ready!'))
             ->greeting(__('Hello :name', ['name' => $notifiable->name ?? '']))
             ->line(__('Your customized portal for the wedding planning is all set and waiting!'))

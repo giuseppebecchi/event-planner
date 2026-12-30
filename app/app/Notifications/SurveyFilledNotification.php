@@ -6,6 +6,7 @@ use App\Filament\Resources\LeadResource;
 use App\Models\Lead;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
+use App\Support\OrganizationMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -26,7 +27,7 @@ class SurveyFilledNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        return OrganizationMail::message($this->lead->organization_id)
             ->subject('Survey Filled')
             ->greeting('Hello ' . ($notifiable->name ?? ''))
             ->line($this->leadName() . ' has completed the lead questionnaire.')

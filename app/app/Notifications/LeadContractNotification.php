@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\Lead;
 use App\Models\Template;
 use App\Support\LeadContractPdfRenderer;
+use App\Support\OrganizationMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -39,7 +40,7 @@ class LeadContractNotification extends Notification
 
         $bodyHtml = $this->renderTemplateContent((string) $template->content, $renderer);
 
-        return (new MailMessage)
+        return OrganizationMail::message($this->lead->organization_id)
             ->subject($subject)
             ->view('mail.lead-contract', [
                 'bodyHtml' => $bodyHtml,

@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\Guest;
 use App\Models\Project;
 use App\Models\Template;
+use App\Support\OrganizationMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -33,9 +34,12 @@ class GuestRsvpInvitationNotification extends Notification
             ->squish()
             ->value();
 
-        return (new MailMessage)
-            ->mailer('notify')
-            ->from(config('mail.notify_from.address'), config('mail.notify_from.name'))
+        $message = OrganizationMail::message($this->project->organization_id);
+        if ($message->mailer === null) {
+            $message->mailer('notify')->from(config('mail.notify_from.address'), config('mail.notify_from.name'));
+        }
+
+        return $message
             ->subject($subject)
             ->view('mail.lead-contract', [
                 'bodyHtml' => $this->renderBodyTemplate($this->bodyHtml()),

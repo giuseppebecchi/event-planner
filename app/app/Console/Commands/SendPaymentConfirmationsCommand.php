@@ -34,7 +34,9 @@ class SendPaymentConfirmationsCommand extends Command
                 }
                 DB::table('payment_confirmation_emails')->where('id', $id)->update(['attempts' => $row->attempts + 1, 'last_attempt_at' => now(), 'updated_at' => now()]);
                 try {
-                    Notification::route('mail', $row->recipient)->notify(new PaymentReceivedNotification(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)));
+                    $payload = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
+                    $payload['organization_id'] = $payment->organization_id;
+                    Notification::route('mail', $row->recipient)->notify(new PaymentReceivedNotification($payload));
                     DB::table('payment_confirmation_emails')->where('id', $id)->update(['sent_at' => now(), 'updated_at' => now()]);
                     $this->info('Confirmation sent for payment #'.$row->payment_id.'.');
                 } catch (Throwable $exception) {

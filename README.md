@@ -60,6 +60,23 @@ prodotto selezionate per il visual. Le richieste di modifica inviano l'immagine
 di partenza e le istruzioni. Le immagini dello studio sono accessibili all'azienda
 che le ha create e il PDF è scaricabile dal planner.
 
+## Mittente delle email
+
+In produzione imposta `MAIL_MAILER=notify` in `app/.env` e configura la casella
+`notify@aurily.app` con le variabili `NOTIFY_MAIL_*`. Questo mittente è usato
+per le email di piattaforma e per le aziende che usano l'SMTP di Aurily.
+
+Per un'azienda Agency, aggiungi il suo slug ad `AGENCY_SMTP_COMPANIES`. Copia
+il profilo SMTP illustrato in `app/.env.example`, sostituendo `MY_AGENCY` con
+lo slug in maiuscolo e con i trattini convertiti in underscore. Lo staff di
+Aurily custodisce le credenziali nel file sul server. Dopo la modifica,
+ricarica la configurazione con `docker compose exec -T --user www-data app sh -c 'umask 027; php artisan config:cache'`.
+
+Il profilo SMTP si applica alle email operative dell'azienda, anche quando
+partono da un comando pianificato. Ogni invio verifica che l'abbonamento
+Agency sia attivo. Se il profilo manca, è incompleto o il piano non è attivo,
+le email usano il mittente di Aurily.
+
 ## Installazione Da Zero Su Ubuntu
 
 Prerequisiti già presenti sul server:

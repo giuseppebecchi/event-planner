@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Template;
 use App\Support\Language;
+use App\Support\OrganizationMail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -33,7 +34,8 @@ class PaymentReceivedNotification extends Notification
         };
         $signature = Template::localized($organizationId, 'mail-signature', $language, fallback: true)->value('content');
 
-        return (new MailMessage)->subject(Str::of($render($template->subject ?: $template->title))->stripTags()->squish()->value())
+        return OrganizationMail::message($organizationId)
+            ->subject(Str::of($render($template->subject ?: $template->title))->stripTags()->squish()->value())
             ->view('mail.lead-contract', ['bodyHtml' => $render($template->content)."\n".$render($signature ?? '')]);
     }
 }

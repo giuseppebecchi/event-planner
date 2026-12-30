@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Lead;
 use App\Models\Template;
+use App\Support\OrganizationMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -41,7 +42,7 @@ class LeadQuestionnaireRequestNotification extends Notification
             ->filter(fn (string $content): bool => trim($content) !== '')
             ->implode("\n");
 
-        return (new MailMessage)
+        return OrganizationMail::message($this->lead->organization_id)
             ->subject($subject)
             ->view('mail.lead-contract', [
                 'bodyHtml' => $bodyHtml,
