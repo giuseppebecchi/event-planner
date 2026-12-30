@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Lead;
 use App\Models\ProposalTemplate;
+use App\Support\CompanyProfile;
 use App\Support\ProposalConfiguration;
 use App\Support\RichEditorHtmlNormalizer;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -62,9 +63,10 @@ class VisualProposalPdfController extends LeadProposalPdfController
             'ceremony_hills' => 82 / 119, 'ceremony_view' => 75 / 104, 'dinner_garden' => 75 / 84,
             'ceremony_altar' => 82 / 90, 'table_white' => 82 / 91, 'table_strip' => 90 / 66.15,
             'wedding_ceremony' => 85 / 75, 'olive_ceremony' => 85 / 115, 'table_film' => 87 / 94, 'table_rustic' => 87 / 93];
+        $organization = CompanyProfile::forRecord($lead)->organization;
         $images = [];
         foreach (ProposalConfiguration::imageFields() as $key => $definition) {
-            $path = ProposalConfiguration::imagePath($configuration['images'][$key] ?? null);
+            $path = ProposalConfiguration::imagePath($configuration['images'][$key] ?? null, $organization);
             if (! $path) {
                 $images[$key] = '';
 
@@ -88,8 +90,12 @@ class VisualProposalPdfController extends LeadProposalPdfController
 
     protected function exampleLead(ProposalTemplate $template): Lead
     {
-        return new Lead(['couple_name' => 'Sample couple', 'wedding_date' => '2027-09-18',
+        $lead = new Lead(['couple_name' => 'Sample couple', 'wedding_date' => '2027-09-18',
+            'preferred_language' => $template->language,
             'desired_region' => ($template->configuration['source_variant'] ?? '') === 'lake_como' ? 'Lake Como' : 'Tuscany']);
+        $lead->organization_id = $template->organization_id;
+
+        return $lead;
     }
 
     protected function authorizeStaff(): void

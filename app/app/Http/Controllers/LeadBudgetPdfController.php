@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lead;
+use App\Support\CompanyProfile;
+use App\Support\Language;
 use App\Support\SideEventBudget;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
@@ -17,6 +19,7 @@ class LeadBudgetPdfController extends Controller
 
         $pdf = Pdf::loadView('pdf.lead-budget', [
             'lead' => $lead,
+            'companyName' => CompanyProfile::forRecord($lead)->organization->name,
             'summary' => $this->summary($lead),
             'sections' => $sections,
             'sideEvents' => $sideEvents,
@@ -28,7 +31,7 @@ class LeadBudgetPdfController extends Controller
         $dompdf->render();
 
         $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans', 'normal');
-        $dompdf->getCanvas()->page_text(470, 810, 'Page {PAGE_NUM} of {PAGE_COUNT}', $font, 7, [0.33, 0.27, 0.22]);
+        $dompdf->getCanvas()->page_text(470, 810, __('Page {PAGE_NUM} of {PAGE_COUNT}'), $font, 7, [0.33, 0.27, 0.22]);
 
         return response($dompdf->output(), 200, [
             'Content-Type' => 'application/pdf',
@@ -41,14 +44,14 @@ class LeadBudgetPdfController extends Controller
         $project = $lead->project;
 
         return [
-            'couple' => $lead->couple_name ?: ($project?->coupleNames() ?: '') ?: 'Client',
+            'couple' => $lead->couple_name ?: ($project?->coupleNames() ?: '') ?: __('Client'),
             'email' => $project?->email ?: $lead->email,
             'phone' => $project?->phone ?: $lead->phone,
-            'date' => $project?->event_start_date?->format('F jS Y') ?: $lead->wedding_period ?: 'To be confirmed',
-            'location' => $project?->locality ?: $project?->region ?: $lead->desired_region ?: 'Italy',
+            'date' => Language::current()->date($project?->event_start_date, 'F jS Y') ?: $lead->wedding_period ?: __('To be confirmed'),
+            'location' => $project?->locality ?: $project?->region ?: $lead->desired_region ?: __('Italy'),
             'guests' => $project?->estimated_guest_count ?? $lead->estimated_guest_count,
             'client_budget' => $project?->budget_amount ?? $lead->budget_amount,
-            'issued_at' => now()->format('F jS Y'),
+            'issued_at' => Language::current()->date(now(), 'F jS Y'),
         ];
     }
 
@@ -56,23 +59,23 @@ class LeadBudgetPdfController extends Controller
     {
         return [
             [
-                'title' => 'Estimated vendor budget',
-                'description' => 'Expected third-party vendor costs by category.',
+                'title' => __('Estimated vendor budget'),
+                'description' => __('Expected third-party vendor costs by category.'),
                 'rows' => $this->normalizedRows($lead->budget_vendors, true),
             ],
             [
-                'title' => 'Wedding planner fee',
-                'description' => 'Planning and coordination fee for the wedding services described in the proposal.',
+                'title' => __('Wedding planner fee'),
+                'description' => __('Planning and coordination fee for the wedding services described in the proposal.'),
                 'rows' => $this->normalizedRows($lead->budget_wedding_planner),
             ],
             [
-                'title' => 'Optional extra services',
-                'description' => 'Additional services available when required by the final event scope.',
+                'title' => __('Optional extra services'),
+                'description' => __('Additional services available when required by the final event scope.'),
                 'rows' => $this->normalizedRows($lead->budget_wedding_planner_extra_services, onlyAddToBudget: true),
             ],
             [
-                'title' => 'Special packages',
-                'description' => 'Custom packages or special arrangements prepared for this client.',
+                'title' => __('Special packages'),
+                'description' => __('Custom packages or special arrangements prepared for this client.'),
                 'rows' => $this->normalizedRows($lead->budget_wedding_planner_special_packages, onlyAddToBudget: true),
             ],
         ];
@@ -141,6 +144,6 @@ class LeadBudgetPdfController extends Controller
     {
         $name = Str::slug($lead->couple_name ?: 'budget');
 
-        return sprintf('%s-fairytale-italy-weddings-budget.pdf', $name);
+        return sprintf('%s-%s-budget.pdf', $name, CompanyProfile::forRecord($lead)->organization->slug);
     }
 }

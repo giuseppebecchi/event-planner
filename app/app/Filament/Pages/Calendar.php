@@ -64,6 +64,11 @@ class Calendar extends Page
 
     protected ?Collection $timelineItemsCache = null;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->canAccessNavigationModule('calendar') ?? true;
+    }
+
     public function mount(): void
     {
         $this->visibleMonth = now()->startOfMonth()->format('Y-m');
@@ -138,7 +143,7 @@ class Calendar extends Page
         }
 
         /** @var ProjectEvent $event */
-        $event = ProjectEvent::query()->findOrFail($eventId);
+        $event = ProjectEvent::query()->whereHas('project')->findOrFail($eventId);
 
         $this->editingProjectEventId = $event->id;
         $this->editEventForm = $this->projectEventFormPayload($event);
@@ -152,8 +157,9 @@ class Calendar extends Page
 
     public function toggleChecklistCompleted(int $itemId, bool $completed): void
     {
+        abort_if(auth()->user() && ! auth()->user()->canAccessProjectModule('checklist'), 403);
         /** @var ProjectChecklistOption $item */
-        $item = ProjectChecklistOption::query()->findOrFail($itemId);
+        $item = ProjectChecklistOption::query()->whereHas('project')->findOrFail($itemId);
 
         $item->forceFill([
             'completed' => $completed,
@@ -174,7 +180,7 @@ class Calendar extends Page
         }
 
         /** @var ProjectEvent $event */
-        $event = ProjectEvent::query()->findOrFail($this->editingProjectEventId);
+        $event = ProjectEvent::query()->whereHas('project')->findOrFail($this->editingProjectEventId);
         $payload = $this->projectEventPayloadFromForm($this->editEventForm);
 
         $event->forceFill($payload)->save();
@@ -188,7 +194,7 @@ class Calendar extends Page
         $this->editingProjectEventId = null;
 
         Notification::make()
-            ->title('Event updated')
+            ->title(__('Event updated'))
             ->success()
             ->send();
     }
@@ -199,7 +205,7 @@ class Calendar extends Page
             abort(403);
         }
 
-        ProjectEvent::query()->findOrFail($eventId);
+        ProjectEvent::query()->whereHas('project')->findOrFail($eventId);
 
         $this->confirmDeleteProjectEventId = $eventId;
         $this->closeCalendarItem();
@@ -222,7 +228,7 @@ class Calendar extends Page
 
         $eventId = $this->confirmDeleteProjectEventId;
 
-        ProjectEvent::query()->findOrFail($eventId)->delete();
+        ProjectEvent::query()->whereHas('project')->findOrFail($eventId)->delete();
 
         $this->timelineItemsCache = null;
         $this->confirmDeleteProjectEventId = null;
@@ -232,7 +238,7 @@ class Calendar extends Page
         }
 
         Notification::make()
-            ->title('Event deleted')
+            ->title(__('Event deleted'))
             ->success()
             ->send();
     }
@@ -243,18 +249,18 @@ class Calendar extends Page
             return null;
         }
 
-        return ProjectEvent::query()->find($this->confirmDeleteProjectEventId);
+        return ProjectEvent::query()->whereHas('project')->find($this->confirmDeleteProjectEventId);
     }
 
     public function getMonthLabel(): string
     {
-        return $this->visibleMonthDate()->translatedFormat('F Y');
+        return $this->visibleMonthDate()->locale(app()->getLocale())->translatedFormat('F Y');
     }
 
     public function getMonthPickerOptions(): array
     {
         return collect(range(1, 12))
-            ->mapWithKeys(fn (int $month): array => [$month => Carbon::create()->month($month)->translatedFormat('F')])
+            ->mapWithKeys(fn (int $month): array => [$month => Carbon::create(null, $month, 1)->locale(app()->getLocale())->translatedFormat('F')])
             ->all();
     }
 
@@ -527,8 +533,8 @@ class Calendar extends Page
                 ]);
         });
 
-        return $this->timelineItemsCache = $checklistItems
-            ->concat($paymentItems)
+        return $this->timelineItemsCache = ($user?->canAccessProjectModule('checklist') === false ? collect() : $checklistItems)
+            ->concat(($user?->canAccessProjectModule('budget') === false || $user?->canViewAmounts() === false) ? collect() : $paymentItems)
             ->concat($eventItems)
             ->values();
     }

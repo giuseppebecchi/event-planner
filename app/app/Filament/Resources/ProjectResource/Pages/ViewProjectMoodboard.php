@@ -233,7 +233,7 @@ class ViewProjectMoodboard extends Page
         $this->closeBoardModal();
 
         Notification::make()
-            ->title('Moodboard created')
+            ->title(__('Moodboard created'))
             ->success()
             ->send();
     }
@@ -320,7 +320,7 @@ class ViewProjectMoodboard extends Page
         $this->closeImageModal();
 
         Notification::make()
-            ->title($uploadsCount > 1 ? 'Images added' : 'Image added')
+            ->title($uploadsCount > 1 ? __('Images added') : __('Image added'))
             ->success()
             ->send();
     }
@@ -351,7 +351,7 @@ class ViewProjectMoodboard extends Page
         $this->refreshMoodboardContext();
 
         Notification::make()
-            ->title('Image deleted')
+            ->title(__('Image deleted'))
             ->success()
             ->send();
     }
@@ -389,7 +389,7 @@ class ViewProjectMoodboard extends Page
         $this->refreshMoodboardContext();
 
         Notification::make()
-            ->title('Moodboard deleted')
+            ->title(__('Moodboard deleted'))
             ->success()
             ->send();
     }

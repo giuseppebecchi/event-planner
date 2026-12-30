@@ -80,11 +80,11 @@
             <header class="wm-seat-topbar">
                 <div class="wm-seat-title">
                     <h1>{{ $plan->name }}</h1>
-                    <p>Assign seating · <span x-text="assignedCount()"></span>/<span x-text="totalSeats()"></span> seats assigned</p>
+                    <p>{{ __('Assign seating ·') }} <span x-text="assignedCount()"></span>/<span x-text="totalSeats()"></span> {{ __('seats assigned') }}</p>
                 </div>
                 <div class="wm-seat-actions">
-                    <a class="wm-seat-button" href="{{ $layoutsUrl }}">Back</a>
-                    <a class="wm-seat-button" href="{{ $editorUrl }}">Open editor</a>
+                    <a class="wm-seat-button" href="{{ $layoutsUrl }}">{{ __('Back') }}</a>
+                    <a class="wm-seat-button" href="{{ $editorUrl }}">{{ __('Open editor') }}</a>
                     <button type="button" class="wm-seat-button is-tool" x-on:click="zoomOut">-</button>
                     <span class="wm-seat-button" x-text="Math.round(zoom * 100) + '%'"></span>
                     <button type="button" class="wm-seat-button is-tool" x-on:click="zoomIn">+</button>
@@ -275,14 +275,14 @@
 
         <aside class="wm-seat-sidebar">
             <section class="wm-seat-panel" x-show="! selectedTable()">
-                <h2>Table seats</h2>
-                <p class="wm-seat-muted">Select a table to assign guests to its seats.</p>
+                <h2>{{ __('Table seats') }}</h2>
+                <p class="wm-seat-muted">{{ __('Select a table to assign guests to its seats.') }}</p>
             </section>
 
             <template x-if="selectedTable()">
                 <section class="wm-seat-panel">
                     <h2 x-text="selectedTable().name"></h2>
-                    <p class="wm-seat-muted"><span x-text="tableAssignedCount(selectedTable())"></span>/<span x-text="seats(selectedTable()).length"></span> seats assigned</p>
+                    <p class="wm-seat-muted"><span x-text="tableAssignedCount(selectedTable())"></span>/<span x-text="seats(selectedTable()).length"></span> {{ __('seats assigned') }}</p>
                     <template x-for="seat in seats(selectedTable())" :key="selectedTable().id + '-' + seat.number">
                         <div class="wm-seat-row" :class="{ 'is-active': isActiveSeat(selectedTable().id, seat.number), 'is-assigned': Boolean(seatGuestKey(selectedTable(), seat.number)), 'is-empty': ! seatGuestKey(selectedTable(), seat.number) }" :id="'seat-row-' + selectedTable().id + '-' + seat.number">
                             <button type="button" class="wm-seat-index" x-on:click="selectSeat(selectedTable().id, seat.number)" x-text="seat.number"></button>
@@ -293,7 +293,7 @@
                                 x-on:focus="selectSeat(selectedTable().id, seat.number)"
                                 x-on:change="assignSeat(selectedTable().id, seat.number, $event.target.value)"
                             >
-                                <option value="">Empty seat</option>
+                                <option value="">{{ __('Empty seat') }}</option>
                                 <template x-for="guest in availableGuestsForSeat(assignments(selectedTable())[seat.number])" :key="guest.key">
                                     <option :value="guest.key" :selected="guest.key === seatGuestKey(selectedTable(), seat.number)" x-text="guest.label"></option>
                                 </template>
@@ -304,8 +304,8 @@
             </template>
 
             <section class="wm-seat-panel">
-                <h2>Guests</h2>
-                <p class="wm-seat-muted"><span x-text="unassignedGuests().length"></span> guests without a seat</p>
+                <h2>{{ __('Guests') }}</h2>
+                <p class="wm-seat-muted"><span x-text="unassignedGuests().length"></span> {{ __('guests without a seat') }}</p>
                 <div class="wm-seat-guest-list">
                     <template x-for="guest in guests" :key="guest.key">
                         <div class="wm-seat-guest-item" :class="{ 'is-assigned': assignedGuestKeys().includes(guest.key) }">
@@ -313,7 +313,7 @@
                                 <p class="wm-seat-guest-name" x-text="guest.label"></p>
                                 <p class="wm-seat-guest-group" x-text="guest.group"></p>
                             </div>
-                            <span class="wm-seat-guest-status" x-show="assignedGuestKeys().includes(guest.key)">Seated</span>
+                            <span class="wm-seat-guest-status" x-show="assignedGuestKeys().includes(guest.key)">{{ __('Seated') }}</span>
                         </div>
                     </template>
                 </div>

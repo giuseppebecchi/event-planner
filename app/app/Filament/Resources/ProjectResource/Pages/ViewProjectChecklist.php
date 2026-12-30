@@ -79,12 +79,12 @@ class ViewProjectChecklist extends Page
     public function editChecklistResponseAction(): Action
     {
         return Action::make('editChecklistResponse')
-            ->label('Edit response')
-            ->modalHeading('Checklist response')
-            ->modalDescription('Write the compiled response for this task. This content can include formatting.')
+            ->label(__('Edit response'))
+            ->modalHeading(__('Checklist response'))
+            ->modalDescription(__('Write the compiled response for this task. This content can include formatting.'))
             ->modalWidth(Width::FiveExtraLarge)
-            ->modalSubmitActionLabel('Save response')
-            ->modalCancelActionLabel('Cancel')
+            ->modalSubmitActionLabel(__('Save response'))
+            ->modalCancelActionLabel(__('Cancel'))
             ->fillForm(function (array $arguments): array {
                 $item = $this->findChecklistItem((int) ($arguments['item'] ?? 0));
 
@@ -94,7 +94,7 @@ class ViewProjectChecklist extends Page
             })
             ->form([
                 RichEditor::make('response')
-                    ->label('Response')
+                    ->label(__('Response'))
                     ->hiddenLabel()
                     ->toolbarButtons([
                         'bold',
@@ -126,7 +126,7 @@ class ViewProjectChecklist extends Page
                 $this->syncChecklistForm($item->fresh());
 
                 Notification::make()
-                    ->title('Response saved')
+                    ->title(__('Response saved'))
                     ->success()
                     ->send();
             });
@@ -311,7 +311,7 @@ class ViewProjectChecklist extends Page
 
         if ($completed && $item->to_be_filled && blank($response)) {
             Notification::make()
-                ->title('A response is required before completing this task')
+                ->title(__('A response is required before completing this task'))
                 ->warning()
                 ->send();
 
@@ -402,7 +402,7 @@ class ViewProjectChecklist extends Page
         $this->reloadChecklistState();
 
         Notification::make()
-            ->title('Task deleted')
+            ->title(__('Task deleted'))
             ->success()
             ->send();
     }

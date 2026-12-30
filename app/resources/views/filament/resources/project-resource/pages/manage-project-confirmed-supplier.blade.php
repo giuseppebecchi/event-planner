@@ -1575,10 +1575,10 @@
                 </div>
                 <div class="wm-head-event-days">
                     <div class="wm-head-event-days-actions">
-                        <p class="wm-head-event-days-title">Event days</p>
+                        <p class="wm-head-event-days-title">{{ __('Event days') }}</p>
                         @if (! $isCustomer && count($this->getAvailableEventDays()))
                             <x-filament::button size="sm" icon="heroicon-m-check" wire:click="saveEventDayAllocations">
-                                Save
+                                {{ __('Save') }}
                             </x-filament::button>
                         @endif
                     </div>
@@ -1614,24 +1614,24 @@
                     @endif
                 </div>
                 <div class="wm-quote-badge">
-                    <p class="wm-quote-badge-label">Confirmed quote</p>
+                    <p class="wm-quote-badge-label">{{ __('Confirmed quote') }}</p>
                     <p class="wm-quote-badge-value">{{ $summary['confirmed_amount'] !== null ? 'EUR ' . number_format($summary['confirmed_amount'], 2, ',', '.') : '—' }}</p>
                     @if ($summary['amount_delta'] !== null && $summary['amount_delta'] !== 0.0)
                         <p class="wm-quote-badge-meta {{ $summary['amount_delta'] < 0 ? 'is-positive' : 'is-negative' }}">
-                            {{ $summary['amount_delta'] < 0 ? 'Savings' : 'Over budget' }}
+                            {{ $summary['amount_delta'] < 0 ? __('Savings') : 'Over budget' }}
                             {{ 'EUR ' . number_format(abs($summary['amount_delta']), 2, ',', '.') }}
                         </p>
                     @elseif ($summary['amount_delta'] !== null)
-                        <p class="wm-quote-badge-meta">Aligned with the initial estimate</p>
+                        <p class="wm-quote-badge-meta">{{ __('Aligned with the initial estimate') }}</p>
                     @endif
                 </div>
             </div>
         </section>
 
         @if ($strategicInfos->isNotEmpty())
-            <section class="wm-card wm-strategic-panel" aria-label="Strategic information">
+            <section class="wm-card wm-strategic-panel" aria-label="{{ __('Strategic information') }}">
                 <div class="wm-strategic-panel-head">
-                    <h3 class="wm-strategic-panel-title">Strategic information</h3>
+                    <h3 class="wm-strategic-panel-title">{{ __('Strategic information') }}</h3>
                 </div>
                 <div class="wm-strategic-grid">
                     @foreach ($strategicInfos as $strategicInfo)
@@ -1649,7 +1649,7 @@
                                     class="wm-strategic-button is-preview"
                                     wire:click="mountAction('previewStrategicInfo', { info: {{ $strategicInfo->id }} })"
                                 >
-                                    Show
+                                    {{ __('Show') }}
                                 </button>
                                 @if ($canManageStrategicInfos)
                                     <button
@@ -1657,7 +1657,7 @@
                                         class="wm-strategic-button"
                                         wire:click="mountAction('manageStrategicInfo', { info: {{ $strategicInfo->id }} })"
                                     >
-                                        Manage
+                                        {{ __('Manage') }}
                                     </button>
                                 @endif
                             </div>
@@ -1694,8 +1694,8 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Communications</h3>
-                        <p class="wm-section-subtitle">Timeline of quote requests, responses and every follow-up communication with this supplier.</p>
+                        <h3 class="wm-section-title">{{ __('Communications') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Timeline of quote requests, responses and every follow-up communication with this supplier.') }}</p>
                     </div>
                 </div>
 
@@ -1706,22 +1706,22 @@
                                 <div>
                                     <p class="wm-item-title">{{ $communication->subject ?: (\App\Models\ProjectSupplierCommunication::TYPE_OPTIONS[$communication->communication_type] ?? $communication->communication_type) }}</p>
                                     <p class="wm-item-meta">
-                                        {{ \App\Models\ProjectSupplierCommunication::TYPE_OPTIONS[$communication->communication_type] ?? $communication->communication_type }}
-                                        · {{ \App\Models\ProjectSupplierCommunication::DIRECTION_OPTIONS[$communication->direction] ?? $communication->direction }}
+                                        {{ __(\App\Models\ProjectSupplierCommunication::TYPE_OPTIONS[$communication->communication_type] ?? $communication->communication_type) }}
+                                        · {{ __(\App\Models\ProjectSupplierCommunication::DIRECTION_OPTIONS[$communication->direction] ?? $communication->direction) }}
                                         · {{ $communication->communication_at?->format('d/m/Y H:i') ?? '—' }}
                                     </p>
                                 </div>
-                                <span class="wm-badge">{{ \App\Models\ProjectSupplierCommunication::DIRECTION_OPTIONS[$communication->direction] ?? $communication->direction }}</span>
+                                <span class="wm-badge">{{ __(\App\Models\ProjectSupplierCommunication::DIRECTION_OPTIONS[$communication->direction] ?? $communication->direction) }}</span>
                             </div>
                             @if ($communication->message)
                                 <p class="wm-item-copy">{{ $communication->message }}</p>
                             @endif
                             @if ($communication->notes)
-                                <p class="wm-item-meta" style="margin-top:.55rem;">Notes: {{ $communication->notes }}</p>
+                                <p class="wm-item-meta" style="margin-top:.55rem;">{{ __('Notes: :notes', ['notes' => $communication->notes]) }}</p>
                             @endif
                         </div>
                     @empty
-                        <div class="wm-empty">No communication registered yet.</div>
+                        <div class="wm-empty">{{ __('No communication registered yet.') }}</div>
                     @endforelse
                 </div>
             </div>
@@ -1729,15 +1729,15 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Add communication</h3>
-                        <p class="wm-section-subtitle">Log emails, calls, meetings, site visits and any later update.</p>
+                        <h3 class="wm-section-title">{{ __('Add communication') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Log emails, calls, meetings, site visits and any later update.') }}</p>
                     </div>
                 </div>
 
                 <div class="wm-form">
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="communication-type">Communication type</label>
+                            <label class="wm-label" for="communication-type">{{ __('Communication type') }}</label>
                             <select id="communication-type" class="wm-select" wire:model="communicationForm.communication_type">
                                 @foreach (\App\Models\ProjectSupplierCommunication::TYPE_OPTIONS as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -1745,7 +1745,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="wm-label" for="communication-direction">Direction</label>
+                            <label class="wm-label" for="communication-direction">{{ __('Direction') }}</label>
                             <select id="communication-direction" class="wm-select" wire:model="communicationForm.direction">
                                 @foreach (\App\Models\ProjectSupplierCommunication::DIRECTION_OPTIONS as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -1756,27 +1756,27 @@
 
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="communication-at">Date and time</label>
+                            <label class="wm-label" for="communication-at">{{ __('Date and time') }}</label>
                             <input id="communication-at" type="datetime-local" class="wm-field" wire:model="communicationForm.communication_at">
                         </div>
                         <div>
-                            <label class="wm-label" for="communication-subject">Subject</label>
+                            <label class="wm-label" for="communication-subject">{{ __('Subject') }}</label>
                             <input id="communication-subject" type="text" class="wm-field" wire:model="communicationForm.subject">
                         </div>
                     </div>
 
                     <div>
-                        <label class="wm-label" for="communication-message">Message</label>
+                        <label class="wm-label" for="communication-message">{{ __('Message') }}</label>
                         <textarea id="communication-message" class="wm-textarea" wire:model="communicationForm.message"></textarea>
                     </div>
 
                     <div>
-                        <label class="wm-label" for="communication-notes">Notes</label>
+                        <label class="wm-label" for="communication-notes">{{ __('Notes') }}</label>
                         <textarea id="communication-notes" class="wm-textarea" wire:model="communicationForm.notes"></textarea>
                     </div>
 
                     <div class="wm-actions">
-                        <x-filament::button color="primary" wire:click="saveCommunication">Save communication</x-filament::button>
+                        <x-filament::button color="primary" wire:click="saveCommunication">{{ __('Save communication') }}</x-filament::button>
                     </div>
                 </div>
             </div>
@@ -1788,8 +1788,8 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Documents</h3>
-                        <p class="wm-section-subtitle">Quote files, contracts, invoices and receipts are stored here with upload date always visible.</p>
+                        <h3 class="wm-section-title">{{ __('Documents') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Quote files, contracts, invoices and receipts are stored here with upload date always visible.') }}</p>
                     </div>
                 </div>
 
@@ -1814,7 +1814,7 @@
                                         <div>
                                             <p class="wm-item-title">{{ $document->title }}</p>
                                             <p class="wm-item-meta">
-                                                {{ \App\Models\ProjectDocument::TYPE_OPTIONS[$document->type] ?? $document->type }}
+                                                {{ __(\App\Models\ProjectDocument::TYPE_OPTIONS[$document->type] ?? $document->type) }}
                                                 · uploaded {{ $document->created_at?->format('d/m/Y H:i') ?? '—' }}
                                             </p>
                                         </div>
@@ -1825,22 +1825,22 @@
                                     <div class="wm-actions">
                                         <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($document->file_path) }}" target="_blank" class="wm-button">
                                             <x-heroicon-o-arrow-top-right-on-square />
-                                            Open
+                                            {{ __('Open') }}
                                         </a>
                                         @if (! $isCustomer)
                                             <button type="button" class="wm-button" wire:click="editDocument({{ $document->id }})">
                                                 <x-heroicon-o-pencil-square />
-                                                Edit
+                                                {{ __('Edit') }}
                                             </button>
                                             <button type="button" class="wm-button is-danger" wire:click="promptDeleteDocument({{ $document->id }})">
                                                 <x-heroicon-o-trash />
-                                                Delete
+                                                {{ __('Delete') }}
                                             </button>
                                         @endif
                                     </div>
                                 </div>
                             @empty
-                                <div class="wm-empty">No {{ strtolower($groupLabel) }} yet.</div>
+                                <div class="wm-empty">{{ __('No :resource yet.', ['resource' => __($groupLabel)]) }}</div>
                             @endforelse
                         </div>
                     @endforeach
@@ -1851,15 +1851,15 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Upload document</h3>
-                        <p class="wm-section-subtitle">Accepted quote documents already appear here as type <code>Quote</code>. Add the remaining files from this panel.</p>
+                        <h3 class="wm-section-title">{{ __('Upload document') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Accepted quote documents already appear here as type') }} <code>{{ __('Quote') }}</code>. Add the remaining files from this panel.</p>
                     </div>
                 </div>
 
                 <div class="wm-form">
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="document-type">Document type</label>
+                            <label class="wm-label" for="document-type">{{ __('Document type') }}</label>
                             <select id="document-type" class="wm-select" wire:model="documentForm.type">
                                 @foreach (\App\Models\ProjectDocument::TYPE_OPTIONS as $value => $label)
                                     @if ($value !== \App\Models\ProjectDocument::TYPE_PAYMENT_RECEIPT)
@@ -1869,21 +1869,21 @@
                             </select>
                         </div>
                         <div>
-                            <label class="wm-label" for="document-title">Title</label>
+                            <label class="wm-label" for="document-title">{{ __('Title') }}</label>
                             <input id="document-title" type="text" class="wm-field" wire:model="documentForm.title">
                         </div>
                     </div>
 
                     <div>
-                        <label class="wm-label" for="document-description">Description</label>
+                        <label class="wm-label" for="document-description">{{ __('Description') }}</label>
                         <textarea id="document-description" class="wm-textarea" wire:model="documentForm.description"></textarea>
                     </div>
 
                     <div>
-                        <label class="wm-label" for="document-upload">File</label>
+                        <label class="wm-label" for="document-upload">{{ __('File') }}</label>
                         <input id="document-upload" type="file" class="wm-field" wire:model="documentUpload">
                         <div wire:loading wire:target="documentUpload" class="wm-field-hint">
-                            Uploading file...
+                            {{ __('Uploading file...') }}
                         </div>
                         @error('documentUpload')
                             <div class="wm-field-error">{{ $message }}</div>
@@ -1900,9 +1900,9 @@
                             wire:loading.attr="disabled"
                             wire:target="documentUpload,saveDocument"
                         >
-                            <span wire:loading.remove wire:target="documentUpload,saveDocument">Save document</span>
-                            <span wire:loading wire:target="documentUpload">Uploading...</span>
-                            <span wire:loading wire:target="saveDocument">Saving...</span>
+                            <span wire:loading.remove wire:target="documentUpload,saveDocument">{{ __('Save document') }}</span>
+                            <span wire:loading wire:target="documentUpload">{{ __('Uploading...') }}</span>
+                            <span wire:loading wire:target="saveDocument">{{ __('Saving...') }}</span>
                         </x-filament::button>
                     </div>
                 </div>
@@ -1916,42 +1916,42 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Photogallery</h3>
-                        <p class="wm-section-subtitle">Visual gallery for dashboard use, client-facing selections and internal inspiration.</p>
+                        <h3 class="wm-section-title">{{ __('Photogallery') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Visual gallery for dashboard use, client-facing selections and internal inspiration.') }}</p>
                     </div>
                 </div>
 
                 <div class="wm-gallery-grid">
                     @forelse ($images as $image)
                         <div class="wm-gallery-card">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" alt="{{ $image->description ?: 'Project image' }}">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" alt="{{ $image->description ?: __('Project image') }}">
                             <div class="wm-gallery-copy">
-                                <p class="wm-item-title">{{ \App\Models\ProjectImage::CATEGORY_OPTIONS[$image->image_category] ?? $image->image_category }}</p>
+                                <p class="wm-item-title">{{ __(\App\Models\ProjectImage::CATEGORY_OPTIONS[$image->image_category] ?? $image->image_category) }}</p>
                                 <p class="wm-item-meta">
-                                    {{ $image->is_client_visible ? 'Visible to client' : 'Internal only' }}
+                                    {{ $image->is_client_visible ? __('Visible to client') : 'Internal only' }}
                                     · uploaded {{ $image->created_at?->format('d/m/Y') ?? '—' }}
                                 </p>
-                                <p class="wm-item-copy" style="margin-top:.45rem;">{{ $image->description ?: 'No description' }}</p>
+                                <p class="wm-item-copy" style="margin-top:.45rem;">{{ $image->description ?: __('No description') }}</p>
                                 <div class="wm-actions">
                                     <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" target="_blank" class="wm-button">
                                         <x-heroicon-o-arrow-top-right-on-square />
-                                        Open
+                                        {{ __('Open') }}
                                     </a>
                                     @if (! $isCustomer)
                                         <button type="button" class="wm-button" wire:click="editImage({{ $image->id }})">
                                             <x-heroicon-o-pencil-square />
-                                            Edit
+                                            {{ __('Edit') }}
                                         </button>
                                         <button type="button" class="wm-button is-danger" wire:click="promptDeleteImage({{ $image->id }})">
                                             <x-heroicon-o-trash />
-                                            Delete
+                                            {{ __('Delete') }}
                                         </button>
                                     @endif
                                 </div>
                             </div>
                         </div>
                     @empty
-                        <div class="wm-empty">No images uploaded yet.</div>
+                        <div class="wm-empty">{{ __('No images uploaded yet.') }}</div>
                     @endforelse
                 </div>
             </div>
@@ -1960,20 +1960,20 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Add image</h3>
-                        <p class="wm-section-subtitle">Keep the gallery curated with category, note and visibility for client presentations.</p>
+                        <h3 class="wm-section-title">{{ __('Add image') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Keep the gallery curated with category, note and visibility for client presentations.') }}</p>
                     </div>
                 </div>
 
                 <div class="wm-form">
                     <div>
-                        <label class="wm-label" for="image-upload">Image</label>
+                        <label class="wm-label" for="image-upload">{{ __('Image') }}</label>
                         <input id="image-upload" type="file" class="wm-field" wire:model="imageUpload">
                     </div>
 
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="image-category">Image category</label>
+                            <label class="wm-label" for="image-category">{{ __('Image category') }}</label>
                             <select id="image-category" class="wm-select" wire:model="imageForm.image_category">
                                 @foreach (\App\Models\ProjectImage::CATEGORY_OPTIONS as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -1983,18 +1983,18 @@
                         <div style="display:flex;align-items:end;">
                             <label style="display:inline-flex;gap:.6rem;align-items:center;color:#4d473f;font-weight:600;">
                                 <input type="checkbox" wire:model="imageForm.is_client_visible">
-                                <span>Visible in client presentations</span>
+                                <span>{{ __('Visible in client presentations') }}</span>
                             </label>
                         </div>
                     </div>
 
                     <div>
-                        <label class="wm-label" for="image-description">Description</label>
+                        <label class="wm-label" for="image-description">{{ __('Description') }}</label>
                         <textarea id="image-description" class="wm-textarea" wire:model="imageForm.description"></textarea>
                     </div>
 
                     <div class="wm-actions">
-                        <x-filament::button color="primary" wire:click="saveImage">Save image</x-filament::button>
+                        <x-filament::button color="primary" wire:click="saveImage">{{ __('Save image') }}</x-filament::button>
                     </div>
                 </div>
             </div>
@@ -2007,16 +2007,16 @@
             <div class="wm-payment-modal" role="dialog" aria-modal="true">
                 <div class="wm-payment-modal-head">
                     <div>
-                        <h3 class="wm-payment-modal-title">Edit document</h3>
-                        <p class="wm-payment-modal-copy">Update the document type, title and description. The uploaded file remains unchanged.</p>
+                        <h3 class="wm-payment-modal-title">{{ __('Edit document') }}</h3>
+                        <p class="wm-payment-modal-copy">{{ __('Update the document type, title and description. The uploaded file remains unchanged.') }}</p>
                     </div>
-                    <button type="button" class="wm-button" wire:click="cancelDocumentEdit">Close</button>
+                    <button type="button" class="wm-button" wire:click="cancelDocumentEdit">{{ __('Close') }}</button>
                 </div>
 
                 <div class="wm-form">
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="edit-document-type">Document type</label>
+                            <label class="wm-label" for="edit-document-type">{{ __('Document type') }}</label>
                             <select id="edit-document-type" class="wm-select" wire:model="documentEditForm.type">
                                 @foreach (\App\Models\ProjectDocument::TYPE_OPTIONS as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -2024,19 +2024,19 @@
                             </select>
                         </div>
                         <div>
-                            <label class="wm-label" for="edit-document-title">Title</label>
+                            <label class="wm-label" for="edit-document-title">{{ __('Title') }}</label>
                             <input id="edit-document-title" type="text" class="wm-field" wire:model="documentEditForm.title">
                         </div>
                     </div>
 
                     <div>
-                        <label class="wm-label" for="edit-document-description">Description</label>
+                        <label class="wm-label" for="edit-document-description">{{ __('Description') }}</label>
                         <textarea id="edit-document-description" class="wm-textarea" wire:model="documentEditForm.description"></textarea>
                     </div>
 
                     <div class="wm-actions">
-                        <x-filament::button color="primary" wire:click="saveDocumentEdit">Save document</x-filament::button>
-                        <button type="button" class="wm-button" wire:click="cancelDocumentEdit">Cancel</button>
+                        <x-filament::button color="primary" wire:click="saveDocumentEdit">{{ __('Save document') }}</x-filament::button>
+                        <button type="button" class="wm-button" wire:click="cancelDocumentEdit">{{ __('Cancel') }}</button>
                     </div>
                 </div>
             </div>
@@ -2051,7 +2051,7 @@
             <div class="wm-payment-modal" role="dialog" aria-modal="true">
                 <div class="wm-payment-modal-head">
                     <div>
-                        <h3 class="wm-payment-modal-title">Delete document?</h3>
+                        <h3 class="wm-payment-modal-title">{{ __('Delete document?') }}</h3>
                         <p class="wm-payment-modal-copy">
                             This will permanently delete {{ $documentToDelete?->title ? '"' . $documentToDelete->title . '"' : 'this document' }} and its uploaded file.
                         </p>
@@ -2059,10 +2059,10 @@
                 </div>
 
                 <div class="wm-actions">
-                    <button type="button" class="wm-button" wire:click="cancelDeleteDocument">Cancel</button>
+                    <button type="button" class="wm-button" wire:click="cancelDeleteDocument">{{ __('Cancel') }}</button>
                     <button type="button" class="wm-button is-danger" wire:click="confirmDeleteDocument">
                         <x-heroicon-o-trash />
-                        Delete document
+                        {{ __('Delete document') }}
                     </button>
                 </div>
             </div>
@@ -2073,16 +2073,16 @@
             <div class="wm-payment-modal" role="dialog" aria-modal="true">
                 <div class="wm-payment-modal-head">
                     <div>
-                        <h3 class="wm-payment-modal-title">Edit image</h3>
-                        <p class="wm-payment-modal-copy">Update the image category, visibility and description. The uploaded image remains unchanged.</p>
+                        <h3 class="wm-payment-modal-title">{{ __('Edit image') }}</h3>
+                        <p class="wm-payment-modal-copy">{{ __('Update the image category, visibility and description. The uploaded image remains unchanged.') }}</p>
                     </div>
-                    <button type="button" class="wm-button" wire:click="cancelImageEdit">Close</button>
+                    <button type="button" class="wm-button" wire:click="cancelImageEdit">{{ __('Close') }}</button>
                 </div>
 
                 <div class="wm-form">
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="edit-image-category">Image category</label>
+                            <label class="wm-label" for="edit-image-category">{{ __('Image category') }}</label>
                             <select id="edit-image-category" class="wm-select" wire:model="imageEditForm.image_category">
                                 @foreach (\App\Models\ProjectImage::CATEGORY_OPTIONS as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -2092,19 +2092,19 @@
                         <div style="display:flex;align-items:end;">
                             <label style="display:inline-flex;gap:.6rem;align-items:center;color:#4d473f;font-weight:600;">
                                 <input type="checkbox" wire:model="imageEditForm.is_client_visible">
-                                <span>Visible in client presentations</span>
+                                <span>{{ __('Visible in client presentations') }}</span>
                             </label>
                         </div>
                     </div>
 
                     <div>
-                        <label class="wm-label" for="edit-image-description">Description</label>
+                        <label class="wm-label" for="edit-image-description">{{ __('Description') }}</label>
                         <textarea id="edit-image-description" class="wm-textarea" wire:model="imageEditForm.description"></textarea>
                     </div>
 
                     <div class="wm-actions">
-                        <x-filament::button color="primary" wire:click="saveImageEdit">Save image</x-filament::button>
-                        <button type="button" class="wm-button" wire:click="cancelImageEdit">Cancel</button>
+                        <x-filament::button color="primary" wire:click="saveImageEdit">{{ __('Save image') }}</x-filament::button>
+                        <button type="button" class="wm-button" wire:click="cancelImageEdit">{{ __('Cancel') }}</button>
                     </div>
                 </div>
             </div>
@@ -2118,7 +2118,7 @@
             <div class="wm-payment-modal" role="dialog" aria-modal="true">
                 <div class="wm-payment-modal-head">
                     <div>
-                        <h3 class="wm-payment-modal-title">Delete image?</h3>
+                        <h3 class="wm-payment-modal-title">{{ __('Delete image?') }}</h3>
                         <p class="wm-payment-modal-copy">
                             This will permanently delete this image{{ $imageToDelete?->description ? ' - "' . $imageToDelete->description . '"' : '' }} from the photogallery.
                         </p>
@@ -2126,10 +2126,10 @@
                 </div>
 
                 <div class="wm-actions">
-                    <button type="button" class="wm-button" wire:click="cancelDeleteImage">Cancel</button>
+                    <button type="button" class="wm-button" wire:click="cancelDeleteImage">{{ __('Cancel') }}</button>
                     <button type="button" class="wm-button is-danger" wire:click="confirmDeleteImage">
                         <x-heroicon-o-trash />
-                        Delete image
+                        {{ __('Delete image') }}
                     </button>
                 </div>
             </div>
@@ -2140,8 +2140,8 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Payments</h3>
-                        <p class="wm-section-subtitle">Track deposits, balances, invoice references and receipts tied to this supplier.</p>
+                        <h3 class="wm-section-title">{{ __('Payments') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Track deposits, balances, invoice references and receipts tied to this supplier.') }}</p>
                     </div>
                 </div>
 
@@ -2155,9 +2155,9 @@
                                         @php
                                             $confirmation = $paymentConfirmationStatuses[$payment->id];
                                         @endphp
-                                        <p class="wm-item-meta">Confirmation email: {{ $confirmation['label'] }} · {{ $confirmation['sent'] }}/{{ $confirmation['total'] }} sent</p>
+                                        <p class="wm-item-meta">{{ __('Confirmation email: :label · :sent/:total sent', ['label' => __($confirmation['label']), 'sent' => $confirmation['sent'], 'total' => $confirmation['total']]) }}</p>
                                         @if ($confirmation['failed'] && $payment->payment_status === 'paid')
-                                            <button type="button" class="wm-link" wire:click="retryPaymentConfirmation({{ $payment->id }})">Retry unsent emails</button>
+                                            <button type="button" class="wm-link" wire:click="retryPaymentConfirmation({{ $payment->id }})">{{ __('Retry unsent emails') }}</button>
                                         @endif
                                     @endif
                                     <p class="wm-item-meta">
@@ -2166,7 +2166,7 @@
                                         @if ($payment->paymentMode?->name)
                                             · {{ $payment->paymentMode->name }}
                                         @endif
-                                        · {{ \App\Models\Payment::STATUS_OPTIONS[$payment->payment_status] ?? $payment->payment_status }}
+                                        · {{ __(\App\Models\Payment::STATUS_OPTIONS[$payment->payment_status] ?? $payment->payment_status) }}
                                         @if ($payment->paid_at)
                                             · paid {{ $payment->paid_at->format('d/m/Y') }}
                                         @endif
@@ -2175,7 +2175,7 @@
                                         @endif
                                     </p>
                                 </div>
-                                <span class="wm-badge">{{ \App\Models\Payment::STATUS_OPTIONS[$payment->payment_status] ?? $payment->payment_status }}</span>
+                                <span class="wm-badge">{{ __(\App\Models\Payment::STATUS_OPTIONS[$payment->payment_status] ?? $payment->payment_status) }}</span>
                             </div>
                             @if ($payment->notes)
                                 <p class="wm-item-copy">{{ $payment->notes }}</p>
@@ -2184,26 +2184,26 @@
                                 @if (! $isCustomer)
                                     <button type="button" class="wm-button" wire:click="editPayment({{ $payment->id }})">
                                         <x-heroicon-o-pencil-square />
-                                        Edit
+                                        {{ __('Edit') }}
                                     </button>
                                 @endif
                                 @if (! $isCustomer)
                                     <button type="button" class="wm-button is-danger" wire:click="promptDeletePayment({{ $payment->id }})">
                                         <x-heroicon-o-trash />
-                                        Delete
+                                        {{ __('Delete') }}
                                     </button>
                                 @endif
                                 @if (! $isCustomer && $payment->payment_status === \App\Models\Payment::STATUS_UNPAID)
                                     <button type="button" class="wm-button is-primary" wire:click="startPaymentRegistration({{ $payment->id }})">
                                         <x-heroicon-o-banknotes />
-                                        Register payment
+                                        {{ __('Register payment') }}
                                     </button>
                                 @endif
                                 @if ($payment->paymentReceiptDocument)
                                     <span class="wm-actions-spacer"></span>
                                     <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($payment->paymentReceiptDocument->file_path) }}" target="_blank" class="wm-button">
                                         <x-heroicon-o-arrow-top-right-on-square />
-                                        Open receipt
+                                        {{ __('Open receipt') }}
                                     </a>
                                 @endif
                             </div>
@@ -2212,25 +2212,25 @@
                                 <div class="wm-inline-form">
                                     <div class="wm-inline-grid">
                                         <div>
-                                            <label class="wm-label" for="register-payment-paid-at-{{ $payment->id }}">Payment date</label>
+                                            <label class="wm-label" for="register-payment-paid-at-{{ $payment->id }}">{{ __('Payment date') }}</label>
                                             <input id="register-payment-paid-at-{{ $payment->id }}" type="date" class="wm-field" wire:model="paymentCompletionForms.{{ $payment->id }}.paid_at">
                                         </div>
                                         <div>
-                                            <label class="wm-label" for="register-payment-receipt-{{ $payment->id }}">Payment receipt</label>
+                                            <label class="wm-label" for="register-payment-receipt-{{ $payment->id }}">{{ __('Payment receipt') }}</label>
                                             <input id="register-payment-receipt-{{ $payment->id }}" type="file" class="wm-field" wire:model="paymentCompletionReceiptUploads.{{ $payment->id }}">
                                         </div>
                                     </div>
 
                                     <div class="wm-actions">
-                                        <label><input type="checkbox" wire:model="paymentCompletionForms.{{ $payment->id }}.notify_couple"> Notify the couple by email</label>
-                                        <x-filament::button color="primary" wire:click="registerScheduledPayment({{ $payment->id }})">Confirm payment</x-filament::button>
-                                        <button type="button" class="wm-link" wire:click="cancelPaymentRegistration({{ $payment->id }})">Cancel</button>
+                                        <label><input type="checkbox" wire:model="paymentCompletionForms.{{ $payment->id }}.notify_couple"> {{ __('Notify the couple by email') }}</label>
+                                        <x-filament::button color="primary" wire:click="registerScheduledPayment({{ $payment->id }})">{{ __('Confirm payment') }}</x-filament::button>
+                                        <button type="button" class="wm-link" wire:click="cancelPaymentRegistration({{ $payment->id }})">{{ __('Cancel') }}</button>
                                     </div>
                                 </div>
                             @endif
                         </div>
                     @empty
-                        <div class="wm-empty">No payments recorded yet.</div>
+                        <div class="wm-empty">{{ __('No payments recorded yet.') }}</div>
                     @endforelse
                 </div>
             </div>
@@ -2239,38 +2239,38 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Add payment</h3>
-                        <p class="wm-section-subtitle">Register a completed payment or schedule an upcoming one for this supplier.</p>
+                        <h3 class="wm-section-title">{{ __('Add payment') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Register a completed payment or schedule an upcoming one for this supplier.') }}</p>
                     </div>
                 </div>
 
                 <div class="wm-form">
                     <div>
-                        <label class="wm-label">Payment mode</label>
+                        <label class="wm-label">{{ __('Payment mode') }}</label>
                         <div class="wm-radio-group">
                             <label class="wm-radio-option">
                                 <input type="radio" wire:model.live="paymentEntryMode" value="register">
-                                <span>Register payment</span>
+                                <span>{{ __('Register payment') }}</span>
                             </label>
                             <label class="wm-radio-option">
                                 <input type="radio" wire:model.live="paymentEntryMode" value="schedule">
-                                <span>Schedule payment</span>
+                                <span>{{ __('Schedule payment') }}</span>
                             </label>
                         </div>
                     </div>
 
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="payment-mode-id">Payment mode</label>
+                            <label class="wm-label" for="payment-mode-id">{{ __('Payment mode') }}</label>
                             <select id="payment-mode-id" class="wm-select" wire:model="paymentForm.payment_mode_id">
-                                <option value="">Select payment mode</option>
+                                <option value="">{{ __('Select payment mode') }}</option>
                                 @foreach ($this->getPaymentModeOptions() as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label class="wm-label" for="payment-reason">Reason</label>
+                            <label class="wm-label" for="payment-reason">{{ __('Reason') }}</label>
                             <select id="payment-reason" class="wm-select" wire:model.live="paymentForm.reason">
                                 @foreach ($this->getPaymentReasonOptions() as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -2281,25 +2281,25 @@
 
                     @if (($this->paymentForm['reason'] ?? null) === 'OTHER')
                         <div>
-                            <label class="wm-label" for="payment-custom-reason">Custom reason</label>
+                            <label class="wm-label" for="payment-custom-reason">{{ __('Custom reason') }}</label>
                             <input id="payment-custom-reason" type="text" class="wm-field" wire:model="paymentForm.custom_reason">
                         </div>
                     @endif
 
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="payment-amount">Amount</label>
+                            <label class="wm-label" for="payment-amount">{{ __('Amount') }}</label>
                             <input id="payment-amount" type="number" step="0.01" class="wm-field" wire:model="paymentForm.amount">
                         </div>
                         <div>
-                            <label class="wm-label" for="payment-due-date">Due date</label>
+                            <label class="wm-label" for="payment-due-date">{{ __('Due date') }}</label>
                             <input id="payment-due-date" type="date" class="wm-field" wire:model="paymentForm.due_date">
                         </div>
                     </div>
 
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="payment-invoice-reference">Invoice reference</label>
+                            <label class="wm-label" for="payment-invoice-reference">{{ __('Invoice reference') }}</label>
                             <input id="payment-invoice-reference" type="text" class="wm-field" wire:model="paymentForm.invoice_reference">
                         </div>
                     </div>
@@ -2307,25 +2307,25 @@
                     @if ($this->paymentEntryMode === 'register')
                         <div class="wm-inline-grid">
                             <div>
-                                <label class="wm-label" for="payment-paid-at">Payment date</label>
+                                <label class="wm-label" for="payment-paid-at">{{ __('Payment date') }}</label>
                                 <input id="payment-paid-at" type="date" class="wm-field" wire:model="paymentForm.paid_at">
                             </div>
                         </div>
 
                         <div>
-                            <label class="wm-label" for="payment-receipt">Payment receipt</label>
+                            <label class="wm-label" for="payment-receipt">{{ __('Payment receipt') }}</label>
                             <input id="payment-receipt" type="file" class="wm-field" wire:model="paymentReceiptUpload">
                         </div>
-                        <label><input type="checkbox" wire:model="notifyCoupleOnPayment"> Notify the couple by email</label>
+                        <label><input type="checkbox" wire:model="notifyCoupleOnPayment"> {{ __('Notify the couple by email') }}</label>
                     @endif
 
                     <div>
-                        <label class="wm-label" for="payment-notes">Notes</label>
+                        <label class="wm-label" for="payment-notes">{{ __('Notes') }}</label>
                         <textarea id="payment-notes" class="wm-textarea" wire:model="paymentForm.notes"></textarea>
                     </div>
 
                     <div class="wm-actions">
-                        <x-filament::button color="primary" wire:click="savePayment">{{ $this->paymentEntryMode === 'register' ? 'Register payment' : 'Schedule payment' }}</x-filament::button>
+                        <x-filament::button color="primary" wire:click="savePayment">{{ $this->paymentEntryMode === 'register' ? __('Register payment') : __('Schedule payment') }}</x-filament::button>
                     </div>
                 </div>
             </div>
@@ -2341,25 +2341,25 @@
             <div class="wm-payment-modal" role="dialog" aria-modal="true">
                 <div class="wm-payment-modal-head">
                     <div>
-                        <h3 class="wm-payment-modal-title">Edit payment</h3>
-                        <p class="wm-payment-modal-copy">Update the payment details, status, due date, receipt and internal notes.</p>
+                        <h3 class="wm-payment-modal-title">{{ __('Edit payment') }}</h3>
+                        <p class="wm-payment-modal-copy">{{ __('Update the payment details, status, due date, receipt and internal notes.') }}</p>
                     </div>
-                    <button type="button" class="wm-button" wire:click="cancelPaymentEdit">Close</button>
+                    <button type="button" class="wm-button" wire:click="cancelPaymentEdit">{{ __('Close') }}</button>
                 </div>
 
                 <div class="wm-form">
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="edit-payment-mode-id">Payment mode</label>
+                            <label class="wm-label" for="edit-payment-mode-id">{{ __('Payment mode') }}</label>
                             <select id="edit-payment-mode-id" class="wm-select" wire:model="paymentEditForm.payment_mode_id">
-                                <option value="">Select payment mode</option>
+                                <option value="">{{ __('Select payment mode') }}</option>
                                 @foreach ($this->getPaymentModeOptions() as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label class="wm-label" for="edit-payment-status">Status</label>
+                            <label class="wm-label" for="edit-payment-status">{{ __('Status') }}</label>
                             <select id="edit-payment-status" class="wm-select" wire:model.live="paymentEditForm.payment_status">
                                 @foreach (\App\Models\Payment::STATUS_OPTIONS as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -2369,39 +2369,39 @@
                     </div>
 
                     <div>
-                        <label class="wm-label" for="edit-payment-reason">Reason</label>
+                        <label class="wm-label" for="edit-payment-reason">{{ __('Reason') }}</label>
                         <input id="edit-payment-reason" type="text" class="wm-field" wire:model="paymentEditForm.reason">
                     </div>
 
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="edit-payment-amount">Amount</label>
+                            <label class="wm-label" for="edit-payment-amount">{{ __('Amount') }}</label>
                             <input id="edit-payment-amount" type="number" step="0.01" class="wm-field" wire:model="paymentEditForm.amount">
                         </div>
                         <div>
-                            <label class="wm-label" for="edit-payment-due-date">Due date</label>
+                            <label class="wm-label" for="edit-payment-due-date">{{ __('Due date') }}</label>
                             <input id="edit-payment-due-date" type="date" class="wm-field" wire:model="paymentEditForm.due_date">
                         </div>
                     </div>
 
                     <div class="wm-inline-grid">
                         <div>
-                            <label class="wm-label" for="edit-payment-paid-at">Payment date</label>
+                            <label class="wm-label" for="edit-payment-paid-at">{{ __('Payment date') }}</label>
                             <input id="edit-payment-paid-at" type="date" class="wm-field" wire:model="paymentEditForm.paid_at">
                         </div>
                         <div>
-                            <label class="wm-label" for="edit-payment-invoice-reference">Invoice reference</label>
+                            <label class="wm-label" for="edit-payment-invoice-reference">{{ __('Invoice reference') }}</label>
                             <input id="edit-payment-invoice-reference" type="text" class="wm-field" wire:model="paymentEditForm.invoice_reference">
                         </div>
                     </div>
 
                     <div>
-                        <label class="wm-label" for="edit-payment-receipt">Payment receipt</label>
+                        <label class="wm-label" for="edit-payment-receipt">{{ __('Payment receipt') }}</label>
                         @if ($editingPayment?->paymentReceiptDocument)
                             <div class="wm-actions wm-current-receipt-actions">
                                 <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($editingPayment->paymentReceiptDocument->file_path) }}" target="_blank" class="wm-button">
                                     <x-heroicon-o-arrow-top-right-on-square />
-                                    Open current receipt
+                                    {{ __('Open current receipt') }}
                                 </a>
                             </div>
                         @endif
@@ -2410,15 +2410,15 @@
 
                     <div>
                         @if (($this->paymentEditForm['payment_status'] ?? '') === 'paid' && $editingPayment?->payment_status !== 'paid')
-                            <label><input type="checkbox" wire:model="notifyCoupleOnPaymentEdit"> Notify the couple by email</label>
+                            <label><input type="checkbox" wire:model="notifyCoupleOnPaymentEdit"> {{ __('Notify the couple by email') }}</label>
                         @endif
-                        <label class="wm-label" for="edit-payment-notes">Notes</label>
+                        <label class="wm-label" for="edit-payment-notes">{{ __('Notes') }}</label>
                         <textarea id="edit-payment-notes" class="wm-textarea" wire:model="paymentEditForm.notes"></textarea>
                     </div>
 
                     <div class="wm-actions">
-                        <x-filament::button color="primary" wire:click="savePaymentEdit">Save payment</x-filament::button>
-                        <button type="button" class="wm-button" wire:click="cancelPaymentEdit">Cancel</button>
+                        <x-filament::button color="primary" wire:click="savePaymentEdit">{{ __('Save payment') }}</x-filament::button>
+                        <button type="button" class="wm-button" wire:click="cancelPaymentEdit">{{ __('Cancel') }}</button>
                     </div>
                 </div>
             </div>
@@ -2432,7 +2432,7 @@
             <div class="wm-payment-modal" role="dialog" aria-modal="true">
                 <div class="wm-payment-modal-head">
                     <div>
-                        <h3 class="wm-payment-modal-title">Delete payment?</h3>
+                        <h3 class="wm-payment-modal-title">{{ __('Delete payment?') }}</h3>
                         <p class="wm-payment-modal-copy">
                             This will permanently delete {{ $paymentToDelete?->reason ? '"' . $paymentToDelete->reason . '"' : 'this payment' }} and any receipt linked to it.
                         </p>
@@ -2440,10 +2440,10 @@
                 </div>
 
                 <div class="wm-actions">
-                    <button type="button" class="wm-button" wire:click="cancelDeletePayment">Cancel</button>
+                    <button type="button" class="wm-button" wire:click="cancelDeletePayment">{{ __('Cancel') }}</button>
                     <button type="button" class="wm-button is-danger" wire:click="confirmDeletePayment">
                         <x-heroicon-o-trash />
-                        Delete payment
+                        {{ __('Delete payment') }}
                     </button>
                 </div>
             </div>
@@ -2454,32 +2454,32 @@
             <section class="wm-checklist-summary">
                 @if (! $isCustomer)
                     <article class="wm-card wm-checklist-stat">
-                        <p class="wm-checklist-stat-label">Sections</p>
+                        <p class="wm-checklist-stat-label">{{ __('Sections') }}</p>
                         <p class="wm-checklist-stat-value">{{ $checklistSummary['sections'] }}</p>
-                        <p class="wm-checklist-stat-meta">Planner, client and supplier task boards.</p>
+                        <p class="wm-checklist-stat-meta">{{ __('Planner, client and supplier task boards.') }}</p>
                     </article>
                 @endif
                 <article class="wm-card wm-checklist-stat">
-                    <p class="wm-checklist-stat-label">Total tasks</p>
+                    <p class="wm-checklist-stat-label">{{ __('Total tasks') }}</p>
                     <p class="wm-checklist-stat-value">{{ $checklistSummary['total'] }}</p>
-                    <p class="wm-checklist-stat-meta">Tasks linked to {{ $summary['supplier'] }}.</p>
+                    <p class="wm-checklist-stat-meta">{{ __('Tasks linked to :supplier.', ['supplier' => $summary['supplier']]) }}</p>
                 </article>
                 <article class="wm-card wm-checklist-stat">
-                    <p class="wm-checklist-stat-label">Completed</p>
+                    <p class="wm-checklist-stat-label">{{ __('Completed') }}</p>
                     <p class="wm-checklist-stat-value">{{ $checklistSummary['completed'] }}</p>
-                    <p class="wm-checklist-stat-meta">{{ $checklistSummary['open'] }} still open.</p>
+                    <p class="wm-checklist-stat-meta">{{ trans_choice(':count item still open|:count items still open', (int) ($checklistSummary['open'])) }}</p>
                 </article>
                 <article class="wm-card wm-checklist-stat">
-                    <p class="wm-checklist-stat-label">Due soon</p>
+                    <p class="wm-checklist-stat-label">{{ __('Due soon') }}</p>
                     <p class="wm-checklist-stat-value">{{ $checklistSummary['due_soon'] }}</p>
-                    <p class="wm-checklist-stat-meta">Open tasks due in the next 30 days.</p>
+                    <p class="wm-checklist-stat-meta">{{ __('Open tasks due in the next 30 days.') }}</p>
                 </article>
             </section>
 
             <div class="wm-checklist-toolbar">
                 <label class="wm-checklist-filter">
                     <input type="checkbox" wire:model.live="hideCompleted">
-                    <span>Hide completed</span>
+                    <span>{{ __('Hide completed') }}</span>
                 </label>
             </div>
 
@@ -2519,7 +2519,7 @@
 
                         @if ($section['items']->isEmpty())
                             <div class="wm-checklist-empty">
-                                {{ $this->hideCompleted && ($section['total_count'] ?? 0) > 0 ? 'All tasks in this section are completed.' : 'No tasks currently assigned.' }}
+                                {{ $this->hideCompleted && ($section['total_count'] ?? 0) > 0 ? __('All tasks in this section are completed.') : 'No tasks currently assigned.' }}
                             </div>
                         @else
                             <div class="wm-checklist-items">
@@ -2527,7 +2527,7 @@
                                     @php
                                         $isExpanded = $expandedChecklistItemId === $item->id;
                                         $timeLabel = $item->due_date
-                                            ? $item->due_date->format('M j, Y')
+                                            ? \App\Support\Language::current()->date($item->due_date, 'M j, Y', 'j M Y')
                                             : ($item->anticipation ?: 'No timeframe');
                                         $titleLabel = trim(strip_tags((string) ($checklistForms[$item->id]['title'] ?? $item->title ?? '')));
                                         $detailsLabel = trim(strip_tags((string) ($checklistForms[$item->id]['details'] ?? $item->details ?? '')));
@@ -2559,7 +2559,7 @@
                                                         @endif
                                                         @if ($item->to_be_filled)
                                                             <span class="wm-checklist-summary-details">
-                                                                {{ $responseLabel !== '' ? $responseLabel : 'Response required' }}
+                                                                {{ $responseLabel !== '' ? $responseLabel : __('Response required') }}
                                                             </span>
                                                         @endif
                                                     </span>
@@ -2573,7 +2573,7 @@
                                                         <input
                                                             type="text"
                                                             class="wm-checklist-title-input"
-                                                            placeholder="Enter a task description"
+                                                            placeholder="{{ __('Enter a task description') }}"
                                                             wire:model.live.debounce.400ms="checklistForms.{{ $item->id }}.title"
                                                         >
                                                     @endif
@@ -2586,7 +2586,7 @@
                                                         <textarea
                                                             class="wm-checklist-details-input"
                                                             rows="3"
-                                                            placeholder="details"
+                                                            placeholder="{{ __('details') }}"
                                                             wire:model.live.debounce.400ms="checklistForms.{{ $item->id }}.details"
                                                         ></textarea>
                                                     @endif
@@ -2594,17 +2594,17 @@
                                                     @if (! $isCustomer)
                                                         <label class="wm-checklist-fill-toggle">
                                                             <input type="checkbox" wire:model.live="checklistForms.{{ $item->id }}.to_be_filled">
-                                                            <span>Requires response</span>
+                                                            <span>{{ __('Requires response') }}</span>
                                                         </label>
                                                         <label class="wm-checklist-fill-toggle">
                                                             <input type="checkbox" wire:model.live="checklistForms.{{ $item->id }}.insert_into_recap">
-                                                            <span>Insert into recap</span>
+                                                            <span>{{ __('Insert into recap') }}</span>
                                                         </label>
 
                                                         <label class="wm-checklist-supplier-field">
-                                                            <span class="wm-checklist-supplier-label">Supplier</span>
+                                                            <span class="wm-checklist-supplier-label">{{ __('Supplier') }}</span>
                                                             <select class="wm-checklist-supplier-select" wire:model.live="checklistForms.{{ $item->id }}.supplier_id">
-                                                                <option value="">No supplier</option>
+                                                                <option value="">{{ __('No supplier') }}</option>
                                                                 @foreach ($supplierOptions as $supplierId => $supplierName)
                                                                     <option value="{{ $supplierId }}">{{ $supplierName }}</option>
                                                                 @endforeach
@@ -2614,12 +2614,12 @@
 
                                                     @if ($item->to_be_filled || (bool) ($checklistForms[$item->id]['to_be_filled'] ?? false))
                                                         <div class="wm-checklist-response-box">
-                                                            <label class="wm-checklist-response-label" for="supplier-checklist-response-{{ $item->id }}">Response</label>
+                                                            <label class="wm-checklist-response-label" for="supplier-checklist-response-{{ $item->id }}">{{ __('Response') }}</label>
                                                             <textarea
                                                                 id="supplier-checklist-response-{{ $item->id }}"
                                                                 class="wm-checklist-response-input"
                                                                 rows="3"
-                                                                placeholder="Write the response"
+                                                                placeholder="{{ __('Write the response') }}"
                                                                 wire:model.live.debounce.400ms="checklistForms.{{ $item->id }}.response"
                                                             ></textarea>
                                                         </div>
@@ -2635,7 +2635,7 @@
                                                                     x-on:mousedown.stop.prevent="mode = 'relative'; $wire.set('checklistForms.{{ $item->id }}.due_date_mode', 'relative')"
                                                                     x-on:click.stop.prevent
                                                                 >
-                                                                    Relative
+                                                                    {{ __('Relative') }}
                                                                 </button>
                                                                 <button
                                                                     type="button"
@@ -2644,7 +2644,7 @@
                                                                     x-on:mousedown.stop.prevent="mode = 'exact'; $wire.set('checklistForms.{{ $item->id }}.due_date_mode', 'exact')"
                                                                     x-on:click.stop.prevent
                                                                 >
-                                                                    Exact date
+                                                                    {{ __('Exact date') }}
                                                                 </button>
                                                             </div>
 
@@ -2661,14 +2661,14 @@
                                                                     wire:model.live.debounce.400ms="checklistForms.{{ $item->id }}.anticipation_value"
                                                                 >
                                                                 <select class="wm-checklist-schedule-select" wire:model.live.debounce.400ms="checklistForms.{{ $item->id }}.anticipation_unit">
-                                                                    <option value="days">Days</option>
-                                                                    <option value="weeks">Weeks</option>
-                                                                    <option value="months">Months</option>
+                                                                    <option value="days">{{ __('Days') }}</option>
+                                                                    <option value="weeks">{{ __('Weeks') }}</option>
+                                                                    <option value="months">{{ __('Months') }}</option>
                                                                 </select>
-                                                                <select class="wm-checklist-schedule-select wm-checklist-schedule-direction" aria-label="Before or after the wedding"
+                                                                <select class="wm-checklist-schedule-select wm-checklist-schedule-direction" aria-label="{{ __('Before or after the wedding') }}"
                                                                     wire:model.live="checklistForms.{{ $item->id }}.anticipation_direction">
-                                                                    <option value="before">Before the wedding</option>
-                                                                    <option value="after">After the event ends</option>
+                                                                    <option value="before">{{ __('Before the wedding') }}</option>
+                                                                    <option value="after">{{ __('After the event ends') }}</option>
                                                                 </select>
                                                             </div>
                                                         </div>
@@ -2676,12 +2676,12 @@
 
 
                                                     <div class="wm-checklist-meta">
-                                                        <span class="wm-checklist-pill">{{ $item->checklist?->title ?? 'Checklist' }}</span>
+                                                        <span class="wm-checklist-pill">{{ $item->checklist?->title ?? __('Checklist') }}</span>
                                                         @if ($item->supplier)
                                                             <span class="wm-checklist-pill">{{ $item->supplier->name }}</span>
                                                         @endif
                                                         @if ($item->completed_at)
-                                                            <span class="wm-checklist-pill">Completed {{ $item->completed_at->format('d/m H:i') }}</span>
+                                                            <span class="wm-checklist-pill">{{ __('Completed :date', ['date' => $item->completed_at->format('d/m H:i')]) }}</span>
                                                         @endif
                                                     </div>
                                                 </div>
@@ -2698,8 +2698,8 @@
                                                         wire:click.stop="saveChecklistItem({{ $item->id }}, true)"
                                                         wire:loading.attr="disabled"
                                                         wire:target="saveChecklistItem({{ $item->id }}, true)"
-                                                        aria-label="Save task"
-                                                        title="Save task"
+                                                        aria-label="{{ __('Save task') }}"
+                                                        title="{{ __('Save task') }}"
                                                     >
                                                         <x-heroicon-o-check width="16" height="16" />
                                                     </button>
@@ -2708,7 +2708,7 @@
                                                         class="wm-checklist-action"
                                                         x-on:mousedown.stop
                                                         wire:click.stop="promptDeleteChecklistItem({{ $item->id }})"
-                                                        title="Delete task"
+                                                        title="{{ __('Delete task') }}"
                                                     >
                                                         <x-heroicon-o-trash />
                                                     </button>
@@ -2739,15 +2739,15 @@
                     x-on:click.stop
                 >
                     <p id="supplier-checklist-delete-title" class="wm-checklist-modal-copy">
-                        Deleting this item will permanently remove it from the project's checklist.
+                        {{ __('Deleting this item will permanently remove it from the project\'s checklist.') }}
                     </p>
 
                     <div class="wm-checklist-modal-actions">
                         <button type="button" class="wm-checklist-modal-button" wire:click.stop="cancelDeleteChecklistItem">
-                            Cancel
+                            {{ __('Cancel') }}
                         </button>
                         <button type="button" class="wm-checklist-modal-button is-danger" wire:click.stop="confirmDeleteChecklistItem">
-                            Delete item
+                            {{ __('Delete item') }}
                         </button>
                     </div>
                 </div>
@@ -2760,27 +2760,27 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Commissions</h3>
-                        <p class="wm-section-subtitle">Set the real commission for this event and track commission invoice payments.</p>
+                        <h3 class="wm-section-title">{{ __('Commissions') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Set the real commission for this event and track commission invoice payments.') }}</p>
                     </div>
                 </div>
 
                 <div class="wm-form">
                     <div class="wm-commission-summary">
                         <div class="wm-item">
-                            <p class="wm-item-meta">Mode</p>
+                            <p class="wm-item-meta">{{ __('Mode') }}</p>
                             <p class="wm-item-title">{{ $commissionSummary['mode_label'] }}</p>
                         </div>
                         <div class="wm-item">
-                            <p class="wm-item-meta">Commission</p>
+                            <p class="wm-item-meta">{{ __('Commission') }}</p>
                             <p class="wm-item-title">EUR {{ number_format($commissionSummary['amount'], 2, ',', '.') }}</p>
                         </div>
                         <div class="wm-item">
-                            <p class="wm-item-meta">Paid</p>
+                            <p class="wm-item-meta">{{ __('Paid') }}</p>
                             <p class="wm-item-title">EUR {{ number_format((float) ($this->commissionForm['commission_total_amount_payed'] ?? 0), 2, ',', '.') }}</p>
                         </div>
                         <div class="wm-item">
-                            <p class="wm-item-meta">Balance</p>
+                            <p class="wm-item-meta">{{ __('Balance') }}</p>
                             <p class="wm-item-title">
                                 EUR {{ number_format(max(0, (float) ($this->commissionForm['commission_amount'] ?? 0) - (float) ($this->commissionForm['commission_total_amount_payed'] ?? 0)), 2, ',', '.') }}
                             </p>
@@ -2788,7 +2788,7 @@
                     </div>
 
                     <div>
-                        <label class="wm-label">Commission mode</label>
+                        <label class="wm-label">{{ __('Commission mode') }}</label>
                         <div class="wm-radio-group">
                             @foreach (\App\Models\CategoryBudgetSupplier::COMMISSION_MODE_OPTIONS as $value => $label)
                                 <label class="wm-radio-option">
@@ -2802,11 +2802,11 @@
                     @if (($this->commissionForm['commission_mode'] ?? null) === \App\Models\CategoryBudgetSupplier::COMMISSION_MODE_PERCENTAGE)
                         <div class="wm-inline-grid">
                             <div>
-                                <label class="wm-label" for="commission-percentage">Commission percentage</label>
+                                <label class="wm-label" for="commission-percentage">{{ __('Commission percentage') }}</label>
                                 <input id="commission-percentage" type="number" min="0" max="100" step="0.01" class="wm-field" wire:model.live="commissionForm.commission_percentage">
                             </div>
                             <div>
-                                <label class="wm-label" for="commission-base-amount">Calculation base</label>
+                                <label class="wm-label" for="commission-base-amount">{{ __('Calculation base') }}</label>
                                 <input
                                     id="commission-base-amount"
                                     type="number"
@@ -2818,23 +2818,23 @@
                                 >
                             </div>
                             <div>
-                                <label class="wm-label" for="commission-amount-percentage">Commission amount</label>
+                                <label class="wm-label" for="commission-amount-percentage">{{ __('Commission amount') }}</label>
                                 <input id="commission-amount-percentage" type="number" step="0.01" class="wm-field" wire:model="commissionForm.commission_amount" readonly>
                             </div>
                         </div>
                     @elseif (($this->commissionForm['commission_mode'] ?? null) === \App\Models\CategoryBudgetSupplier::COMMISSION_MODE_FIXED)
                         <div class="wm-inline-grid">
                             <div>
-                                <label class="wm-label" for="commission-amount-fixed">Commission amount</label>
+                                <label class="wm-label" for="commission-amount-fixed">{{ __('Commission amount') }}</label>
                                 <input id="commission-amount-fixed" type="number" min="0" step="0.01" class="wm-field" wire:model.live="commissionForm.commission_amount">
                             </div>
                         </div>
                     @else
-                        <div class="wm-empty">No commission is expected for this supplier on this event.</div>
+                        <div class="wm-empty">{{ __('No commission is expected for this supplier on this event.') }}</div>
                     @endif
 
                     <div class="wm-actions">
-                        <x-filament::button color="primary" wire:click="saveCommission">Save commissions</x-filament::button>
+                        <x-filament::button color="primary" wire:click="saveCommission">{{ __('Save commissions') }}</x-filament::button>
                     </div>
                 </div>
             </div>
@@ -2842,8 +2842,8 @@
             <div class="wm-card wm-panel">
                 <div class="wm-section-head">
                     <div>
-                        <h3 class="wm-section-title">Commission payments</h3>
-                        <p class="wm-section-subtitle">Each paid date contributes to the total commission paid.</p>
+                        <h3 class="wm-section-title">{{ __('Commission payments') }}</h3>
+                        <p class="wm-section-subtitle">{{ __('Each paid date contributes to the total commission paid.') }}</p>
                     </div>
                 </div>
 
@@ -2852,45 +2852,45 @@
                         <div class="wm-item">
                             <div class="wm-commission-payment-grid">
                                 <div>
-                                    <label class="wm-label" for="commission-invoice-date-{{ $index }}">Invoice date</label>
+                                    <label class="wm-label" for="commission-invoice-date-{{ $index }}">{{ __('Invoice date') }}</label>
                                     <input id="commission-invoice-date-{{ $index }}" type="date" class="wm-field" wire:model="commissionForm.commission_payments_json.{{ $index }}.invoice_date">
                                 </div>
                                 <div>
-                                    <label class="wm-label" for="commission-due-date-{{ $index }}">Due date</label>
+                                    <label class="wm-label" for="commission-due-date-{{ $index }}">{{ __('Due date') }}</label>
                                     <input id="commission-due-date-{{ $index }}" type="date" class="wm-field" wire:model="commissionForm.commission_payments_json.{{ $index }}.due_date">
                                 </div>
                                 <div>
-                                    <label class="wm-label" for="commission-payment-amount-{{ $index }}">Amount</label>
+                                    <label class="wm-label" for="commission-payment-amount-{{ $index }}">{{ __('Amount') }}</label>
                                     <input id="commission-payment-amount-{{ $index }}" type="number" min="0" step="0.01" class="wm-field" wire:model.live="commissionForm.commission_payments_json.{{ $index }}.amount">
                                 </div>
                                 <div>
-                                    <label class="wm-label" for="commission-paid-at-{{ $index }}">Paid at</label>
+                                    <label class="wm-label" for="commission-paid-at-{{ $index }}">{{ __('Paid at') }}</label>
                                     <input id="commission-paid-at-{{ $index }}" type="date" class="wm-field" wire:model.live="commissionForm.commission_payments_json.{{ $index }}.paid_at">
                                 </div>
                                 <div class="is-row-break">
-                                    <label class="wm-label" for="commission-payment-type-{{ $index }}">Payment type</label>
+                                    <label class="wm-label" for="commission-payment-type-{{ $index }}">{{ __('Payment type') }}</label>
                                     <select id="commission-payment-type-{{ $index }}" class="wm-select" wire:model="commissionForm.commission_payments_json.{{ $index }}.payment_type_id">
-                                        <option value="">Select payment mode</option>
+                                        <option value="">{{ __('Select payment mode') }}</option>
                                         @foreach ($this->getPaymentModeOptions() as $value => $label)
                                             <option value="{{ $value }}">{{ $label }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div class="is-wide">
-                                    <label class="wm-label" for="commission-payment-note-{{ $index }}">Note</label>
-                                    <input id="commission-payment-note-{{ $index }}" type="text" class="wm-field" wire:model="commissionForm.commission_payments_json.{{ $index }}.note" placeholder="Internal note">
+                                    <label class="wm-label" for="commission-payment-note-{{ $index }}">{{ __('Note') }}</label>
+                                    <input id="commission-payment-note-{{ $index }}" type="text" class="wm-field" wire:model="commissionForm.commission_payments_json.{{ $index }}.note" placeholder="{{ __('Internal note') }}">
                                 </div>
-                                <button type="button" class="wm-commission-delete-button" wire:click="removeCommissionPayment({{ $index }})" title="Delete payment">
+                                <button type="button" class="wm-commission-delete-button" wire:click="removeCommissionPayment({{ $index }})" title="{{ __('Delete payment') }}">
                                     <x-heroicon-o-trash />
                                 </button>
                             </div>
                         </div>
                     @empty
-                        <div class="wm-empty">No commission payments annotated yet.</div>
+                        <div class="wm-empty">{{ __('No commission payments annotated yet.') }}</div>
                     @endforelse
 
                     <div class="wm-actions">
-                        <x-filament::button color="gray" wire:click="addCommissionPayment">Add payment</x-filament::button>
+                        <x-filament::button color="gray" wire:click="addCommissionPayment">{{ __('Add payment') }}</x-filament::button>
                     </div>
                 </div>
             </div>

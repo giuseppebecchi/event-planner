@@ -14,6 +14,11 @@ class CustomerHelp extends Page
 
     protected static ?string $navigationLabel = 'Help';
 
+    public static function getNavigationLabel(): string
+    {
+        return __(parent::getNavigationLabel());
+    }
+
     protected static ?int $navigationSort = 99;
 
     protected static ?string $slug = 'help';
@@ -29,7 +34,7 @@ class CustomerHelp extends Page
 
     public function getTitle(): string|Htmlable
     {
-        return 'Help';
+        return __('Help');
     }
 
     public function getHeading(): string|Htmlable|null

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Checklist;
+use App\Models\Organization;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Arr;
 
@@ -14,7 +15,8 @@ class ChecklistSeeder extends Seeder
         $path = database_path('seeders/data/checklists.json');
         $payload = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 
-        $categories = Category::query()->get();
+        $organization = Organization::firstWorkspace();
+        $categories = Category::query()->whereBelongsTo($organization)->get();
 
         foreach ($payload as $row) {
             $categoryLabel = $row['category'] ?? null;
@@ -50,7 +52,7 @@ class ChecklistSeeder extends Seeder
                 ->values()
                 ->all();
 
-            Checklist::query()->updateOrCreate(
+            Checklist::query()->whereBelongsTo($organization)->updateOrCreate(
                 ['title' => (string) $row['title']],
                 [
                     'category_id' => $categoryId,

@@ -70,96 +70,96 @@
 
     <div class="customer-help">
         <section class="customer-help-hero">
-            <h1>Help</h1>
+            <h1>{{ __('Help') }}</h1>
             <p>
-                This guide explains the sections available in your event workspace. The portal is designed to give you a clear view of your wedding planning progress without needing any technical knowledge.
+                {{ __('This guide explains the sections available in your event workspace. The portal is designed to give you a clear view of your wedding planning progress without needing any technical knowledge.') }}
             </p>
         </section>
 
         <div class="customer-help-grid">
             <section class="customer-help-section">
-                <h2>Dashboard</h2>
+                <h2>{{ __('Dashboard') }}</h2>
                 <p>
-                    The event dashboard is the starting point for your wedding. It summarizes the date, location, guest count, planning progress, budget overview, supplier status, and important next steps.
+                    {{ __('The event dashboard is the starting point for your wedding. It summarizes the date, location, guest count, planning progress, budget overview, supplier status, and important next steps.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Checklist</h2>
+                <h2>{{ __('Checklist') }}</h2>
                 <p>
-                    The checklist shows planning tasks and their status. Some items may be informational, while others may need your attention. Use it to understand what has been completed and what is still in progress.
+                    {{ __('The checklist shows planning tasks and their status. Some items may be informational, while others may need your attention. Use it to understand what has been completed and what is still in progress.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Calendar</h2>
+                <h2>{{ __('Calendar') }}</h2>
                 <p>
-                    The calendar collects important dates such as scheduled events, payments, deadlines, and planning milestones. It helps you understand what is coming next.
+                    {{ __('The calendar collects important dates such as scheduled events, payments, deadlines, and planning milestones. It helps you understand what is coming next.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Timeline</h2>
+                <h2>{{ __('Timeline') }}</h2>
                 <p>
-                    The timeline shows the flow of the wedding day or wedding days. It may include moments such as guest arrival, ceremony, aperitivo, dinner, speeches, cake cutting, and party.
-                    <span class="customer-help-update-note">We will keep it updated as the wedding planning progresses.</span>
+                    {{ __('The timeline shows the flow of the wedding day or wedding days. It may include moments such as guest arrival, ceremony, aperitivo, dinner, speeches, cake cutting, and party.') }}
+                    <span class="customer-help-update-note">{{ __('We will keep it updated as the wedding planning progresses.') }}</span>
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Recap</h2>
+                <h2>{{ __('Recap') }}</h2>
                 <p>
-                    The recap is a readable summary of the most important planning information. It is useful when you want an overview without opening each section separately.
-                    <span class="customer-help-update-note">It will be updated step-by-step as we move forward with the planning.</span>
+                    {{ __('The recap is a readable summary of the most important planning information. It is useful when you want an overview without opening each section separately.') }}
+                    <span class="customer-help-update-note">{{ __('It will be updated step-by-step as we move forward with the planning.') }}</span>
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Layouts</h2>
+                <h2>{{ __('Layouts') }}</h2>
                 <p>
-                    Layouts contain floor plans, seating plans, or visual arrangements when available. This section helps you understand how spaces and tables are organized.
+                    {{ __('Layouts contain floor plans, seating plans, or visual arrangements when available. This section helps you understand how spaces and tables are organized.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Website</h2>
+                <h2>{{ __('Website') }}</h2>
                 <p>
-                    If your event website is active, this area contains configuration and preview information. It may be used for guest-facing details and RSVP flows.
+                    {{ __('If your event website is active, this area contains configuration and preview information. It may be used for guest-facing details and RSVP flows.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Moodboard</h2>
+                <h2>{{ __('Moodboard') }}</h2>
                 <p>
-                    Moodboards collect visual inspiration such as images, Pinterest boards, and PDF moodboards. They help define the style, atmosphere, colors, and creative direction of the event.
+                    {{ __('Moodboards collect visual inspiration such as images, Pinterest boards, and PDF moodboards. They help define the style, atmosphere, colors, and creative direction of the event.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Guests</h2>
+                <h2>{{ __('Guests') }}</h2>
                 <p>
-                    The guest section contains guest information and RSVP-related details when enabled. It helps keep attendance and guest responses organized.
+                    {{ __('The guest section contains guest information and RSVP-related details when enabled. It helps keep attendance and guest responses organized.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Budget</h2>
+                <h2>{{ __('Budget') }}</h2>
                 <p>
-                    The budget section shows the planning categories shared with you. You may see estimated, compared, or confirmed amounts depending on the stage of the planning process.
+                    {{ __('The budget section shows the planning categories shared with you. You may see estimated, compared, or confirmed amounts depending on the stage of the planning process.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Suppliers</h2>
+                <h2>{{ __('Suppliers') }}</h2>
                 <p>
-                    Suppliers include venues and service providers connected to your wedding. You may see confirmed suppliers, selected proposals, documents, payment information, or public notes depending on what has been shared.
+                    {{ __('Suppliers include venues and service providers connected to your wedding. You may see confirmed suppliers, selected proposals, documents, payment information, or public notes depending on what has been shared.') }}
                 </p>
             </section>
 
             <section class="customer-help-section">
-                <h2>Documents</h2>
+                <h2>{{ __('Documents') }}</h2>
                 <p>
-                    Documents are files shared for your event, such as contracts, proposals, quotes, receipts, or planning documents. Use this section to find important files in one place.
+                    {{ __('Documents are files shared for your event, such as contracts, proposals, quotes, receipts, or planning documents. Use this section to find important files in one place.') }}
                 </p>
             </section>
         </div>

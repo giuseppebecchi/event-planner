@@ -8,6 +8,6 @@
 >
     <iframe x-ref="preview" wire:key="proposal-preview-{{ $this->proposalPreviewRevision }}"
         src="{{ $previewUrl }}?v={{ $this->proposalPreviewRevision }}"
-        title="Proposal page preview" style="width:100%;height:2400px;border:0;border-radius:12px;display:block"
+        title="{{ __('Proposal page preview') }}" style="width:100%;height:2400px;border:0;border-radius:12px;display:block"
     ></iframe>
 </div>

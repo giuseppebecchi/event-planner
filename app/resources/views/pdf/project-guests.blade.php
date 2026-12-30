@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <title>{{ $project->name }} Guests</title>
@@ -19,7 +19,7 @@
 <body>
     <h1>{{ $project->name }} Guests</h1>
     <div class="meta">
-        {{ $project->event_start_date?->format('F j, Y') ?: 'Date to be defined' }}
+        {{ $project->event_start_date?->locale(app()->getLocale())->translatedFormat(app()->isLocale('it') ? 'j F Y' : 'F j, Y') ?: 'Date to be defined' }}
         @if ($project->locality || $project->region)
             &middot; {{ collect([$project->locality, $project->region])->filter()->implode(', ') }}
         @endif
@@ -28,15 +28,15 @@
     <table>
         <thead>
             <tr>
-                <th>RSVP #</th>
-                <th>Family / group</th>
-                <th>Guest name</th>
-                <th>Role</th>
-                <th>Confirmed</th>
-                <th>Completed at</th>
-                <th>Ceremony</th>
-                <th>Reception</th>
-                <th>Contact</th>
+                <th>{{ __('RSVP #') }}</th>
+                <th>{{ __('Family / group') }}</th>
+                <th>{{ __('Guest name') }}</th>
+                <th>{{ __('Role') }}</th>
+                <th>{{ __('Confirmed') }}</th>
+                <th>{{ __('Completed at') }}</th>
+                <th>{{ __('Ceremony') }}</th>
+                <th>{{ __('Reception') }}</th>
+                <th>{{ __('Contact') }}</th>
                 @foreach ($fields as $field)
                     <th>{{ $field['label'] }}</th>
                 @endforeach
@@ -71,7 +71,7 @@
     </table>
 
     @if ($summaries !== [])
-        <h2 class="summary-title">Response summary</h2>
+        <h2 class="summary-title">{{ __('Response summary') }}</h2>
         @foreach ($summaries as $summary)
             <table class="summary-table">
                 <thead>

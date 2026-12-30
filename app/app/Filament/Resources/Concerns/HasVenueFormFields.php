@@ -13,8 +13,8 @@ trait HasVenueFormFields
 {
     protected static function venueSection(array $leadingFields = [], array $trailingFields = []): Section
     {
-        return Section::make('Ceremony and venue')
-            ->description('Ceremony format, accommodation and event flow.')
+        return Section::make(__('Ceremony and venue'))
+            ->description(__('Ceremony format, accommodation and event flow.'))
             ->icon('heroicon-o-building-library')
             ->columns(2)
             ->schema([
@@ -29,7 +29,7 @@ trait HasVenueFormFields
     protected static function venueSelect(): Components\Select
     {
         return Components\Select::make('venue_id')
-            ->label('Venue/reception (already defined)')
+            ->label(__('Venue/reception (already defined)'))
             ->searchable()
             ->preload()
             ->getSearchResultsUsing(fn (?string $search): array => static::venueOptions($search))
@@ -40,11 +40,11 @@ trait HasVenueFormFields
     {
         return SchemaActions::make([
             Action::make('createVenue')
-                ->label('New Venue')
+                ->label(__('New Venue'))
                 ->icon('heroicon-o-plus')
                 ->color('gray')
-                ->modalHeading('New Venue')
-                ->modalSubmitActionLabel('Create venue')
+                ->modalHeading(__('New Venue'))
+                ->modalSubmitActionLabel(__('Create venue'))
                 ->schema(static::venueCreateOptionForm())
                 ->action(function (array $data, Set $set): void {
                     $venue = static::createVenue($data);
@@ -58,7 +58,7 @@ trait HasVenueFormFields
     {
         $venue = Supplier::query()->create([
             ...$data,
-            'category_id' => Supplier::LOCATION_CATEGORY_ID,
+            'category_id' => Supplier::locationCategoryId(),
         ]);
 
         $venue->syncCategoriesFromMainAndOther();
@@ -69,8 +69,8 @@ trait HasVenueFormFields
     protected static function legacyVenueField(): Components\TextInput
     {
         return Components\TextInput::make('venue')
-            ->label('Deprecated venue/reception')
-            ->helperText('Legacy text value. Use the venue selector above for new data.')
+            ->label(__('Deprecated venue/reception'))
+            ->helperText(__('Legacy text value. Use the venue selector above for new data.'))
             ->maxLength(255)
             ->disabled()
             ->dehydrated()
@@ -81,39 +81,39 @@ trait HasVenueFormFields
     {
         return [
             Components\TextInput::make('name')
-                ->label('Venue name')
+                ->label(__('Venue name'))
                 ->required()
                 ->maxLength(255),
             Components\TextInput::make('loc_locality')
-                ->label('Locality')
+                ->label(__('Locality'))
                 ->maxLength(255),
             Components\TextInput::make('city')
-                ->label('City')
+                ->label(__('City'))
                 ->maxLength(100),
             Components\TextInput::make('region')
-                ->label('Region')
+                ->label(__('Region'))
                 ->maxLength(100),
             Components\Select::make('loc_structure_type')
-                ->label('Structure type')
+                ->label(__('Structure type'))
                 ->options(Supplier::LOCATION_STRUCTURE_TYPES)
                 ->searchable(),
             Components\Select::make('loc_style')
-                ->label('Venue style')
+                ->label(__('Venue style'))
                 ->options(Supplier::LOCATION_STYLE_TYPES)
                 ->searchable(),
             Components\TextInput::make('loc_website')
-                ->label('Official website')
+                ->label(__('Official website'))
                 ->url()
                 ->maxLength(255),
             Components\TextInput::make('contact_person')
-                ->label('Event contact')
+                ->label(__('Event contact'))
                 ->maxLength(255),
             Components\TextInput::make('email')
-                ->label('Email')
+                ->label(__('Email'))
                 ->email()
                 ->maxLength(255),
             Components\TextInput::make('phone')
-                ->label('Phone')
+                ->label(__('Phone'))
                 ->tel()
                 ->maxLength(50),
         ];
@@ -122,7 +122,7 @@ trait HasVenueFormFields
     protected static function venueOptions(?string $search): array
     {
         return Supplier::query()
-            ->where('category_id', Supplier::LOCATION_CATEGORY_ID)
+            ->where('category_id', Supplier::locationCategoryId())
             ->when(filled($search), function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $query

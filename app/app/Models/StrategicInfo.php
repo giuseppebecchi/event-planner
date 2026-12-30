@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class StrategicInfo extends Model
 {
+    use BelongsToOrganization;
+
     use SoftDeletes;
 
     protected $fillable = [
@@ -54,7 +57,7 @@ class StrategicInfo extends Model
             ? $this->getOriginal('default_value')
             : $this->default_value;
 
-        Project::query()->select('id')->eachById(function (Project $project) use ($previousDefaultValue): void {
+        Project::query()->where('organization_id', $this->organization_id)->select('id')->eachById(function (Project $project) use ($previousDefaultValue): void {
             $this->syncForProject($project, $previousDefaultValue);
         });
 

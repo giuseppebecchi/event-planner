@@ -98,7 +98,7 @@ trait InteractsWithProjectDateEditor
         $this->showProjectDateEditor = false;
 
         Notification::make()
-            ->title('Event date updated')
+            ->title(__('Event date updated'))
             ->success()
             ->send();
     }

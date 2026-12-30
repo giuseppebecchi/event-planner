@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <style>
@@ -83,13 +83,13 @@
                 </tr>
             @endforeach
             <tr class="total">
-                <td>Quote total</td>
+                <td>{{ __('Quote total') }}</td>
                 @foreach ($proposals as $proposal)
                     <td>{{ $money($totals[$proposal->id] ?? null) }}</td>
                 @endforeach
             </tr>
             <tr class="note">
-                <td>Note</td>
+                <td>{{ __('Note') }}</td>
                 @foreach ($proposals as $proposal)
                     <td>{{ $proposal->notes ?: $proposal->costs_and_conditions }}</td>
                 @endforeach

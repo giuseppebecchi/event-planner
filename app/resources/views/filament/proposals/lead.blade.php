@@ -3,6 +3,7 @@
     $isVisual = $this->usesVisualProposalFlow();
     $hasVisualProposal = (bool) $this->getRecord()->proposal_layout;
     $isNewProposal = $isVisual && ! $hasVisualProposal;
+    $canSendProposal = auth()->user()?->canSendLeadProposal() ?? true;
 @endphp
     <x-filament-panels::page>
         <style>
@@ -33,40 +34,45 @@
         <div class="visual-proposal-layout">
             <aside class="visual-proposal-aside">
                 <section class="visual-proposal-card">
-                    <h3>Proposal</h3>
+                    <h3>{{ __('Proposal') }}</h3>
                     @if ($isVisual)
-                        <p class="visual-proposal-meta-label">Template</p>
-                        <p class="visual-proposal-meta-value">{{ $hasVisualProposal ? $asideData['template_name'] : 'Not selected' }}</p>
+                        <p class="visual-proposal-meta-label">{{ __('Template') }}</p>
+                        <p class="visual-proposal-meta-value">{{ $hasVisualProposal ? $asideData['template_name'] : __('Not selected') }}</p>
                     @endif
                     <div class="visual-proposal-actions">
                         @if ($isVisual)
-                            <x-filament::button color="gray" icon="heroicon-o-arrow-path" wire:click="mountAction('generatePhase')">{{ $hasVisualProposal ? 'Regenerate / change template' : 'Choose template' }}</x-filament::button>
+                            <x-filament::button color="gray" icon="heroicon-o-arrow-path" wire:click="mountAction('generatePhase')">{{ $hasVisualProposal ? __('Regenerate / change template') : 'Choose template' }}</x-filament::button>
                         @endif
-                        @if (! $isNewProposal)
-                            <x-filament::button icon="heroicon-o-arrow-down-tray" tag="a" href="{{ $exportPdfUrl }}" target="_blank">{{ $isVisual ? 'Download PDF' : 'Export PDF' }}</x-filament::button>
+                        @if (\App\Models\MoodboardStudio::allowsAccess($lead))
+                            <x-filament::button color="gray" icon="heroicon-o-sparkles" tag="a" href="{{ $this->getResourceUrl('moodboard-studio') }}">{{ __('Moodboard AI') }}</x-filament::button>
+                        @endif
+                        @if ($canSendProposal && ! $isNewProposal)
+                            <x-filament::button icon="heroicon-o-arrow-down-tray" tag="a" href="{{ $exportPdfUrl }}" target="_blank">{{ $isVisual ? __('Download PDF') : __('Export PDF') }}</x-filament::button>
                         @endif
                     </div>
                 </section>
                 <section class="visual-proposal-card">
-                    <h3>Sending status</h3>
+                    <h3>{{ __('Sending status') }}</h3>
                     <span class="visual-proposal-badge olive">{{ $asideData['status_badges'][0]['value'] }}</span>
                     <p class="visual-proposal-meta-value">{{ $asideData['meta'][0]['value'] }}</p>
+                    @if ($canSendProposal)
                     <div class="visual-proposal-actions">
-                        <x-filament::button :disabled="$isNewProposal" icon="heroicon-o-paper-airplane" wire:click="mountAction('markProposalSent')">Mark proposal as sent</x-filament::button>
+                        <x-filament::button :disabled="$isNewProposal" icon="heroicon-o-paper-airplane" wire:click="mountAction('markProposalSent')">{{ __('Mark proposal as sent') }}</x-filament::button>
                     </div>
+                    @endif
                 </section>
                 <section class="visual-proposal-card">
-                    <h3>Client response</h3>
+                    <h3>{{ __('Client response') }}</h3>
                     <span class="visual-proposal-badge gold">{{ $asideData['status_badges'][1]['value'] }}</span>
                     <p class="visual-proposal-meta-value">{{ $asideData['meta'][1]['value'] }}</p>
                     <div class="visual-proposal-actions">
-                        <x-filament::button :disabled="$isNewProposal" color="gray" icon="heroicon-o-chat-bubble-bottom-center-text" wire:click="mountAction('saveClientResponse')">Save client response</x-filament::button>
-                        <x-filament::button :disabled="$isNewProposal" color="gray" icon="heroicon-o-pencil-square" wire:click="mountAction('addProposalNote')">Add note / variation</x-filament::button>
+                        <x-filament::button :disabled="$isNewProposal" color="gray" icon="heroicon-o-chat-bubble-bottom-center-text" wire:click="mountAction('saveClientResponse')">{{ __('Save client response') }}</x-filament::button>
+                        <x-filament::button :disabled="$isNewProposal" color="gray" icon="heroicon-o-pencil-square" wire:click="mountAction('addProposalNote')">{{ __('Add note / variation') }}</x-filament::button>
                     </div>
                 </section>
                 @if (! empty($asideData['notes_log']))
                     <section class="visual-proposal-card">
-                        <h3>Notes and variations</h3>
+                        <h3>{{ __('Notes and variations') }}</h3>
                         @foreach ($asideData['notes_log'] as $entry)
                             <p class="visual-proposal-note"><strong>{{ \Illuminate\Support\Carbon::parse($entry['created_at'])->format('d/m/Y H:i') }}</strong><br>{{ $entry['note'] }}</p>
                         @endforeach
@@ -76,19 +82,19 @@
             <div class="visual-proposal-main">
                 @if (! $isVisual)
                     <div class="legacy-proposal-toolbar">
-                        <x-filament::button color="gray" icon="heroicon-o-sparkles" wire:click="mountAction('generatePhase')">Generate</x-filament::button>
-                        <x-filament::button color="gray" icon="heroicon-o-adjustments-horizontal" wire:click="mountAction('configureProposal')">Configure proposal</x-filament::button>
-                        <x-filament::button color="gray" icon="heroicon-o-photo" wire:click="mountAction('configureProposalImages')">Configure images</x-filament::button>
+                        <x-filament::button color="gray" icon="heroicon-o-sparkles" wire:click="mountAction('generatePhase')">{{ __('Generate') }}</x-filament::button>
+                        <x-filament::button color="gray" icon="heroicon-o-adjustments-horizontal" wire:click="mountAction('configureProposal')">{{ __('Configure proposal') }}</x-filament::button>
+                        <x-filament::button color="gray" icon="heroicon-o-photo" wire:click="mountAction('configureProposalImages')">{{ __('Configure images') }}</x-filament::button>
                         @if (! $this->getRecord()->proposal_sent_at)
-                            <x-filament::button color="gray" icon="heroicon-o-document-duplicate" wire:click="mountAction('createVisualProposal')">Switch to visual proposal editor</x-filament::button>
+                            <x-filament::button color="gray" icon="heroicon-o-document-duplicate" wire:click="mountAction('createVisualProposal')">{{ __('Switch to visual proposal editor') }}</x-filament::button>
                         @endif
                     </div>
                 @endif
                 @if ($isNewProposal)
                     <section class="visual-proposal-card" style="padding:32px;">
-                        <h3>Create your proposal</h3>
-                        <p class="visual-proposal-meta-value">Choose a template to create your visual proposal, then edit its texts and images directly on the pages.</p>
-                        <x-filament::button style="margin-top:20px;" icon="heroicon-o-document-plus" wire:click="mountAction('generatePhase')">Create visual proposal</x-filament::button>
+                        <h3>{{ __('Create your proposal') }}</h3>
+                        <p class="visual-proposal-meta-value">{{ __('Choose a template to create your visual proposal, then edit its texts and images directly on the pages.') }}</p>
+                        <x-filament::button style="margin-top:20px;" icon="heroicon-o-document-plus" wire:click="mountAction('generatePhase')">{{ __('Create visual proposal') }}</x-filament::button>
                     </section>
                 @elseif ($isVisual)
                     @include('filament.proposals.preview', ['previewUrl' => route('admin.leads.proposal.preview', $this->getRecord())])

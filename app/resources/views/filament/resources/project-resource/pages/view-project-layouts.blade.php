@@ -88,24 +88,24 @@
         <div class="wm-layouts-shell">
             <section class="wm-layouts-summary">
                 <article class="wm-event-card wm-layouts-stat">
-                    <p class="wm-layouts-stat-label">Layouts</p>
+                    <p class="wm-layouts-stat-label">{{ __('Layouts') }}</p>
                     <p class="wm-layouts-stat-value">{{ $summary['plans'] }}</p>
                 </article>
                 <article class="wm-event-card wm-layouts-stat">
-                    <p class="wm-layouts-stat-label">Tables</p>
+                    <p class="wm-layouts-stat-label">{{ __('Tables') }}</p>
                     <p class="wm-layouts-stat-value">{{ $summary['tables'] }}</p>
                 </article>
                 <article class="wm-event-card wm-layouts-stat">
-                    <p class="wm-layouts-stat-label">Assigned seats</p>
+                    <p class="wm-layouts-stat-label">{{ __('Assigned seats') }}</p>
                     <p class="wm-layouts-stat-value">{{ $summary['assigned'] }}</p>
                 </article>
             </section>
 
             <section class="wm-event-card wm-layouts-toolbar">
-                <h2 class="wm-layouts-title">Seating plans</h2>
+                <h2 class="wm-layouts-title">{{ __('Seating plans') }}</h2>
                 @if (! $isCustomer)
                     <x-filament::button wire:click="startCreateSeatingPlan">
-                        New layout
+                        {{ __('New layout') }}
                     </x-filament::button>
                 @endif
             </section>
@@ -129,7 +129,7 @@
                             <div class="wm-layout-card-head">
                                 <div>
                                     <h3 class="wm-layout-card-title">{{ $plan->name }}</h3>
-                                    <span class="wm-layout-card-type">{{ $planTypeOptions[$plan->plan_type] ?? ($plan->plan_type ?: 'Layout') }}</span>
+                                    <span class="wm-layout-card-type">{{ $planTypeOptions[$plan->plan_type] ?? ($plan->plan_type ?: __('Layout')) }}</span>
                                 </div>
                             </div>
 
@@ -137,30 +137,30 @@
                                 @if ($previewUrl)
                                     <img src="{{ $previewUrl }}" alt="{{ $plan->name }} preview">
                                 @else
-                                    <div class="wm-layout-preview-empty">No preview yet</div>
+                                    <div class="wm-layout-preview-empty">{{ __('No preview yet') }}</div>
                                 @endif
                             </div>
 
                             <div class="wm-layout-card-meta">
-                                <span class="wm-layout-chip">{{ $plan->tables->count() }} tables</span>
-                                <span class="wm-layout-chip">{{ $plan->updated_at?->format('d/m/Y H:i') ?: 'Not updated' }}</span>
+                                <span class="wm-layout-chip">{{ trans_choice(':count table|:count tables', (int) ($plan->tables->count())) }}</span>
+                                <span class="wm-layout-chip">{{ $plan->updated_at?->format('d/m/Y H:i') ?: __('Not updated') }}</span>
                             </div>
 
                             <div class="wm-layout-report">
                                 <div class="wm-layout-report-item">
-                                    <p class="wm-layout-report-label">Tables</p>
+                                    <p class="wm-layout-report-label">{{ __('Tables') }}</p>
                                     <p class="wm-layout-report-value">{{ $planStats['tables'] }}</p>
                                 </div>
                                 <div class="wm-layout-report-item">
-                                    <p class="wm-layout-report-label">Total seats</p>
+                                    <p class="wm-layout-report-label">{{ __('Total seats') }}</p>
                                     <p class="wm-layout-report-value">{{ $planStats['seats'] }}</p>
                                 </div>
                                 <div class="wm-layout-report-item">
-                                    <p class="wm-layout-report-label">Assigned</p>
+                                    <p class="wm-layout-report-label">{{ __('Assigned') }}</p>
                                     <p class="wm-layout-report-value">{{ $planStats['assigned'] }}</p>
                                 </div>
                                 <div class="wm-layout-report-item">
-                                    <p class="wm-layout-report-label">Empty</p>
+                                    <p class="wm-layout-report-label">{{ __('Empty') }}</p>
                                     <p class="wm-layout-report-value">{{ $planStats['empty'] }}</p>
                                 </div>
                             </div>
@@ -172,14 +172,14 @@
                             <div class="wm-layout-actions">
                                 @if (! $isCustomer)
                                     <x-filament::button color="gray" size="sm" wire:click="editSeatingPlan({{ $plan->id }})">
-                                        Edit details
+                                        {{ __('Edit details') }}
                                     </x-filament::button>
                                     <x-filament::button
                                         tag="a"
                                         size="sm"
                                         href="{{ \App\Filament\Resources\ProjectResource::getUrl('layout-edit', ['record' => $record, 'seatingPlan' => $plan]) }}"
                                     >
-                                        Open editor
+                                        {{ __('Open editor') }}
                                     </x-filament::button>
                                 @endif
                                 <x-filament::button
@@ -188,7 +188,7 @@
                                     size="sm"
                                     href="{{ \App\Filament\Resources\ProjectResource::getUrl('layout-assign', ['record' => $record, 'seatingPlan' => $plan]) }}"
                                 >
-                                    Assign Seating
+                                    {{ __('Assign Seating') }}
                                 </x-filament::button>
                                 <x-filament::button
                                     tag="a"
@@ -201,7 +201,7 @@
                                 </x-filament::button>
                                 @if (! $isCustomer)
                                     <x-filament::button color="danger" size="sm" wire:click="promptDeleteSeatingPlan({{ $plan->id }})">
-                                        Delete
+                                        {{ __('Delete') }}
                                     </x-filament::button>
                                 @endif
                             </div>
@@ -215,7 +215,7 @@
             <div class="wm-layout-modal-backdrop" wire:click="closeSeatingPlanEditor"></div>
             <div class="wm-layout-modal" role="dialog" aria-modal="true">
                 <div class="wm-layout-modal-head">
-                    <h3 class="wm-layout-modal-title">{{ $editingSeatingPlanId ? 'Edit layout' : 'New layout' }}</h3>
+                    <h3 class="wm-layout-modal-title">{{ $editingSeatingPlanId ? __('Edit layout') : __('New layout') }}</h3>
                     <button type="button" class="wm-layout-close" wire:click="closeSeatingPlanEditor">
                         <x-heroicon-o-x-mark />
                     </button>
@@ -223,13 +223,13 @@
 
                 <div class="wm-layout-form">
                     <div class="wm-layout-field">
-                        <label for="layout-name">Name</label>
+                        <label for="layout-name">{{ __('Name') }}</label>
                         <input id="layout-name" class="wm-layout-input" type="text" wire:model="seatingPlanForm.name">
                     </div>
                     <div class="wm-layout-field">
-                        <label for="layout-type">Type</label>
+                        <label for="layout-type">{{ __('Type') }}</label>
                         <select id="layout-type" class="wm-layout-select" wire:model="seatingPlanForm.plan_type">
-                            <option value="">Select type</option>
+                            <option value="">{{ __('Select type') }}</option>
                             @foreach ($planTypeOptions as $type => $label)
                                 <option value="{{ $type }}">{{ $label }}</option>
                             @endforeach
@@ -238,7 +238,7 @@
                     @if (! $editingSeatingPlanId)
                         <div class="wm-layout-field-grid">
                             <div class="wm-layout-field">
-                                <label for="layout-table-type">Initial tables</label>
+                                <label for="layout-table-type">{{ __('Initial tables') }}</label>
                                 <select id="layout-table-type" class="wm-layout-select" wire:model="seatingPlanForm.initial_table_type">
                                     @foreach ($initialTableTypeOptions as $type => $label)
                                         <option value="{{ $type }}">{{ $label }}</option>
@@ -246,23 +246,23 @@
                                 </select>
                             </div>
                             <div class="wm-layout-field">
-                                <label for="layout-table-count">How many tables</label>
+                                <label for="layout-table-count">{{ __('How many tables') }}</label>
                                 <input id="layout-table-count" class="wm-layout-input" type="number" min="0" max="200" wire:model="seatingPlanForm.initial_table_count">
                             </div>
                         </div>
                     @endif
                     <div class="wm-layout-field">
-                        <label for="layout-notes">Notes</label>
+                        <label for="layout-notes">{{ __('Notes') }}</label>
                         <textarea id="layout-notes" class="wm-layout-textarea" wire:model="seatingPlanForm.notes"></textarea>
                     </div>
                 </div>
 
                 <div class="wm-layout-modal-actions">
                     <x-filament::button color="gray" wire:click="closeSeatingPlanEditor">
-                        Cancel
+                        {{ __('Cancel') }}
                     </x-filament::button>
                     <x-filament::button wire:click="saveSeatingPlan">
-                        {{ $editingSeatingPlanId ? 'Update layout' : 'Create layout' }}
+                        {{ $editingSeatingPlanId ? __('Update layout') : 'Create layout' }}
                     </x-filament::button>
                 </div>
             </div>
@@ -271,13 +271,13 @@
         @if ($confirmDeleteSeatingPlanId)
             <div class="wm-layout-modal-backdrop" wire:click="cancelDeleteSeatingPlan"></div>
             <div class="wm-layout-modal" role="dialog" aria-modal="true">
-                <p class="wm-layout-notes">Deleting this layout will also remove its tables and guest assignments.</p>
+                <p class="wm-layout-notes">{{ __('Deleting this layout will also remove its tables and guest assignments.') }}</p>
                 <div class="wm-layout-modal-actions">
                     <x-filament::button color="gray" wire:click="cancelDeleteSeatingPlan">
-                        Cancel
+                        {{ __('Cancel') }}
                     </x-filament::button>
                     <x-filament::button color="danger" wire:click="confirmDeleteSeatingPlan">
-                        Delete layout
+                        {{ __('Delete layout') }}
                     </x-filament::button>
                 </div>
             </div>

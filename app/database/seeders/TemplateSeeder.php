@@ -9,7 +9,7 @@ class TemplateSeeder extends Seeder
 {
     public function run(): void
     {
-        Template::query()->firstOrCreate(
+        Template::forOrganization(null)->firstOrCreate(
             [
                 'slug' => 'proposal',
                 'language' => 'en',
@@ -44,7 +44,7 @@ HTML,
             ],
         );
 
-        Template::query()->firstOrCreate(
+        Template::forOrganization(null)->firstOrCreate(
             [
                 'slug' => 'supplier-courtesy-message',
                 'language' => 'it',
@@ -71,7 +71,7 @@ HTML,
             ],
         );
 
-        Template::query()->firstOrCreate(
+        Template::forOrganization(null)->firstOrCreate(
             [
                 'slug' => 'mail-lead-questionnaire',
                 'language' => 'en',
@@ -104,7 +104,7 @@ HTML,
             ],
         );
 
-        Template::query()->firstOrCreate(
+        Template::forOrganization(null)->firstOrCreate(
             [
                 'slug' => 'mail-reminder-payment',
                 'language' => 'en',
@@ -131,7 +131,7 @@ HTML,
             ],
         );
 
-        Template::query()->firstOrCreate(
+        Template::forOrganization(null)->firstOrCreate(
             [
                 'slug' => 'mail-lead-follow-up',
                 'language' => 'en',
@@ -157,7 +157,7 @@ HTML,
             ],
         );
 
-        Template::query()->updateOrCreate(
+        Template::forOrganization(null)->updateOrCreate(
             [
                 'slug' => 'mail-rsvp-invitation',
                 'language' => 'en',
@@ -200,7 +200,7 @@ HTML,
             ],
         );
 
-        Template::query()->firstOrCreate(
+        Template::forOrganization(null)->firstOrCreate(
             [
                 'slug' => 'mail-signature',
                 'language' => 'en',
@@ -213,7 +213,7 @@ HTML,
             ],
         );
 
-        Template::query()->firstOrCreate(
+        Template::forOrganization(null)->firstOrCreate(
             [
                 'slug' => 'supplier-courtesy-message',
                 'language' => 'en',
@@ -240,7 +240,7 @@ HTML,
             ],
         );
 
-        Template::query()->firstOrCreate(
+        Template::forOrganization(null)->firstOrCreate(
             [
                 'slug' => 'contract',
                 'language' => 'en',
@@ -249,15 +249,15 @@ HTML,
                 'title' => 'Contract',
                 'type' => Template::TYPE_HTML,
                 'content' => <<<'HTML'
-<h1>Wedding Planner Contract Fairytale Italy Weddings</h1>
+<h1>Wedding Planner Contract {{ company-display-name }}</h1>
 
 <p>
     This Wedding Planner Agreement (the “Contract”) is entered into
     <strong>{{ contract_sent_at }}</strong> (the “Effective Date”), by and between
     <strong>{{ partner_one_name }} {{ partner_two_name }}</strong>, with an address of
     <strong>{{ address }}</strong> (the “Client”) and
-    <strong>Fairytale Italy Weddings by Irene Cencetti</strong>, with an address of
-    Via Montefiano 15, 50014 Fiesole, Italy - VAT n° 07153950485 (the “Planner”),
+    <strong>{{ company-legal-name }}</strong>, with an address of
+    {{ company-address }} - VAT n° {{ company-vat-number }} (the “Planner”),
     also individually referred to as “Party”, and collectively “the Parties.”
 </p>
 
@@ -273,8 +273,8 @@ HTML,
 <p>The Client engages the Planner’s services to perform the following duties with regards to the event:</p>
 <ol>
     <li>Unlimited meetings and consultations via email and/or telephone/videocalls with the couple.</li>
-    <li>Planner’s Telephone Number: 0039 353 4171643</li>
-    <li>Planner’s Email Address: hello@fairytaleitalyweddings.com</li>
+    <li>Planner’s Telephone Number: {{ company-phone }}</li>
+    <li>Planner’s Email Address: {{ company-email }}</li>
     <li>Client’s Telephone Number: {{ primary_phone }} {{ secondary_phone }}</li>
     <li>Client’s Email Address: {{ reference_email }}</li>
 </ol>
@@ -440,7 +440,7 @@ HTML,
 
 <p><strong>Planner</strong></p>
 <p>Signed: _________________________________</p>
-<p>Name: Irene Cencetti</p>
+<p>Name: {{ company-representative }}</p>
 <p>Date: {{ contract_sent_at }}</p>
 
 <p>
@@ -480,8 +480,8 @@ HTML,
 
 <h2>Photo and Video Release Form</h2>
 <p>
-    I hereby grant permission to Fairytale Italy Weddings to use my professional wedding photographs and videos publicly
-    to promote its business. Fairytale Italy Weddings will mainly use pictures and videos of table set-ups, ceremony set-ups,
+    I hereby grant permission to {{ company-display-name }} to use my professional wedding photographs and videos publicly
+    to promote its business. {{ company-display-name }} will mainly use pictures and videos of table set-ups, ceremony set-ups,
     details and just some of the couple, bridal party and guests.
 </p>
 <p>

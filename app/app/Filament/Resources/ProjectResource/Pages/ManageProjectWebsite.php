@@ -205,7 +205,7 @@ class ManageProjectWebsite extends Page
         $this->heroImageUploads = [];
 
         Notification::make()
-            ->title('Hero images added')
+            ->title(__('Hero images added'))
             ->success()
             ->send();
     }
@@ -287,7 +287,7 @@ class ManageProjectWebsite extends Page
         ])->save();
 
         Notification::make()
-            ->title('Website saved')
+            ->title(__('Website saved'))
             ->success()
             ->send();
     }

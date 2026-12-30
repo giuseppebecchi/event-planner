@@ -98,10 +98,10 @@
             <header class="wm-seat-topbar">
                 <div class="wm-seat-title">
                     <h1>{{ $plan->name }}</h1>
-                    <p>{{ \App\Models\ProjectSeatingPlan::PLAN_TYPE_OPTIONS[$plan->plan_type] ?? ($plan->plan_type ?: 'Layout') }} · <span x-text="tables.length"></span> seating items</p>
+                    <p>{{ __(\App\Models\ProjectSeatingPlan::PLAN_TYPE_OPTIONS[$plan->plan_type] ?? ($plan->plan_type ?: __('Layout'))) }} · <span x-text="tables.length"></span> {{ __('seating items') }}</p>
                 </div>
                 <div class="wm-seat-actions">
-                    <a class="wm-seat-button" href="{{ $layoutsUrl }}">Back</a>
+                    <a class="wm-seat-button" href="{{ $layoutsUrl }}">{{ __('Back') }}</a>
                     <button type="button" class="wm-seat-button is-tool" x-on:click="zoomOut">-</button>
                     <span class="wm-seat-button" x-text="Math.round(zoom * 100) + '%'"></span>
                     <button type="button" class="wm-seat-button is-tool" x-on:click="zoomIn">+</button>
@@ -331,62 +331,62 @@
 
         <aside class="wm-seat-sidebar">
             <section class="wm-seat-panel">
-                <h2>Background</h2>
+                <h2>{{ __('Background') }}</h2>
                 <input class="wm-seat-file" type="file" wire:model.live="backgroundUpload" accept="image/*">
                 @error('backgroundUpload')
                     <p class="wm-seat-muted">{{ $message }}</p>
                 @enderror
                 <div class="wm-seat-actions">
-                    <span class="wm-seat-save-state" wire:loading wire:target="backgroundUpload">Uploading...</span>
+                    <span class="wm-seat-save-state" wire:loading wire:target="backgroundUpload">{{ __('Uploading...') }}</span>
                     @if ($backgroundUrl)
                         <button type="button" class="wm-seat-button" wire:click="removeBackgroundImage" x-on:click="backgroundUrl = null">
-                            Remove
+                            {{ __('Remove') }}
                         </button>
                     @endif
                 </div>
             </section>
 
             <section class="wm-seat-panel">
-                <h2>Tables and Seatings</h2>
+                <h2>{{ __('Tables and Seatings') }}</h2>
                 <div class="wm-seat-add-grid">
                     <button type="button" class="wm-seat-add-button is-primary" x-on:click="openAddTablesModal('round')">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-                        Tables
+                        {{ __('Tables') }}
                     </button>
                     <button type="button" class="wm-seat-add-button" x-on:click="openAddTablesModal('chair_row')">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-                        Seatings
+                        {{ __('Seatings') }}
                     </button>
                 </div>
-                <p class="wm-seat-muted">Add tables or rows of seats to the plan.</p>
+                <p class="wm-seat-muted">{{ __('Add tables or rows of seats to the plan.') }}</p>
             </section>
 
             <section class="wm-seat-panel">
-                <h2>Layout elements</h2>
+                <h2>{{ __('Layout elements') }}</h2>
                 <div class="wm-seat-add-grid">
                     <button type="button" class="wm-seat-add-button" x-on:click="addLayoutElement('text')">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-                        Text
+                        {{ __('Text') }}
                     </button>
                     <button type="button" class="wm-seat-add-button" x-on:click="addLayoutElement('space', 'rectangle')">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-                        Rectangle
+                        {{ __('Rectangle') }}
                     </button>
                     <button type="button" class="wm-seat-add-button" x-on:click="addLayoutElement('space', 'circle')">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-                        Circle
+                        {{ __('Circle') }}
                     </button>
                 </div>
-                <p class="wm-seat-muted">Add labels or fixed areas to describe the layout.</p>
+                <p class="wm-seat-muted">{{ __('Add labels or fixed areas to describe the layout.') }}</p>
             </section>
 
             <template x-if="selectedTable()">
                 <section class="wm-seat-panel">
-                    <h2>Seating info</h2>
+                    <h2>{{ __('Seating info') }}</h2>
                     <div class="wm-seat-info-head">
                         <p class="wm-seat-info-value" x-text="selectedTable().name"></p>
-                        <div class="wm-seat-icon-actions" aria-label="Table actions">
-                            <button type="button" class="wm-seat-icon-button" title="Duplicate seating item" x-on:click="duplicateSelectedTable">
+                        <div class="wm-seat-icon-actions" aria-label="{{ __('Table actions') }}">
+                            <button type="button" class="wm-seat-icon-button" title="{{ __('Duplicate seating item') }}" x-on:click="duplicateSelectedTable">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <rect x="8" y="8" width="11" height="11" rx="2"></rect>
                                     <path d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"></path>
@@ -394,7 +394,7 @@
                                     <path d="M11.5 13.5h4"></path>
                                 </svg>
                             </button>
-                            <button type="button" class="wm-seat-icon-button is-danger" title="Delete seating item" x-on:click="openDeleteTableModal">
+                            <button type="button" class="wm-seat-icon-button is-danger" title="{{ __('Delete seating item') }}" x-on:click="openDeleteTableModal">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M3 6h18"></path>
                                     <path d="M8 6V4h8v2"></path>
@@ -406,32 +406,32 @@
                         </div>
                     </div>
                     <div class="wm-seat-field">
-                        <label>Name</label>
+                        <label>{{ __('Name') }}</label>
                         <input class="wm-seat-input" x-model="selectedTable().name" x-on:input.debounce.700ms="scheduleSave()">
                     </div>
                     <div class="wm-seat-field">
-                        <label>Type</label>
+                        <label>{{ __('Type') }}</label>
                         <select class="wm-seat-select" x-model="selectedTable().table_type" x-on:change="normalizeSelectedSeats(); scheduleSave()">
-                            <option value="round">Round</option>
-                            <option value="oval">Oval</option>
-                            <option value="square">Square</option>
-                            <option value="rectangular">Rectangular</option>
-                            <option value="long_table">Long table</option>
-                            <option value="chair_row">Chair row</option>
+                            <option value="round">{{ __('Round') }}</option>
+                            <option value="oval">{{ __('Oval') }}</option>
+                            <option value="square">{{ __('Square') }}</option>
+                            <option value="rectangular">{{ __('Rectangular') }}</option>
+                            <option value="long_table">{{ __('Long table') }}</option>
+                            <option value="chair_row">{{ __('Chair row') }}</option>
                         </select>
                     </div>
                     <div class="wm-seat-prop-grid" x-show="! isChairRow(selectedTable()) && ! isLongTable(selectedTable())">
                         <div class="wm-seat-field">
-                            <label>Width</label>
+                            <label>{{ __('Width') }}</label>
                             <input class="wm-seat-input" type="number" min="20" max="2000" x-model.number="selectedTable().primary_dimension" x-on:input.debounce.700ms="scheduleSave()">
                         </div>
                         <div class="wm-seat-field">
-                            <label>Height</label>
+                            <label>{{ __('Height') }}</label>
                             <input class="wm-seat-input" type="number" min="20" max="2000" x-model.number="selectedTable().secondary_dimension" x-on:input.debounce.700ms="scheduleSave()">
                         </div>
                         <template x-if="isRound(selectedTable())">
                             <div class="wm-seat-field">
-                                <label>Seats</label>
+                                <label>{{ __('Seats') }}</label>
                                 <input class="wm-seat-input" type="number" min="0" max="80" x-model.number="selectedTable().seats_total" x-on:input.debounce.700ms="scheduleSave()">
                             </div>
                         </template>
@@ -440,11 +440,11 @@
                     <template x-if="isLongTable(selectedTable())">
                         <div class="wm-seat-prop-grid">
                             <div class="wm-seat-field">
-                                <label>Length</label>
+                                <label>{{ __('Length') }}</label>
                                 <input class="wm-seat-input" type="number" min="100" max="2000" x-model.number="selectedTable().primary_dimension" x-on:input.debounce.700ms="normalizeSelectedSeats(); scheduleSave()">
                             </div>
                             <div class="wm-seat-field">
-                                <label>Curves</label>
+                                <label>{{ __('Curves') }}</label>
                                 <select class="wm-seat-select" x-model.number="selectedTable().curve_count" x-on:change="scheduleSave()">
                                     <option value="0">0</option>
                                     <option value="1">1</option>
@@ -454,11 +454,11 @@
                                 </select>
                             </div>
                             <div class="wm-seat-field" x-show="Number(selectedTable().curve_count || 0) > 0">
-                                <label>Curve type</label>
+                                <label>{{ __('Curve type') }}</label>
                                 <select class="wm-seat-select" x-model="selectedTable().curve_type" x-on:change="scheduleSave()">
-                                    <option value="subtle">Subtle</option>
-                                    <option value="medium">Medium</option>
-                                    <option value="strong">Pronounced</option>
+                                    <option value="subtle">{{ __('Subtle') }}</option>
+                                    <option value="medium">{{ __('Medium') }}</option>
+                                    <option value="strong">{{ __('Pronounced') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -467,15 +467,15 @@
                     <template x-if="isChairRow(selectedTable())">
                         <div class="wm-seat-prop-grid">
                             <div class="wm-seat-field">
-                                <label>Seats</label>
+                                <label>{{ __('Seats') }}</label>
                                 <input class="wm-seat-input" type="number" min="0" max="80" x-model.number="selectedTable().seats_total" x-on:input.debounce.700ms="normalizeSelectedSeats(); scheduleSave()">
                             </div>
                             <div class="wm-seat-field">
-                                <label>Curve type</label>
+                                <label>{{ __('Curve type') }}</label>
                                 <select class="wm-seat-select" x-model="selectedTable().curve_type" x-on:change="normalizeSelectedSeats(); scheduleSave()">
-                                    <option value="none">None</option>
-                                    <option value="medium">Medium</option>
-                                    <option value="high">High</option>
+                                    <option value="none">{{ __('None') }}</option>
+                                    <option value="medium">{{ __('Medium') }}</option>
+                                    <option value="high">{{ __('High') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -484,19 +484,19 @@
                     <template x-if="! isRound(selectedTable()) && ! isChairRow(selectedTable())">
                         <div class="wm-seat-prop-grid">
                             <div class="wm-seat-field">
-                                <label>Top seats</label>
+                                <label>{{ __('Top seats') }}</label>
                                 <input class="wm-seat-input" type="number" min="0" max="40" x-model.number="selectedTable().seats_by_side_json.top" x-on:input.debounce.700ms="scheduleSave()">
                             </div>
                             <div class="wm-seat-field">
-                                <label>Right seats</label>
+                                <label>{{ __('Right seats') }}</label>
                                 <input class="wm-seat-input" type="number" min="0" max="40" x-model.number="selectedTable().seats_by_side_json.right" x-on:input.debounce.700ms="scheduleSave()">
                             </div>
                             <div class="wm-seat-field">
-                                <label>Bottom seats</label>
+                                <label>{{ __('Bottom seats') }}</label>
                                 <input class="wm-seat-input" type="number" min="0" max="40" x-model.number="selectedTable().seats_by_side_json.bottom" x-on:input.debounce.700ms="scheduleSave()">
                             </div>
                             <div class="wm-seat-field">
-                                <label>Left seats</label>
+                                <label>{{ __('Left seats') }}</label>
                                 <input class="wm-seat-input" type="number" min="0" max="40" x-model.number="selectedTable().seats_by_side_json.left" x-on:input.debounce.700ms="scheduleSave()">
                             </div>
                         </div>
@@ -506,10 +506,10 @@
 
             <template x-if="selectedElement()">
                 <section class="wm-seat-panel">
-                    <h2>Layout element</h2>
+                    <h2>{{ __('Layout element') }}</h2>
                     <div class="wm-seat-info-head">
                         <p class="wm-seat-info-value" x-text="selectedElement().label || (selectedElement().element_type === 'text' ? 'Text' : 'Space')"></p>
-                        <button type="button" class="wm-seat-icon-button is-danger" title="Delete layout element" x-on:click="openDeleteElementModal">
+                        <button type="button" class="wm-seat-icon-button is-danger" title="{{ __('Delete layout element') }}" x-on:click="openDeleteElementModal">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 6h18"></path>
                                 <path d="M8 6V4h8v2"></path>
@@ -520,30 +520,30 @@
                         </button>
                     </div>
                     <div class="wm-seat-field">
-                        <label>Label</label>
+                        <label>{{ __('Label') }}</label>
                         <input class="wm-seat-input" x-model="selectedElement().label" x-on:input.debounce.700ms="scheduleSave()">
                     </div>
                     <template x-if="selectedElement().element_type === 'space'">
                         <div class="wm-seat-field">
-                            <label>Shape</label>
+                            <label>{{ __('Shape') }}</label>
                             <select class="wm-seat-select" x-model="selectedElement().shape" x-on:change="normalizeSelectedElement(); scheduleSave()">
-                                <option value="rectangle">Rectangle</option>
-                                <option value="circle">Circle</option>
+                                <option value="rectangle">{{ __('Rectangle') }}</option>
+                                <option value="circle">{{ __('Circle') }}</option>
                             </select>
                         </div>
                     </template>
                     <div class="wm-seat-prop-grid">
                         <div class="wm-seat-field">
-                            <label>Width</label>
+                            <label>{{ __('Width') }}</label>
                             <input class="wm-seat-input" type="number" min="20" max="2000" x-model.number="selectedElement().width" x-on:input.debounce.700ms="normalizeSelectedElement(); scheduleSave()">
                         </div>
                         <div class="wm-seat-field">
-                            <label>Height</label>
+                            <label>{{ __('Height') }}</label>
                             <input class="wm-seat-input" type="number" min="20" max="2000" x-model.number="selectedElement().height" x-on:input.debounce.700ms="normalizeSelectedElement(); scheduleSave()">
                         </div>
                     </div>
                     <div class="wm-seat-field" x-show="selectedElement().element_type === 'space'">
-                        <label>Background</label>
+                        <label>{{ __('Background') }}</label>
                         <input class="wm-seat-input" type="color" x-model="selectedElement().background_color" x-on:input.debounce.500ms="scheduleSave()">
                     </div>
                 </section>
@@ -555,31 +555,31 @@
                 <div class="wm-seat-modal-backdrop" x-on:click="showAddTablesModal = false"></div>
                 <div class="wm-seat-modal" role="dialog" aria-modal="true" x-cloak>
                     <div class="wm-seat-modal-head">
-                        <h2>Add table / seating</h2>
+                        <h2>{{ __('Add table / seating') }}</h2>
                         <button type="button" class="wm-seat-button is-tool" x-on:click="showAddTablesModal = false">x</button>
                     </div>
                     <div class="wm-seat-field">
-                        <label>Type</label>
+                        <label>{{ __('Type') }}</label>
                         <select class="wm-seat-select" x-model="addForm.type">
-                            <option value="round">Round tables</option>
-                            <option value="rectangular">Rectangular tables</option>
-                            <option value="long_table">Long tables</option>
-                            <option value="chair_row">Chair rows</option>
+                            <option value="round">{{ __('Round tables') }}</option>
+                            <option value="rectangular">{{ __('Rectangular tables') }}</option>
+                            <option value="long_table">{{ __('Long tables') }}</option>
+                            <option value="chair_row">{{ __('Chair rows') }}</option>
                         </select>
                     </div>
                     <div class="wm-seat-prop-grid">
                         <div class="wm-seat-field">
-                            <label>How many</label>
+                            <label>{{ __('How many') }}</label>
                             <input class="wm-seat-input" type="number" min="1" max="80" x-model.number="addForm.count">
                         </div>
                         <div class="wm-seat-field">
-                            <label>Seats each</label>
+                            <label>{{ __('Seats each') }}</label>
                             <input class="wm-seat-input" type="number" min="0" max="80" x-model.number="addForm.seats">
                         </div>
                     </div>
                     <div class="wm-seat-modal-actions">
-                        <button type="button" class="wm-seat-button" x-on:click="showAddTablesModal = false">Cancel</button>
-                        <button type="button" class="wm-seat-button is-primary" x-on:click="addTablesFromModal">Add</button>
+                        <button type="button" class="wm-seat-button" x-on:click="showAddTablesModal = false">{{ __('Cancel') }}</button>
+                        <button type="button" class="wm-seat-button is-primary" x-on:click="addTablesFromModal">{{ __('Add') }}</button>
                     </div>
                 </div>
             </div>
@@ -590,15 +590,15 @@
                 <div class="wm-seat-modal-backdrop" x-on:click="showDeleteTableModal = false"></div>
                 <div class="wm-seat-modal" role="dialog" aria-modal="true" x-cloak>
                     <div class="wm-seat-modal-head">
-                        <h2>Delete seating item</h2>
+                        <h2>{{ __('Delete seating item') }}</h2>
                         <button type="button" class="wm-seat-button is-tool" x-on:click="showDeleteTableModal = false">x</button>
                     </div>
                     <p class="wm-seat-muted">
-                        Delete <strong x-text="selectedTable()?.name"></strong>? This action cannot be undone.
+                        {{ __('Delete') }} <strong x-text="selectedTable()?.name"></strong>? This action cannot be undone.
                     </p>
                     <div class="wm-seat-modal-actions">
-                        <button type="button" class="wm-seat-button" x-on:click="showDeleteTableModal = false">Cancel</button>
-                        <button type="button" class="wm-seat-button is-primary" x-on:click="deleteSelectedTable">Delete</button>
+                        <button type="button" class="wm-seat-button" x-on:click="showDeleteTableModal = false">{{ __('Cancel') }}</button>
+                        <button type="button" class="wm-seat-button is-primary" x-on:click="deleteSelectedTable">{{ __('Delete') }}</button>
                     </div>
                 </div>
             </div>
@@ -609,15 +609,15 @@
                 <div class="wm-seat-modal-backdrop" x-on:click="showDeleteElementModal = false"></div>
                 <div class="wm-seat-modal" role="dialog" aria-modal="true" x-cloak>
                     <div class="wm-seat-modal-head">
-                        <h2>Delete layout element</h2>
+                        <h2>{{ __('Delete layout element') }}</h2>
                         <button type="button" class="wm-seat-button is-tool" x-on:click="showDeleteElementModal = false">x</button>
                     </div>
                     <p class="wm-seat-muted">
-                        Delete <strong x-text="selectedElement()?.label || 'element'"></strong>? This action cannot be undone.
+                        {{ __('Delete') }} <strong x-text="selectedElement()?.label || 'element'"></strong>? This action cannot be undone.
                     </p>
                     <div class="wm-seat-modal-actions">
-                        <button type="button" class="wm-seat-button" x-on:click="showDeleteElementModal = false">Cancel</button>
-                        <button type="button" class="wm-seat-button is-primary" x-on:click="deleteSelectedElement">Delete</button>
+                        <button type="button" class="wm-seat-button" x-on:click="showDeleteElementModal = false">{{ __('Cancel') }}</button>
+                        <button type="button" class="wm-seat-button is-primary" x-on:click="deleteSelectedElement">{{ __('Delete') }}</button>
                     </div>
                 </div>
             </div>

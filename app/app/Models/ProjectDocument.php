@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjectDocument extends Model
 {
+    use BelongsToOrganization;
+
     public const TYPE_QUOTE = 'quote';
     public const TYPE_CONTRACT = 'contract';
     public const TYPE_SIGNED_CONTRACT = 'signed_contract';

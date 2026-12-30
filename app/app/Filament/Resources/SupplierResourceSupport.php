@@ -28,14 +28,15 @@ class SupplierResourceSupport
 
             static::billingSection(),
 
-            Section::make('Default commissions')
+            Section::make(__('Default commissions'))
+                ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                 ->columns(3)
                 ->schema([
                     Components\Toggle::make('default_commission_enabled')
-                        ->label('Default commission enabled')
+                        ->label(__('Default commission enabled'))
                         ->live(),
                     Components\TextInput::make('default_commission_percentage')
-                        ->label('Default commission percentage')
+                        ->label(__('Default commission percentage'))
                         ->numeric()
                         ->step('0.01')
                         ->minValue(0)
@@ -44,10 +45,10 @@ class SupplierResourceSupport
                         ->visible(fn (callable $get): bool => (bool) $get('default_commission_enabled')),
                 ]),
 
-            Section::make('Notes')
+            Section::make(__('Notes'))
                 ->schema([
                     Components\Textarea::make('internal_notes')
-                        ->label('Internal notes')
+                        ->label(__('Internal notes'))
                         ->rows(6),
                 ]),
         ];
@@ -55,25 +56,25 @@ class SupplierResourceSupport
 
     public static function billingSection(): Section
     {
-        return Section::make('Billing')
+        return Section::make(__('Billing'))
             ->columns(3)
             ->schema([
                 Components\TextInput::make('company_name')
-                    ->label('Company name (billing)')
-                    ->helperText('Legal company name, if different from the supplier denomination.')
+                    ->label(__('Company name (billing)'))
+                    ->helperText(__('Legal company name, if different from the supplier denomination.'))
                     ->maxLength(255)
                     ->columnSpanFull(),
                 Components\TextInput::make('vat_number')
-                    ->label('VAT number')
+                    ->label(__('VAT number'))
                     ->maxLength(50),
                 Components\TextInput::make('tax_code')
-                    ->label('Tax code')
+                    ->label(__('Tax code'))
                     ->maxLength(50),
                 Components\TextInput::make('sdi_code')
                     ->label('SDI')
                     ->maxLength(50),
                 Components\Select::make('accepted_payment_mode_ids')
-                    ->label('Accepted payment modes')
+                    ->label(__('Accepted payment modes'))
                     ->options(fn (): array => PaymentMode::query()
                         ->where('is_active', true)
                         ->orderBy('sort_order')
@@ -82,7 +83,7 @@ class SupplierResourceSupport
                         ->all())
                     ->multiple()
                     ->preload()
-                    ->helperText('Leave empty if every payment mode is accepted.')
+                    ->helperText(__('Leave empty if every payment mode is accepted.'))
                     ->formatStateUsing(fn ($state): array => collect(is_array($state) ? $state : explode(',', (string) $state))
                         ->map(fn (string $id): int => (int) trim($id))
                         ->filter()
@@ -100,18 +101,18 @@ class SupplierResourceSupport
     {
         $mainInformationFields = [
             Components\TextInput::make('name')
-                ->label('Denomination')
+                ->label(__('Denomination'))
                 ->required()
                 ->maxLength(255),
         ];
 
         if ($includeCategoryField) {
             $mainInformationFields[] = Components\Select::make('category_id')
-                ->label('Main category')
+                ->label(__('Main category'))
                 ->options(fn (): array => Category::query()
                     ->when(
                         $excludeLocationCategory,
-                        fn ($query) => $query->where('id', '!=', Supplier::LOCATION_CATEGORY_ID)
+                        fn ($query) => $query->where('id', '!=', Supplier::locationCategoryId())
                     )
                     ->pluck('label', 'id')
                     ->all())
@@ -119,11 +120,11 @@ class SupplierResourceSupport
                 ->preload();
 
             $mainInformationFields[] = Components\Select::make('other_category_ids')
-                ->label('Other categories')
+                ->label(__('Other categories'))
                 ->options(fn (callable $get): array => Category::query()
                     ->when(
                         $excludeLocationCategory,
-                        fn ($query) => $query->where('id', '!=', Supplier::LOCATION_CATEGORY_ID)
+                        fn ($query) => $query->where('id', '!=', Supplier::locationCategoryId())
                     )
                     ->when(
                         filled($get('category_id')),
@@ -139,22 +140,23 @@ class SupplierResourceSupport
         $mainInformationFields = [
             ...$mainInformationFields,
             Components\TextInput::make('service_area')
-                ->label('Service area')
+                ->label(__('Service area'))
                 ->maxLength(255),
             Components\TextInput::make('location')
-                ->label('Location')
+                ->label(__('Location'))
                 ->maxLength(255),
             Components\TextInput::make('website')
-                ->label('Website')
+                ->label(__('Website'))
                 ->url()
                 ->rules(['url:http,https'])
                 ->placeholder('https://www.example.com')
                 ->maxLength(255),
             Components\TextInput::make('price_range')
-                ->label('Price range')
+                ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
+                ->label(__('Price range'))
                 ->maxLength(255),
             Components\Select::make('lang_comunication')
-                ->label('Communication language')
+                ->label(__('Communication language'))
                 ->options([
                     'it' => 'Italian',
                     'en' => 'English',
@@ -162,50 +164,50 @@ class SupplierResourceSupport
                 ->default('it')
                 ->required(),
             Components\TextInput::make('style_description')
-                ->label('Description / style')
+                ->label(__('Description / style'))
                 ->maxLength(255)
                 ->columnSpan(2),
         ];
 
         return [
-            Section::make('Main information')
+            Section::make(__('Main information'))
                 ->columns(3)
                 ->schema($mainInformationFields),
 
-            Section::make('Contacts')
+            Section::make(__('Contacts'))
                 ->schema([
-                    Section::make('Contact 1 (default)')
-                        ->description('Main contact for supplier communications.')
+                    Section::make(__('Contact 1 (default)'))
+                        ->description(__('Main contact for supplier communications.'))
                         ->columns(3)
                         ->schema([
                             Components\TextInput::make('contact_person')
-                                ->label('Contact person')
+                                ->label(__('Contact person'))
                                 ->maxLength(255),
                             Components\TextInput::make('phone')
-                                ->label('Phone / mobile')
+                                ->label(__('Phone / mobile'))
                                 ->tel()
                                 ->maxLength(50),
                             Components\TextInput::make('email')
-                                ->label('Email')
+                                ->label(__('Email'))
                                 ->email()
                                 ->maxLength(255),
                         ]),
                     Components\Repeater::make('additional_contacts')
-                        ->label('Additional contacts')
+                        ->label(__('Additional contacts'))
                         ->defaultItems(0)
                         ->reorderable(false)
                         ->columns(3)
                         ->schema([
                             Components\TextInput::make('name')
-                                ->label('Contact person')
+                                ->label(__('Contact person'))
                                 ->required()
                                 ->maxLength(255),
                             Components\TextInput::make('phone')
-                                ->label('Phone / mobile')
+                                ->label(__('Phone / mobile'))
                                 ->tel()
                                 ->maxLength(50),
                             Components\TextInput::make('email')
-                                ->label('Email')
+                                ->label(__('Email'))
                                 ->email()
                                 ->maxLength(255),
                         ])
@@ -220,37 +222,37 @@ class SupplierResourceSupport
                 ->columns(2)
                 ->schema([
                     Components\TextInput::make('instagram_profile')
-                        ->label('Instagram profile')
+                        ->label(__('Instagram profile'))
                         ->maxLength(255),
                     Components\TextInput::make('instagram_hashtag')
-                        ->label('Instagram hashtag')
+                        ->label(__('Instagram hashtag'))
                         ->maxLength(255),
                 ]),
 
-            Section::make('Address')
+            Section::make(__('Address'))
                 ->columns(3)
                 ->schema([
                     Components\TextInput::make('address_line_1')
-                        ->label('Address line 1')
+                        ->label(__('Address line 1'))
                         ->maxLength(255)
                         ->columnSpan(2),
                     Components\TextInput::make('address_line_2')
-                        ->label('Address line 2')
+                        ->label(__('Address line 2'))
                         ->maxLength(255),
                     Components\TextInput::make('postal_code')
-                        ->label('Postal code')
+                        ->label(__('Postal code'))
                         ->maxLength(20),
                     Components\TextInput::make('city')
-                        ->label('City')
+                        ->label(__('City'))
                         ->maxLength(100),
                     Components\TextInput::make('province')
-                        ->label('Province')
+                        ->label(__('Province'))
                         ->maxLength(100),
                     Components\TextInput::make('region')
-                        ->label('Region')
+                        ->label(__('Region'))
                         ->maxLength(100),
                     Components\TextInput::make('country')
-                        ->label('Country')
+                        ->label(__('Country'))
                         ->maxLength(100),
                 ]),
         ];

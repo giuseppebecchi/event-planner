@@ -24,7 +24,7 @@ class ListLeads extends ListRecords
     public function getTabs(): array
     {
         $tabs = [
-            'all' => Tab::make('All')
+            'all' => Tab::make(__('All'))
                 ->badge((string) Lead::query()->count()),
         ];
 

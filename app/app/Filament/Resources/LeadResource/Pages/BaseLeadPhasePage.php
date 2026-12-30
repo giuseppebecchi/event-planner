@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\LeadResource\Pages;
 
 use App\Filament\Resources\LeadResource;
+use App\Filament\Resources\LeadResource\Pages\Concerns\TranslatesLeadBreadcrumb;
 use App\Filament\Resources\LeadResource\Pages\Concerns\InteractsWithLeadPhaseContent;
-use App\Models\Config;
 use App\Models\Lead;
 use App\Models\Template;
+use App\Support\Language;
+use App\Support\CompanyProfile;
 use App\Support\RichEditorHtmlNormalizer;
 use Filament\Actions\Action;
 use Filament\Forms\Components\RichEditor;
@@ -14,11 +16,12 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 abstract class BaseLeadPhasePage extends Page
 {
+    use TranslatesLeadBreadcrumb;
+
     use InteractsWithLeadPhaseContent;
     use InteractsWithRecord;
 
@@ -72,24 +75,22 @@ abstract class BaseLeadPhasePage extends Page
 
     public function generatePhaseAction(): Action
     {
+        $document = Str::lower($this->getPhaseTitle());
+
         return Action::make('generatePhase')
             ->label($this->getGenerateActionLabel())
             ->icon('heroicon-o-sparkles')
             ->color('primary')
             ->requiresConfirmation()
-            ->modalHeading(sprintf('Confirm %s creation', Str::lower($this->getPhaseTitle())))
-            ->modalDescription(sprintf(
-                'Confirm the creation of the %s? The current %s will be deleted.',
-                Str::lower($this->getPhaseTitle()),
-                Str::lower($this->getPhaseTitle()),
-            ))
+            ->modalHeading(__('Confirm :document creation', ['document' => $document]))
+            ->modalDescription(__('Confirm the creation of the :document? The current :document will be deleted.', ['document' => $document]))
             ->action(fn () => $this->generatePhaseContentFromTemplate());
     }
 
     public function editContentAction(): Action
     {
         return Action::make('editContent')
-            ->label('Edit content')
+            ->label(__('Edit content'))
             ->icon('heroicon-o-pencil-square')
             ->color('gray')
             ->fillForm(fn (): array => [
@@ -97,7 +98,7 @@ abstract class BaseLeadPhasePage extends Page
             ])
             ->form([
                 RichEditor::make('phaseContentDraft')
-                    ->label('HTML content')
+                    ->label(__('HTML content'))
                     ->toolbarButtons([
                         'bold',
                         'italic',
@@ -125,37 +126,42 @@ abstract class BaseLeadPhasePage extends Page
     {
         /** @var Lead $lead */
         $lead = $this->getRecord()->loadMissing('project');
+        $phase = $this->getTemplateSlug();
+        $language = $lead->materialLanguage();
+        if ($lead->{"{$phase}_sent_at"} || ($phase === 'contract' && $lead->contract_received_at)) {
+            Notification::make()->title(__('This document has already been sent or received.'))->warning()->send();
 
-        $template = Template::query()
-            ->where('slug', $this->getTemplateSlug())
-            ->where('language', 'en')
-            ->first();
+            return;
+        }
+
+        $template = Template::localized($lead->organization_id, $phase, $language)->first();
 
         if (! $template) {
             Notification::make()
-                ->title('Template not found')
-                ->body(sprintf('No template with slug "%s" and language "en" was found.', $this->getTemplateSlug()))
+                ->title(__('Template not found'))
+                ->body(__('The :language template for :document is missing.', ['language' => $language->value, 'document' => Str::lower($this->getPhaseTitle())]))
                 ->danger()
                 ->send();
 
             return;
         }
 
-        $content = $this->replaceTemplatePlaceholders((string) ($template->content ?? ''), $lead);
+        $content = $language->run(fn () => $this->replaceTemplatePlaceholders((string) ($template->content ?? ''), $lead));
 
         $lead->forceFill([
             $this->getPhaseContentField() => trim($content) !== '' ? $this->normalizePhaseEditorHtml($content) : null,
+            "{$phase}_language" => $language->value,
         ])->save();
 
         Notification::make()
-            ->title(sprintf('%s generated', $this->getPhaseTitle()))
+            ->title(__(':document generated', ['document' => $this->getPhaseTitle()]))
             ->success()
             ->send();
     }
 
     protected function getGenerateActionLabel(): string
     {
-        return sprintf('Generate %s', Str::lower($this->getPhaseTitle()));
+        return __('Generate :document', ['document' => Str::lower($this->getPhaseTitle())]);
     }
 
     protected function getTemplateSlug(): string
@@ -200,7 +206,7 @@ abstract class BaseLeadPhasePage extends Page
             'budget_amount' => $this->formatMoney($lead->budget_amount),
             'style_description' => $lead->style_description,
             'proposal_sent_at' => $this->formatDateTime($lead->proposal_sent_at),
-            'contract_sent_at' => $this->formatDateTime($lead->contract_sent_at) ?: now()->format('F jS Y'),
+            'contract_sent_at' => $this->formatDateTime($lead->contract_sent_at) ?: Language::current()->date(now(), 'F jS Y'),
             'contract_received_at' => $this->formatDateTime($lead->contract_received_at),
             'internal_notes' => $lead->internal_notes,
             'name' => $project?->name,
@@ -229,7 +235,7 @@ abstract class BaseLeadPhasePage extends Page
             'final_guest_count' => null,
             'status' => $project?->status,
             'reception_location' => $venueName,
-            'proposal_valid_until' => now()->addDays(30)->format('F jS Y'),
+            'proposal_valid_until' => Language::current()->date(now()->addDays(30), 'F jS Y'),
             'contract_total_fee' => null,
             'contract_first_deposit' => null,
             'contract_second_deposit_due_at' => null,
@@ -239,12 +245,18 @@ abstract class BaseLeadPhasePage extends Page
             'force_majeure_credit_until' => null,
         ];
 
-        return preg_replace_callback('/{{\s*([a-zA-Z0-9_-]+)\s*}}/', function (array $matches) use ($values): string {
+        $profile = CompanyProfile::forRecord($lead);
+
+        return preg_replace_callback('/{{\s*([a-zA-Z0-9_-]+)\s*}}/', function (array $matches) use ($values, $profile): string {
             $key = $matches[1];
             $value = $values[$key] ?? null;
 
             if ($value === null || $value === '') {
-                return $matches[0];
+                // Keep legal details on the saved draft even if company settings change later.
+                $isCompanyText = in_array($key, ['company-display-name', 'company-legal-name', 'company-address',
+                    'company-vat-number', 'company-phone', 'company-email', 'company-representative'], true);
+
+                return $isCompanyText ? ($profile->renderPlaceholder($key) ?? $matches[0]) : $matches[0];
             }
 
             return (string) $value;
@@ -257,7 +269,7 @@ abstract class BaseLeadPhasePage extends Page
             return null;
         }
 
-        return Carbon::parse($value)->format('F jS Y');
+        return Language::current()->date(Carbon::parse($value), 'F jS Y');
     }
 
     protected function formatWeddingDate(mixed $value, ?string $fallback = null): ?string
@@ -272,41 +284,16 @@ abstract class BaseLeadPhasePage extends Page
             return $date;
         }
 
-        return Carbon::createFromFormat('Y-m-d', $date)->format('M d, Y');
+        return Language::current()->date(Carbon::createFromFormat('Y-m-d', $date), 'M d, Y');
     }
 
     protected function renderConfigPlaceholders(string $content): string
     {
-        return preg_replace_callback('/{{\s*([a-zA-Z0-9_-]+)\s*}}/', function (array $matches): string {
-            return $this->configPlaceholderHtml($matches[1]) ?? $matches[0];
-        }, $content) ?? $content;
-    }
+        $profile = CompanyProfile::forRecord($this->getRecord());
 
-    protected function configPlaceholderHtml(string $slug): ?string
-    {
-        $config = Config::query()
-            ->where('slug', $slug)
-            ->first();
-
-        if (! $config) {
-            return null;
-        }
-
-        if ($config->type === Config::TYPE_IMAGE && filled($config->img)) {
-            $src = Storage::disk('public')->url((string) $config->img);
-
-            return sprintf(
-                '<img src="%s" alt="%s" style="max-width:220px;height:auto;">',
-                e($src),
-                e($config->label),
-            );
-        }
-
-        if ($config->type === Config::TYPE_TEXT && filled($config->text)) {
-            return e((string) $config->text);
-        }
-
-        return null;
+        return preg_replace_callback('/{{\s*([a-zA-Z0-9_-]+)\s*}}/',
+            fn (array $matches): string => $profile->renderPlaceholder($matches[1]) ?? $matches[0],
+            $content) ?? $content;
     }
 
     protected function formatDateTime(mixed $value): ?string
@@ -315,7 +302,7 @@ abstract class BaseLeadPhasePage extends Page
             return null;
         }
 
-        return Carbon::parse($value)->format('F jS Y');
+        return $this->formatDate($value);
     }
 
     protected function formatMoney(mixed $value): ?string
@@ -324,7 +311,9 @@ abstract class BaseLeadPhasePage extends Page
             return null;
         }
 
-        return number_format((float) $value, 2, '.', ',').' euros';
+        return Language::current() === Language::Italian
+            ? Language::Italian->money((float) $value)
+            : number_format((float) $value, 2, '.', ',').' euros';
     }
 
     protected function normalizePhaseEditorHtml(string $html): string

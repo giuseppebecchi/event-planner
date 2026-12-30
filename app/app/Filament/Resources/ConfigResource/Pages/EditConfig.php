@@ -23,6 +23,10 @@ class EditConfig extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
+        if ($this->getRecord()->slug === 'contract-signature') {
+            $data['slug'] = 'contract-signature';
+        }
+
         return PdfPalettes::formData($data, $this->getRecord()->text);
     }
 }

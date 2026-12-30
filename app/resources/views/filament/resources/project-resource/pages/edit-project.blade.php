@@ -319,13 +319,13 @@
         ])
 
         <section class="wm-event-card wm-edit-form-card">
-            <h3 class="wm-edit-form-title">Event Information</h3>
+            <h3 class="wm-edit-form-title">{{ __('Event Information') }}</h3>
             <form wire:submit="save">
                 {{ $this->form }}
 
                 <div class="wm-edit-form-actions">
                     <x-filament::button type="submit">
-                        Save changes
+                        {{ __('Save changes') }}
                     </x-filament::button>
 
                     <x-filament::button
@@ -333,7 +333,7 @@
                         color="gray"
                         :href="\App\Filament\Resources\ProjectResource::getUrl('view', ['record' => $record])"
                     >
-                        Cancel
+                        {{ __('Cancel') }}
                     </x-filament::button>
                 </div>
             </form>

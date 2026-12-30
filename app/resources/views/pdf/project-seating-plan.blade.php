@@ -37,22 +37,22 @@
 </head>
 <body>
     <section class="cover">
-        <div class="eyebrow">Seating Plan</div>
+        <div class="eyebrow">{{ __('Seating Plan') }}</div>
         <h1>{{ $seatingPlan->name }}</h1>
         <div class="meta">{{ $project->name }} · {{ now()->format('d/m/Y') }}</div>
 
         <table class="stats">
             <tr>
                 <td>
-                    <div class="stat-label">Tables</div>
+                    <div class="stat-label">{{ __('Tables') }}</div>
                     <div class="stat-value">{{ $stats['tables'] }}</div>
                 </td>
                 <td>
-                    <div class="stat-label">Seats</div>
+                    <div class="stat-label">{{ __('Seats') }}</div>
                     <div class="stat-value">{{ $stats['seats'] }}</div>
                 </td>
                 <td>
-                    <div class="stat-label">Assigned</div>
+                    <div class="stat-label">{{ __('Assigned') }}</div>
                     <div class="stat-value">{{ $stats['assigned'] }}</div>
                 </td>
             </tr>
@@ -60,21 +60,21 @@
 
         @if (filled($seatingPlan->notes))
             <div class="notes">
-                <div class="notes-title">Notes</div>
+                <div class="notes-title">{{ __('Notes') }}</div>
                 {!! nl2br(e($seatingPlan->notes)) !!}
             </div>
         @endif
     </section>
 
     <section class="page">
-        <h2>Map</h2>
+        <h2>{{ __('Map') }}</h2>
         <div class="map-frame">
             <img src="{{ $mapDataUri }}" alt="Seating plan map">
         </div>
     </section>
 
     <section>
-        <h2>Guests by table</h2>
+        <h2>{{ __('Guests by table') }}</h2>
         <table class="tables-grid">
             @foreach ($tables->chunk(3) as $row)
                 <tr>
@@ -97,7 +97,7 @@
                                                     <strong class="guest-name">{{ $guest['label'] }}</strong>
                                                     <div class="guest-group">{{ $guest['group'] }}</div>
                                                 @else
-                                                    <span class="empty-seat">Empty</span>
+                                                    <span class="empty-seat">{{ __('Empty') }}</span>
                                                 @endif
                                             </td>
                                         </tr>

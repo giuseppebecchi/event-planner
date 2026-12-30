@@ -6,8 +6,10 @@
         $hasMultipleEventDays = $this->hasMultipleEventDays();
         $supplierDayFilterOptions = $this->getSupplierDayFilterOptions();
         $summary = $this->getSuppliersSummary();
-        $payments = $this->getProjectPayments();
-        $paymentsSummary = $this->getPaymentsSummary();
+        $showBudget = $this->showsPayments();
+        $showDocuments = $this->showsDocuments();
+        $payments = $showBudget ? $this->getProjectPayments() : null;
+        $paymentsSummary = $showBudget ? $this->getPaymentsSummary() : null;
     @endphp
 
     <style>
@@ -763,29 +765,33 @@
 
         <section class="wm-suppliers-summary">
             <article class="wm-event-card wm-supplier-stat">
-                <p class="wm-supplier-stat-label">Operational suppliers</p>
+                <p class="wm-supplier-stat-label">{{ __('Operational suppliers') }}</p>
                 <p class="wm-supplier-stat-value">{{ $summary['confirmed_count'] }}</p>
             </article>
+            @if ($showDocuments)
             <article class="wm-event-card wm-supplier-stat">
-                <p class="wm-supplier-stat-label">Documents</p>
+                <p class="wm-supplier-stat-label">{{ __('Documents') }}</p>
                 <p class="wm-supplier-stat-value">{{ $summary['contract_documents_count'] }}</p>
             </article>
+            @endif
+            @if ($showBudget)
             <article class="wm-event-card wm-supplier-stat">
-                <p class="wm-supplier-stat-label">Payments</p>
+                <p class="wm-supplier-stat-label">{{ __('Payments') }}</p>
                 <p class="wm-supplier-stat-value">EUR {{ number_format($summary['payments_total'], 2, ',', '.') }}</p>
                 <div class="wm-supplier-payment-breakdown">
                     <div>
-                        <span>Paid</span>
+                        <span>{{ __('Paid') }}</span>
                         <strong>EUR {{ number_format($summary['payments_paid_total'], 2, ',', '.') }}</strong>
                     </div>
                     <div>
-                        <span>To do</span>
+                        <span>{{ __('To do') }}</span>
                         <strong>EUR {{ number_format($summary['payments_unpaid_total'], 2, ',', '.') }}</strong>
                     </div>
                 </div>
             </article>
+            @endif
             <article class="wm-event-card wm-supplier-stat">
-                <p class="wm-supplier-stat-label">Communications</p>
+                <p class="wm-supplier-stat-label">{{ __('Communications') }}</p>
                 <p class="wm-supplier-stat-value">{{ $summary['communications_count'] }}</p>
             </article>
         </section>
@@ -794,8 +800,8 @@
             <div>
                 @if ($hasMultipleEventDays)
                     <div class="wm-supplier-list-tools">
-                        <p class="wm-supplier-label">Filter suppliers by event day</p>
-                        <select class="wm-supplier-day-filter" wire:model.live="supplierDayFilter" aria-label="Filter suppliers by event day">
+                        <p class="wm-supplier-label">{{ __('Filter suppliers by event day') }}</p>
+                        <select class="wm-supplier-day-filter" wire:model.live="supplierDayFilter" aria-label="{{ __('Filter suppliers by event day') }}">
                             @foreach ($supplierDayFilterOptions as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
                             @endforeach
@@ -805,11 +811,11 @@
 
                 @if ($allSupplierProposals->isEmpty())
                     <section class="wm-event-card wm-supplier-empty">
-                        No confirmed suppliers yet. Confirm a quote from Budget to move it into this operational area.
+                        {{ __('No confirmed suppliers yet. Confirm a quote from Budget to move it into this operational area.') }}
                     </section>
                 @elseif ($supplierProposals->isEmpty())
                     <section class="wm-event-card wm-supplier-empty">
-                        No suppliers match the selected event day.
+                        {{ __('No suppliers match the selected event day.') }}
                     </section>
                 @else
                     <section class="wm-supplier-list">
@@ -818,40 +824,48 @@
                                 <div class="wm-supplier-head">
                                     <div>
                                         <p class="wm-supplier-label">{{ $proposal->categoryLabel() }}</p>
-                                        <h3 class="wm-supplier-title">{{ $proposal->supplier?->name ?? 'Supplier' }}</h3>
+                                        <h3 class="wm-supplier-title">{{ $proposal->supplier?->name ?? __('Supplier') }}</h3>
                                         <p class="wm-supplier-copy">
-                                            {{ collect([$proposal->supplier?->service_area, $proposal->supplier?->city])->filter()->implode(' • ') ?: 'No area specified' }}
+                                            {{ collect([$proposal->supplier?->service_area, $proposal->supplier?->city])->filter()->implode(' • ') ?: __('No area specified') }}
                                         </p>
                                     </div>
+                                    @if ($showBudget)
                                     <span class="wm-supplier-amount">
                                         {{ $proposal->proposed_amount !== null ? 'EUR ' . number_format((float) $proposal->proposed_amount, 2, ',', '.') : '—' }}
                                     </span>
+                                    @endif
                                 </div>
 
+                                @if (auth()->user()?->canManageProjectSupplierDetails() ?? true)
                                 <a
                                     href="{{ \App\Filament\Resources\ProjectResource::getUrl('supplier-manage', ['record' => $record, 'proposal' => $proposal->id]) }}"
                                     class="wm-supplier-action"
-                                    aria-label="Open {{ $proposal->supplier?->name ?? 'supplier' }} details"
+                                    aria-label="{{ __('Open :supplier details', ['supplier' => $proposal->supplier?->name ?? __('Supplier')]) }}"
                                 >
                                     <x-heroicon-o-arrow-right />
                                 </a>
+                                @endif
 
                                 <div class="wm-supplier-meta {{ $hasMultipleEventDays ? 'is-multi-day' : '' }}">
+                                    @if ($showDocuments)
                                     <div class="wm-supplier-mini">
-                                        <p class="wm-supplier-label">Docs</p>
+                                        <p class="wm-supplier-label">{{ __('Docs') }}</p>
                                         <strong>{{ $proposal->projectDocuments->count() }}</strong>
                                     </div>
+                                    @endif
+                                    @if ($showBudget)
                                     <div class="wm-supplier-mini">
-                                        <p class="wm-supplier-label">Payments</p>
+                                        <p class="wm-supplier-label">{{ __('Payments') }}</p>
                                         <strong>{{ $proposal->payments->count() }}</strong>
                                     </div>
+                                    @endif
                                     <div class="wm-supplier-mini">
-                                        <p class="wm-supplier-label">Messages</p>
+                                        <p class="wm-supplier-label">{{ __('Messages') }}</p>
                                         <strong>{{ $proposal->communications->count() }}</strong>
                                     </div>
                                     @if ($hasMultipleEventDays)
                                         <div class="wm-supplier-mini">
-                                            <p class="wm-supplier-label">Days</p>
+                                            <p class="wm-supplier-label">{{ __('Days') }}</p>
                                             <strong class="wm-supplier-days">
                                                 {{ collect($proposal->event_day_allocations ?? [])->pluck('date')->filter()->map(fn ($date) => \Illuminate\Support\Carbon::parse($date)->translatedFormat('d M'))->implode(' · ') }}
                                             </strong>
@@ -864,18 +878,19 @@
                 @endif
             </div>
 
+            @if ($showBudget)
             <aside class="wm-event-card wm-payments-panel">
                 <div class="wm-payments-head">
                     <div>
-                        <p class="wm-supplier-label">Payment schedule</p>
-                        <h3 class="wm-payments-title">Upcoming deadlines</h3>
+                        <p class="wm-supplier-label">{{ __('Payment schedule') }}</p>
+                        <h3 class="wm-payments-title">{{ __('Upcoming deadlines') }}</h3>
                     </div>
                     <div class="wm-payments-head-actions">
                         <a class="wm-payments-toggle is-download" href="{{ route('admin.projects.payments.pdf', ['project' => $record]) }}" target="_blank" rel="noopener">
-                            Payments PDF
+                            {{ __('Payments PDF') }}
                         </a>
                         <button type="button" class="wm-payments-toggle" wire:click="$toggle('hidePaidPayments')">
-                            {{ $this->hidePaidPayments ? 'Show paid' : 'Hide paid' }}
+                            {{ $this->hidePaidPayments ? __('Show paid') : 'Hide paid' }}
                         </button>
                     </div>
                 </div>
@@ -883,21 +898,21 @@
                 <div class="wm-payments-kpis">
                     <div class="wm-payments-kpi">
                         <strong>{{ $paymentsSummary['visible_count'] }}</strong>
-                        <span>Visible</span>
+                        <span>{{ __('Visible') }}</span>
                     </div>
                     <div class="wm-payments-kpi">
                         <strong>{{ $paymentsSummary['unpaid_count'] }}</strong>
-                        <span>Unpaid</span>
+                        <span>{{ __('Unpaid') }}</span>
                     </div>
                     <div class="wm-payments-kpi">
                         <strong>{{ $paymentsSummary['overdue_count'] }}</strong>
-                        <span>Overdue</span>
+                        <span>{{ __('Overdue') }}</span>
                     </div>
                 </div>
 
                 @if ($payments->isEmpty())
                     <div class="wm-supplier-empty">
-                        {{ $paymentsSummary['total_count'] === 0 ? 'No payments scheduled yet.' : 'No payments match the current filter.' }}
+                        {{ $paymentsSummary['total_count'] === 0 ? __('No payments scheduled yet.') : 'No payments match the current filter.' }}
                     </div>
                 @else
                     <div class="wm-payment-list">
@@ -920,14 +935,14 @@
                                 @endif
                             >
                                 <div class="wm-payment-topline">
-                                    <p class="wm-payment-title">{{ $payment->reason ?: 'Payment' }}</p>
+                                    <p class="wm-payment-title">{{ $payment->reason ?: __('Payment') }}</p>
                                     <span class="wm-payment-amount">EUR {{ number_format((float) $payment->amount, 2, ',', '.') }}</span>
                                 </div>
                                 <div class="wm-payment-due">
-                                    <span class="wm-payment-due-date">Due {{ $payment->due_date?->format('M j, Y') ?? 'not set' }}</span>
+                                    <span class="wm-payment-due-date">{{ __('Due :date', ['date' => $payment->due_date?->locale(app()->getLocale())->translatedFormat('j M Y') ?? __('Not set')]) }}</span>
                                     @if ($showDueSoon)
                                         <span class="wm-payment-countdown">
-                                            {{ $daysUntilDue === 0 ? 'Due today' : $daysUntilDue . ' days left' }}
+                                            {{ $daysUntilDue === 0 ? __('Due today') : $daysUntilDue . ' days left' }}
                                         </span>
                                     @endif
                                 </div>
@@ -942,19 +957,19 @@
                                 <span class="wm-payment-status {{ $isPaid ? 'is-paid' : '' }} {{ $isOverdue ? 'is-overdue' : '' }}">{{ $statusLabel }}</span>
 
                                 <div class="wm-payment-actions">
-                                    @if ($payment->paymentReceiptDocument)
+                                    @if ($showDocuments && $payment->paymentReceiptDocument)
                                         <a
                                             href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($payment->paymentReceiptDocument->file_path) }}"
                                             target="_blank"
                                             class="wm-payment-link"
                                             onclick="event.stopPropagation()"
                                         >
-                                            Open receipt
+                                            {{ __('Open receipt') }}
                                         </a>
                                     @endif
                                     @if (! $isPaid && ! $isOpen)
                                         <button type="button" class="wm-payment-link" wire:click.stop="startPaymentRegistration({{ $payment->id }})">
-                                            Register payment
+                                            {{ __('Register payment') }}
                                         </button>
                                     @endif
                                 </div>
@@ -963,18 +978,20 @@
                                     <div class="wm-payment-registration">
                                         <div class="wm-payment-registration-grid">
                                             <div>
-                                                <label for="project-payment-paid-at-{{ $payment->id }}">Payment date</label>
+                                                <label for="project-payment-paid-at-{{ $payment->id }}">{{ __('Payment date') }}</label>
                                                 <input id="project-payment-paid-at-{{ $payment->id }}" type="date" wire:model="paymentCompletionForms.{{ $payment->id }}.paid_at">
                                             </div>
+                                            @if ($showDocuments)
                                             <div>
-                                                <label for="project-payment-receipt-{{ $payment->id }}">Payment receipt</label>
+                                                <label for="project-payment-receipt-{{ $payment->id }}">{{ __('Payment receipt') }}</label>
                                                 <input id="project-payment-receipt-{{ $payment->id }}" type="file" wire:model="paymentCompletionReceiptUploads.{{ $payment->id }}">
                                             </div>
+                                            @endif
                                         </div>
 
                                         <div class="wm-payment-actions">
-                                            <x-filament::button color="primary" wire:click="registerScheduledPayment({{ $payment->id }})">Confirm payment</x-filament::button>
-                                            <button type="button" class="wm-payment-link" wire:click="cancelPaymentRegistration({{ $payment->id }})">Cancel</button>
+                                            <x-filament::button color="primary" wire:click="registerScheduledPayment({{ $payment->id }})">{{ __('Confirm payment') }}</x-filament::button>
+                                            <button type="button" class="wm-payment-link" wire:click="cancelPaymentRegistration({{ $payment->id }})">{{ __('Cancel') }}</button>
                                         </div>
                                     </div>
                                 @endif
@@ -983,6 +1000,7 @@
                     </div>
                 @endif
             </aside>
+            @endif
         </section>
     </div>
 </x-filament-panels::page>

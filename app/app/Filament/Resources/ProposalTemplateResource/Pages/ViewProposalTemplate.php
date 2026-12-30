@@ -33,15 +33,15 @@ class ViewProposalTemplate extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('settings')->label('Template settings')->url(ProposalTemplateResource::getUrl('edit', ['record' => $this->getRecord()])),
-            Action::make('duplicate')->label('Duplicate template')->requiresConfirmation()->action(function (): void {
+            Action::make('settings')->label(__('Template settings'))->url(ProposalTemplateResource::getUrl('edit', ['record' => $this->getRecord()])),
+            Action::make('duplicate')->label(__('Duplicate template'))->requiresConfirmation()->action(function (): void {
                 $copy = $this->getRecord()->replicate();
                 $copy->name = Str::limit($copy->name, 248, '').' (copy)';
                 $copy->slug = Str::limit($copy->slug, 240, '').'-'.Str::lower(Str::random(8));
                 $copy->save();
                 $this->redirect(ProposalTemplateResource::getUrl('view', ['record' => $copy]));
             }),
-            Action::make('download')->label('Download PDF')->icon('heroicon-o-arrow-down-tray')
+            Action::make('download')->label(__('Download PDF'))->icon('heroicon-o-arrow-down-tray')
                 ->url(route('admin.proposal-templates.pdf', $this->getRecord()))->openUrlInNewTab(),
         ];
     }

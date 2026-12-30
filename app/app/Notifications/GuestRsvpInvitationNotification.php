@@ -18,6 +18,7 @@ class GuestRsvpInvitationNotification extends Notification
         protected Project $project,
         protected Guest $guest,
     ) {
+        $this->locale($project->materialLanguage()->value);
     }
 
     public function via(object $notifiable): array
@@ -43,20 +44,21 @@ class GuestRsvpInvitationNotification extends Notification
 
     protected function subject(): string
     {
-        return (string) ($this->project->rsvp_invitation_email_subject ?: $this->template()->subject ?: $this->template()->title);
+        $custom = $this->project->hasLocalizedRsvpInvitation() ? $this->project->rsvp_invitation_email_subject : null;
+
+        return (string) ($custom ?: $this->template()->subject ?: $this->template()->title);
     }
 
     protected function bodyHtml(): string
     {
-        return (string) ($this->project->rsvp_invitation_email_html ?: $this->template()->content);
+        $custom = $this->project->hasLocalizedRsvpInvitation() ? $this->project->rsvp_invitation_email_html : null;
+
+        return (string) ($custom ?: $this->template()->content);
     }
 
     protected function template(): Template
     {
-        return Template::query()
-            ->where('slug', 'mail-rsvp-invitation')
-            ->where('language', 'en')
-            ->firstOrFail();
+        return Template::localized($this->project->organization_id, 'mail-rsvp-invitation', $this->project->materialLanguage(), fallback: true)->firstOrFail();
     }
 
     protected function renderTemplate(string $content, bool $escapeValues = true): string
@@ -105,9 +107,10 @@ class GuestRsvpInvitationNotification extends Notification
             $content = str_replace($placeholder, e($rsvpUrl), $content);
         }
 
+        $locale = $this->project->materialLanguage()->value;
         $links = [
-            e($websiteUrl) => sprintf('<a href="%s">Open wedding website</a>', e($websiteUrl)),
-            e($rsvpUrl) => sprintf('<a href="%s">Complete your RSVP</a>', e($rsvpUrl)),
+            e($websiteUrl) => sprintf('<a href="%s">%s</a>', e($websiteUrl), e(__('Open wedding website', locale: $locale))),
+            e($rsvpUrl) => sprintf('<a href="%s">%s</a>', e($rsvpUrl), e(__('Complete your RSVP', locale: $locale))),
         ];
 
         foreach ($links as $url => $anchor) {
@@ -140,14 +143,15 @@ class GuestRsvpInvitationNotification extends Notification
 
     protected function eventDate(): string
     {
+        $language = $this->project->materialLanguage();
         if (! $this->project->event_start_date) {
-            return 'Date to be confirmed';
+            return __('Date to be confirmed', locale: $language->value);
         }
 
-        $date = $this->project->event_start_date->format('F j, Y');
+        $date = $language->date($this->project->event_start_date);
 
         if ($this->project->event_end_date && ! $this->project->event_start_date->isSameDay($this->project->event_end_date)) {
-            $date .= ' - ' . $this->project->event_end_date->format('F j, Y');
+            $date .= ' - '.$language->date($this->project->event_end_date);
         }
 
         return $date;
@@ -157,8 +161,9 @@ class GuestRsvpInvitationNotification extends Notification
     {
         $eventDate = $this->project->event_start_date ?: $this->project->event_date;
 
-        return $eventDate
-            ? $eventDate->copy()->subMonthsNoOverflow(3)->format('F j, Y')
-            : 'Date to be confirmed';
+        $language = $this->project->materialLanguage();
+
+        return $language->date($eventDate?->copy()->subMonthsNoOverflow(3))
+            ?? __('Date to be confirmed', locale: $language->value);
     }
 }

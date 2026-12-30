@@ -880,26 +880,26 @@
             <article class="wm-event-card wm-timeline-stream">
                 @if ($days->isEmpty())
                     <div class="wm-timeline-empty-state">
-                        The project does not have start and end dates yet. Define the project dates first to unlock the event timeline.
+                        {{ __('The project does not have start and end dates yet. Define the project dates first to unlock the event timeline.') }}
                     </div>
                 @else
                     @foreach ($days as $day)
                         <section class="wm-timeline-day">
                             <div class="wm-timeline-day-head">
                                 <div>
-                                    <h3 class="wm-timeline-day-title">{{ $day['date']->format('l, F j, Y') }}</h3>
+                                    <h3 class="wm-timeline-day-title">{{ \App\Support\Language::current()->date($day['date'], 'l, F j, Y', 'l j F Y') }}</h3>
                                     <div class="wm-timeline-day-meta">
                                         @if ($day['sunset_time'])
-                                            <span class="wm-timeline-chip">Sunset {{ $record->formatTimeForDisplay($day['sunset_time']) }}</span>
+                                            <span class="wm-timeline-chip">{{ __('Sunset :time', ['time' => $record->formatTimeForDisplay($day['sunset_time'])]) }}</span>
                                         @endif
-                                        <span class="wm-timeline-chip">{{ $day['items']->count() }} items</span>
+                                        <span class="wm-timeline-chip">{{ trans_choice(':count item|:count items', (int) ($day['items']->count())) }}</span>
                                     </div>
                                 </div>
 
                                 @if (! $isCustomer)
                                     <button type="button" class="wm-timeline-add" wire:click="startCreateTimelineItem('{{ $day['key'] }}')">
                                         <x-heroicon-o-plus />
-                                        <span>Add item</span>
+                                        <span>{{ __('Add item') }}</span>
                                     </button>
                                 @endif
                             </div>
@@ -909,7 +909,7 @@
                                     <div class="wm-timeline-daily-notes-head">
                                         <p class="wm-timeline-daily-notes-label">
                                             <x-heroicon-o-document-text />
-                                            <span>Daily notes</span>
+                                            <span>{{ __('Daily notes') }}</span>
                                         </p>
                                     </div>
 
@@ -917,16 +917,16 @@
                                         <textarea
                                             class="wm-timeline-textarea"
                                             rows="4"
-                                            placeholder="Add notes for this day"
+                                            placeholder="{{ __('Add notes for this day') }}"
                                             wire:model="dailyNoteForms.{{ $day['key'] }}.description"
                                         ></textarea>
 
                                         <div class="wm-timeline-daily-notes-actions">
                                             <x-filament::button color="gray" size="sm" wire:click="cancelEditDailyNotes">
-                                                Cancel
+                                                {{ __('Cancel') }}
                                             </x-filament::button>
                                             <x-filament::button size="sm" wire:click="saveDailyNotes('{{ $day['key'] }}')">
-                                                Save notes
+                                                {{ __('Save notes') }}
                                             </x-filament::button>
                                         </div>
                                     </div>
@@ -936,12 +936,12 @@
                                     <div class="wm-timeline-daily-notes-head">
                                         <p class="wm-timeline-daily-notes-label">
                                             <x-heroicon-o-document-text />
-                                            <span>Daily notes</span>
+                                            <span>{{ __('Daily notes') }}</span>
                                         </p>
 
                                         <button type="button" class="wm-timeline-add" wire:click="startEditDailyNotes('{{ $day['key'] }}')">
                                             <x-heroicon-o-pencil-square />
-                                            <span>Edit</span>
+                                            <span>{{ __('Edit') }}</span>
                                         </button>
                                     </div>
 
@@ -951,13 +951,13 @@
                                 <div>
                                     <button type="button" class="wm-timeline-add" wire:click="startEditDailyNotes('{{ $day['key'] }}')">
                                         <x-heroicon-o-plus-circle />
-                                        <span>Add daily notes</span>
+                                        <span>{{ __('Add daily notes') }}</span>
                                     </button>
                                 </div>
                             @endif
 
                             @if ($day['items']->isEmpty())
-                                <div class="wm-timeline-empty">No timeline items for this day yet.</div>
+                                <div class="wm-timeline-empty">{{ __('No timeline items for this day yet.') }}</div>
                             @else
                                 <div class="wm-timeline-items">
                                     @foreach ($day['items'] as $item)
@@ -965,7 +965,7 @@
                                             <div class="wm-timeline-time">
                                                 <p class="wm-timeline-time-value">{{ $record->formatTimeForDisplay($item->start_time) ?? '—' }}</p>
                                                 @if ($item->end_time)
-                                                    <p class="wm-timeline-time-range">to {{ $record->formatTimeForDisplay($item->end_time) }}</p>
+                                                    <p class="wm-timeline-time-range">{{ __('to :time', ['time' => $record->formatTimeForDisplay($item->end_time)]) }}</p>
                                                 @endif
                                             </div>
 
@@ -994,19 +994,19 @@
                                                         <span class="wm-timeline-chip">{{ $item->location }}</span>
                                                     @endif
                                                     @if ($item->location_plan_b)
-                                                        <span class="wm-timeline-chip">Plan B: {{ $item->location_plan_b }}</span>
+                                                        <span class="wm-timeline-chip">{{ __('Plan B: :place', ['place' => $item->location_plan_b]) }}</span>
                                                     @endif
                                                     @if ($item->supplier?->name)
                                                         <span class="wm-timeline-chip">{{ $item->supplier->name }}</span>
                                                     @endif
                                                     @if (! $isCustomer && $item->is_surprise)
-                                                        <span class="wm-timeline-chip">Surprise</span>
+                                                        <span class="wm-timeline-chip">{{ __('Surprise') }}</span>
                                                     @endif
                                                     @if ($item->cover_activity)
-                                                        <span class="wm-timeline-chip">Cover {{ $item->cover_activity_type }}</span>
+                                                        <span class="wm-timeline-chip">{{ __('Cover :type', ['type' => __($item->cover_activity_type)]) }}</span>
                                                     @endif
                                                     @if ($item->sunset_time)
-                                                        <span class="wm-timeline-chip">Sunset {{ $record->formatTimeForDisplay($item->sunset_time) }}</span>
+                                                        <span class="wm-timeline-chip">{{ __('Sunset :time', ['time' => $record->formatTimeForDisplay($item->sunset_time)]) }}</span>
                                                     @endif
                                                 </div>
 
@@ -1019,14 +1019,14 @@
                                                 @endif
 
                                                 @if (! $isCustomer && $item->notes)
-                                                    <p class="wm-timeline-item-text"><strong>Notes:</strong> {{ $item->notes }}</p>
+                                                    <p class="wm-timeline-item-text"><strong>{{ __('Notes:') }}</strong> {{ $item->notes }}</p>
                                                 @endif
 
                                                 @if (! empty($item->image_paths))
                                                     <div class="wm-timeline-images">
                                                         @foreach ($item->image_paths as $path)
                                                             <div class="wm-timeline-image">
-                                                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($path) }}" alt="Timeline image">
+                                                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($path) }}" alt="{{ __('Timeline image') }}">
                                                             </div>
                                                         @endforeach
                                                     </div>
@@ -1047,8 +1047,8 @@
             <div class="wm-timeline-modal" role="dialog" aria-modal="true">
                 <div class="wm-timeline-modal-head">
                     <div>
-                        <h3 class="wm-timeline-editor-title">{{ $editingTimelineItemId ? 'Edit timeline item' : 'Add timeline item' }}</h3>
-                        <p class="wm-timeline-editor-copy">Use the project event dates as the frame, then define timings, sunset reference, location, supplier, notes and visual attachments for each operational phase.</p>
+                        <h3 class="wm-timeline-editor-title">{{ $editingTimelineItemId ? __('Edit timeline item') : 'Add timeline item' }}</h3>
+                        <p class="wm-timeline-editor-copy">{{ __('Use the project event dates as the frame, then define timings, sunset reference, location, supplier, notes and visual attachments for each operational phase.') }}</p>
                     </div>
 
                     <button type="button" class="wm-timeline-modal-close" wire:click="closeTimelineEditor">
@@ -1058,34 +1058,34 @@
 
                 <div class="wm-timeline-field-grid is-three">
                     <div class="wm-timeline-field">
-                        <label for="timeline-date">Date</label>
+                        <label for="timeline-date">{{ __('Date') }}</label>
                         <input id="timeline-date" type="date" class="wm-timeline-input" wire:model="timelineForm.timeline_date">
                     </div>
                     <div class="wm-timeline-field">
-                        <label for="timeline-start-time">Start</label>
+                        <label for="timeline-start-time">{{ __('Start') }}</label>
                         <input id="timeline-start-time" type="time" class="wm-timeline-input" wire:model="timelineForm.start_time">
                     </div>
                     <div class="wm-timeline-field">
-                        <label for="timeline-end-time">End</label>
+                        <label for="timeline-end-time">{{ __('End') }}</label>
                         <input id="timeline-end-time" type="time" class="wm-timeline-input" wire:model="timelineForm.end_time">
                     </div>
                 </div>
 
                 <div class="wm-timeline-field">
-                    <label for="timeline-title">Activity title <span style="color: #dc2626;">*</span></label>
+                    <label for="timeline-title">{{ __('Activity title') }} <span style="color: #dc2626;">*</span></label>
                     <input id="timeline-title" type="text" class="wm-timeline-input" wire:model="timelineForm.title">
                 </div>
 
                 <div class="wm-timeline-field">
-                    <label for="timeline-description">Activity short description</label>
+                    <label for="timeline-description">{{ __('Activity short description') }}</label>
                     <textarea id="timeline-description" class="wm-timeline-textarea" rows="4" wire:model="timelineForm.description"></textarea>
                 </div>
 
                 <div class="wm-timeline-field-grid is-operational">
                     <div class="wm-timeline-field">
-                        <label for="timeline-supplier">Supplier</label>
+                        <label for="timeline-supplier">{{ __('Supplier') }}</label>
                         <select id="timeline-supplier" class="wm-timeline-select" wire:model="timelineForm.supplier_id">
-                            <option value="">None</option>
+                            <option value="">{{ __('None') }}</option>
                             @foreach ($supplierOptions as $supplierId => $supplierName)
                                 <option value="{{ $supplierId }}">{{ $supplierName }}</option>
                             @endforeach
@@ -1093,20 +1093,20 @@
                     </div>
                     <label class="wm-timeline-field wm-timeline-check">
                         <input type="checkbox" wire:model.live="timelineForm.cover_activity">
-                        <span>Key cover activity</span>
+                        <span>{{ __('Key cover activity') }}</span>
                     </label>
                     <label class="wm-timeline-field wm-timeline-check">
                         <input type="checkbox" wire:model="timelineForm.is_surprise">
-                        <span>Surprise</span>
+                        <span>{{ __('Surprise') }}</span>
                     </label>
                 </div>
 
                 @if ($timelineForm['cover_activity'] ?? false)
                     <div class="wm-timeline-field-grid">
                         <div class="wm-timeline-field">
-                            <label for="timeline-cover-activity-type">Cover activity type</label>
+                            <label for="timeline-cover-activity-type">{{ __('Cover activity type') }}</label>
                             <select id="timeline-cover-activity-type" class="wm-timeline-select" wire:model="timelineForm.cover_activity_type">
-                                <option value="">Select type</option>
+                                <option value="">{{ __('Select type') }}</option>
                                 @foreach ($coverActivityTypeOptions as $coverActivityType => $coverActivityTypeLabel)
                                     <option value="{{ $coverActivityType }}">{{ $coverActivityTypeLabel }}</option>
                                 @endforeach
@@ -1117,27 +1117,27 @@
 
                 <div class="wm-timeline-field-grid">
                     <div class="wm-timeline-field">
-                        <label for="timeline-location">Venue</label>
+                        <label for="timeline-location">{{ __('Venue') }}</label>
                         <input id="timeline-location" type="text" class="wm-timeline-input" wire:model="timelineForm.location">
                     </div>
 
                     <div class="wm-timeline-field">
-                        <label for="timeline-location-plan-b">Venue Plan B</label>
+                        <label for="timeline-location-plan-b">{{ __('Venue Plan B') }}</label>
                         <input id="timeline-location-plan-b" type="text" class="wm-timeline-input" wire:model="timelineForm.location_plan_b">
                     </div>
                 </div>
 
                 <label class="wm-timeline-field wm-timeline-check">
                     <input type="checkbox" wire:model.live="timelineForm.has_extended_description">
-                    <span>Has extended HTML description</span>
+                    <span>{{ __('Has extended HTML description') }}</span>
                 </label>
                 <p class="wm-timeline-help">
-                    Use this to create a dedicated small section in the recap file with this extended description.
+                    {{ __('Use this to create a dedicated small section in the recap file with this extended description.') }}
                 </p>
 
                 @if ($timelineForm['has_extended_description'] ?? false)
                     <div class="wm-timeline-field">
-                        <label for="timeline-extended-description">Extended HTML description</label>
+                        <label for="timeline-extended-description">{{ __('Extended HTML description') }}</label>
                         <div
                             class="wm-timeline-html-editor"
                             x-data="{
@@ -1156,20 +1156,20 @@
                             }"
                             x-init="$refs.editor.innerHTML = content || ''"
                         >
-                            <div class="wm-timeline-html-toolbar" aria-label="HTML editor toolbar">
-                                <select aria-label="Format" x-on:change="command('formatBlock', $event.target.value); $event.target.value = 'p'">
-                                    <option value="p">Paragraph</option>
-                                    <option value="h2">Heading 2</option>
-                                    <option value="h3">Heading 3</option>
-                                    <option value="blockquote">Quote</option>
+                            <div class="wm-timeline-html-toolbar" aria-label="{{ __('HTML editor toolbar') }}">
+                                <select aria-label="{{ __('Format') }}" x-on:change="command('formatBlock', $event.target.value); $event.target.value = 'p'">
+                                    <option value="p">{{ __('Paragraph') }}</option>
+                                    <option value="h2">{{ __('Heading 2') }}</option>
+                                    <option value="h3">{{ __('Heading 3') }}</option>
+                                    <option value="blockquote">{{ __('Quote') }}</option>
                                 </select>
-                                <button type="button" title="Bold" x-on:click="command('bold')">B</button>
-                                <button type="button" title="Italic" x-on:click="command('italic')"><em>I</em></button>
-                                <button type="button" title="Underline" x-on:click="command('underline')"><u>U</u></button>
-                                <button type="button" title="Bullet list" x-on:click="command('insertUnorderedList')">UL</button>
-                                <button type="button" title="Numbered list" x-on:click="command('insertOrderedList')">OL</button>
-                                <button type="button" title="Link" x-on:click="link()">Link</button>
-                                <button type="button" title="Clear formatting" x-on:click="command('removeFormat')">Clear</button>
+                                <button type="button" title="{{ __('Bold') }}" x-on:click="command('bold')">B</button>
+                                <button type="button" title="{{ __('Italic') }}" x-on:click="command('italic')"><em>I</em></button>
+                                <button type="button" title="{{ __('Underline') }}" x-on:click="command('underline')"><u>U</u></button>
+                                <button type="button" title="{{ __('Bullet list') }}" x-on:click="command('insertUnorderedList')">UL</button>
+                                <button type="button" title="{{ __('Numbered list') }}" x-on:click="command('insertOrderedList')">OL</button>
+                                <button type="button" title="{{ __('Link') }}" x-on:click="link()">{{ __('Link') }}</button>
+                                <button type="button" title="{{ __('Clear formatting') }}" x-on:click="command('removeFormat')">{{ __('Clear') }}</button>
                             </div>
                             <div
                                 id="timeline-extended-description"
@@ -1185,22 +1185,22 @@
                 @endif
 
                 <div class="wm-timeline-field">
-                    <label for="timeline-notes">Notes</label>
+                    <label for="timeline-notes">{{ __('Notes') }}</label>
                     <textarea id="timeline-notes" class="wm-timeline-textarea" rows="4" wire:model="timelineForm.notes"></textarea>
                     <p class="wm-timeline-help">
-                        Internal planning notes only. Guests will not see them and they are not included in the recap PDF.
+                        {{ __('Internal planning notes only. Guests will not see them and they are not included in the recap PDF.') }}
                     </p>
                 </div>
 
                 <div class="wm-timeline-field wm-timeline-upload">
-                    <label for="timeline-images">Images</label>
+                    <label for="timeline-images">{{ __('Images') }}</label>
                     <input id="timeline-images" type="file" multiple wire:model="timelineImageUploads">
 
                     @if (! empty($timelineForm['existing_image_paths']))
                         <div class="wm-timeline-upload-list">
                             @foreach ($timelineForm['existing_image_paths'] as $index => $path)
                                 <div class="wm-timeline-upload-thumb">
-                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($path) }}" alt="Timeline image">
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($path) }}" alt="{{ __('Timeline image') }}">
                                     <button type="button" class="wm-timeline-upload-remove" wire:click="removeTimelineImage({{ $index }})">
                                         <x-heroicon-o-x-mark />
                                     </button>
@@ -1213,7 +1213,7 @@
                         <div class="wm-timeline-upload-list">
                             @foreach ($timelineImageUploads as $upload)
                                 <div class="wm-timeline-upload-thumb">
-                                    <img src="{{ $upload->temporaryUrl() }}" alt="Timeline upload preview">
+                                    <img src="{{ $upload->temporaryUrl() }}" alt="{{ __('Timeline upload preview') }}">
                                 </div>
                             @endforeach
                         </div>
@@ -1222,10 +1222,10 @@
 
                 <div class="wm-timeline-modal-actions">
                     <x-filament::button color="gray" wire:click="closeTimelineEditor">
-                        Cancel
+                        {{ __('Cancel') }}
                     </x-filament::button>
                     <x-filament::button wire:click="saveTimelineItem">
-                        {{ $editingTimelineItemId ? 'Update item' : 'Save item' }}
+                        {{ $editingTimelineItemId ? __('Update item') : 'Save item' }}
                     </x-filament::button>
                 </div>
             </div>
@@ -1234,14 +1234,14 @@
         @if ($confirmDeleteTimelineItemId)
             <div class="wm-timeline-modal-backdrop" wire:click="cancelDeleteTimelineItem"></div>
             <div class="wm-timeline-modal is-compact" role="dialog" aria-modal="true">
-                <p class="wm-timeline-modal-copy">Deleting this timeline item will permanently remove its content and images from the project timeline.</p>
+                <p class="wm-timeline-modal-copy">{{ __('Deleting this timeline item will permanently remove its content and images from the project timeline.') }}</p>
 
                 <div class="wm-timeline-modal-actions">
                     <x-filament::button color="gray" wire:click="cancelDeleteTimelineItem">
-                        Cancel
+                        {{ __('Cancel') }}
                     </x-filament::button>
                     <x-filament::button color="danger" wire:click="confirmDeleteTimelineItem">
-                        Delete item
+                        {{ __('Delete item') }}
                     </x-filament::button>
                 </div>
             </div>

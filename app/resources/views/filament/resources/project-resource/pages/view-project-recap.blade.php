@@ -439,24 +439,24 @@
 
         <section class="wm-recap-card wm-recap-head">
             <div>
-                <p class="wm-recap-label">Recap</p>
-                <h2 class="wm-recap-title">PDF-style Preview</h2>
-                <p class="wm-recap-copy">Operational preview with the same page flow used in the exported recap PDF.</p>
+                <p class="wm-recap-label">{{ __('Recap') }}</p>
+                <h2 class="wm-recap-title">{{ __('PDF-style Preview') }}</h2>
+                <p class="wm-recap-copy">{{ __('Operational preview with the same page flow used in the exported recap PDF.') }}</p>
             </div>
             <div class="wm-recap-toolbar">
                 @if (! auth()->user()?->isCustomer())
                     <div class="wm-recap-image-control">
                         <label class="wm-recap-upload">
-                            <span class="wm-recap-upload-label">Replace side image</span>
+                            <span class="wm-recap-upload-label">{{ __('Replace side image') }}</span>
                             <input class="wm-recap-file" type="file" wire:model="recapRailImageUpload" accept="image/*">
                         </label>
-                        <p class="wm-recap-help">Recommended: vertical image, 154 x 849 px or same ratio, JPG/PNG. It is cropped to cover the left rail.</p>
+                        <p class="wm-recap-help">{{ __('Recommended: vertical image, 154 x 849 px or same ratio, JPG/PNG. It is cropped to cover the left rail.') }}</p>
                     </div>
                     @if ($recapRailImageUpload)
-                        <button type="button" class="wm-recap-reset" wire:click="saveRecapRailImage">Save image</button>
+                        <button type="button" class="wm-recap-reset" wire:click="saveRecapRailImage">{{ __('Save image') }}</button>
                     @endif
                     @if ($record->recap_left_rail_image_path)
-                        <button type="button" class="wm-recap-reset" wire:click="resetRecapRailImage">Use default</button>
+                        <button type="button" class="wm-recap-reset" wire:click="resetRecapRailImage">{{ __('Use default') }}</button>
                     @endif
                 @endif
                 <button type="button" class="wm-recap-export" wire:click="exportTimelinePdf">
@@ -477,9 +477,9 @@
                         <div class="wm-recap-cover-submeta">{{ $location }}</div>
                     @endif
                     @if ($record->final_guest_count || $record->estimated_guest_count)
-                        <div class="wm-recap-meta">{{ $record->final_guest_count ?: $record->estimated_guest_count }} guests</div>
+                        <div class="wm-recap-meta">{{ trans_choice(':count guest|:count guests', (int) ($record->final_guest_count ?: $record->estimated_guest_count)) }}</div>
                     @endif
-                    <div class="wm-recap-cover-label">Wedding Day Timeline And Info</div>
+                    <div class="wm-recap-cover-label">{{ __('Wedding Day Timeline And Info') }}</div>
                     <div class="wm-recap-cover-list">
                         @forelse ($coverActivities as $item)
                             @php
@@ -508,7 +508,7 @@
                                 </div>
                             </div>
                         @empty
-                            <div class="wm-recap-empty">No cover activities selected yet.</div>
+                            <div class="wm-recap-empty">{{ __('No cover activities selected yet.') }}</div>
                         @endforelse
                     </div>
                 </div>
@@ -518,7 +518,7 @@
                     <article class="wm-recap-pdf-page">
                     <div class="wm-recap-rail"><span>{{ $day['date']->format('F j, Y') }}</span></div>
                     <div class="wm-recap-paper">
-                        <div class="wm-recap-section-band">Detailed timeline</div>
+                        <div class="wm-recap-section-band">{{ __('Detailed timeline') }}</div>
                         <section class="wm-recap-pdf-day">
                             <h3 class="wm-recap-pdf-title">{{ $day['date']->format('l, F j, Y') }}</h3>
                             @forelse ($day['items'] as $item)
@@ -526,14 +526,14 @@
                                     <div class="wm-recap-time">{{ $record->formatTimeForDisplay($item->start_time) ?? '-' }}</div>
                                     <div>
                                         <p class="wm-recap-item-title">{{ $item->title }}</p>
-                                        <p class="wm-recap-meta">{{ collect([$item->location, $item->supplier?->name])->filter()->implode(' • ') ?: 'No location or supplier set' }}</p>
+                                        <p class="wm-recap-meta">{{ collect([$item->location, $item->supplier?->name])->filter()->implode(' • ') ?: __('No location or supplier set') }}</p>
                                         @if ($item->description)
                                             <p class="wm-recap-text">{{ $item->description }}</p>
                                         @endif
                                     </div>
                                 </div>
                             @empty
-                                <div class="wm-recap-empty">No timeline items for this day.</div>
+                                <div class="wm-recap-empty">{{ __('No timeline items for this day.') }}</div>
                             @endforelse
                             @foreach ($recapStrategicInfos->where('day_key', $day['key']) as $info)
                                 @include('filament.resources.project-resource.pages.partials.recap-strategic-info', ['info' => $info])
@@ -543,24 +543,24 @@
                     </article>
                 @empty
                     <article class="wm-recap-pdf-page">
-                    <div class="wm-recap-rail"><span>Timeline recap</span></div>
+                    <div class="wm-recap-rail"><span>{{ __('Timeline recap') }}</span></div>
                     <div class="wm-recap-paper">
-                        <div class="wm-recap-section-band">Detailed timeline</div>
-                        <div class="wm-recap-empty">No timeline days available.</div>
+                        <div class="wm-recap-section-band">{{ __('Detailed timeline') }}</div>
+                        <div class="wm-recap-empty">{{ __('No timeline days available.') }}</div>
                     </div>
                     </article>
                 @endforelse
 
                 @if ($recapChecklistItems->isNotEmpty())
                     <article class="wm-recap-pdf-page">
-                    <div class="wm-recap-rail"><span>Checklist recap</span></div>
+                    <div class="wm-recap-rail"><span>{{ __('Checklist recap') }}</span></div>
                     <div class="wm-recap-paper">
-                        <div class="wm-recap-section-band">Checklist recap</div>
+                        <div class="wm-recap-section-band">{{ __('Checklist recap') }}</div>
                         <div class="wm-recap-checklist-list">
                             @foreach ($recapChecklistItems as $item)
                                 <article class="wm-recap-checklist-item">
                                     <p class="wm-recap-item-title">{!! $item->title ?: 'Checklist item' !!}</p>
-                                    <p class="wm-recap-meta">{{ collect([$item->supplier?->name, $item->due_date?->format('d/m/Y')])->filter()->implode(' • ') ?: 'Project checklist' }}</p>
+                                    <p class="wm-recap-meta">{{ collect([$item->supplier?->name, $item->due_date?->format('d/m/Y')])->filter()->implode(' • ') ?: __('Project checklist') }}</p>
                                     @if ($item->response)
                                         <div class="wm-recap-html">{!! $item->response !!}</div>
                                     @elseif ($item->details)
@@ -575,9 +575,9 @@
 
                 @if ($recapStrategicInfos->where('day_key', 'common')->isNotEmpty())
                     <article class="wm-recap-pdf-page">
-                    <div class="wm-recap-rail"><span>Strategic information</span></div>
+                    <div class="wm-recap-rail"><span>{{ __('Strategic information') }}</span></div>
                     <div class="wm-recap-paper">
-                        <div class="wm-recap-section-band">Strategic information</div>
+                        <div class="wm-recap-section-band">{{ __('Strategic information') }}</div>
                         <div class="wm-recap-checklist-list">
                             @foreach ($recapStrategicInfos->where('day_key', 'common') as $info)
                                 @include('filament.resources.project-resource.pages.partials.recap-strategic-info', ['info' => $info])
@@ -589,12 +589,12 @@
 
                 @foreach ($seatingPlans as $plan)
                     <article class="wm-recap-pdf-page">
-                    <div class="wm-recap-rail"><span>{{ \App\Models\ProjectSeatingPlan::PLAN_TYPE_OPTIONS[$plan->plan_type] ?? ($plan->plan_type ?: 'Seating plan') }}</span></div>
+                    <div class="wm-recap-rail"><span>{{ \App\Models\ProjectSeatingPlan::PLAN_TYPE_OPTIONS[$plan->plan_type] ?? ($plan->plan_type ?: __('Seating plan')) }}</span></div>
                     <div class="wm-recap-paper">
-                        <div class="wm-recap-section-band">Seating plan</div>
+                        <div class="wm-recap-section-band">{{ __('Seating plan') }}</div>
                         <section class="wm-recap-seat-card">
                             <h3 class="wm-recap-pdf-title">{{ $plan->name }}</h3>
-                            <p class="wm-recap-meta">{{ \App\Models\ProjectSeatingPlan::PLAN_TYPE_OPTIONS[$plan->plan_type] ?? ($plan->plan_type ?: 'Layout') }} • {{ $plan->tables->count() }} seating items</p>
+                            <p class="wm-recap-meta">{{ __(\App\Models\ProjectSeatingPlan::PLAN_TYPE_OPTIONS[$plan->plan_type] ?? ($plan->plan_type ?: __('Layout'))) }} • {{ trans_choice(':count seating item|:count seating items', (int) ($plan->tables->count())) }}</p>
                             @if ($plan->preview_image_path)
                                 <div class="wm-recap-seat-preview">
                                     <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($plan->preview_image_path) }}" alt="">
@@ -607,9 +607,9 @@
                                 <table class="wm-recap-seat-table">
                                     @foreach ($plan->tables as $table)
                                         <tr>
-                                            <td>{{ $table->name ?: 'Seating item' }}</td>
-                                            <td>{{ $table->table_type ? (\App\Models\ProjectTable::TABLE_TYPE_OPTIONS[$table->table_type] ?? $table->table_type) : 'Seating' }}</td>
-                                            <td>{{ $table->seatCount() }} seats</td>
+                                            <td>{{ $table->name ?: __('Seating item') }}</td>
+                                            <td>{{ $table->table_type ? (\App\Models\ProjectTable::TABLE_TYPE_OPTIONS[$table->table_type] ?? $table->table_type) : __('Seating') }}</td>
+                                            <td>{{ trans_choice(':count seat|:count seats', (int) ($table->seatCount())) }}</td>
                                         </tr>
                                     @endforeach
                                 </table>
@@ -620,18 +620,18 @@
                 @endforeach
 
                 <article class="wm-recap-pdf-page">
-                    <div class="wm-recap-rail"><span>Confirmed suppliers</span></div>
+                    <div class="wm-recap-rail"><span>{{ __('Confirmed suppliers') }}</span></div>
                     <div class="wm-recap-paper">
-                        <div class="wm-recap-section-band">Confirmed suppliers</div>
-                        <p class="wm-recap-text">Operational contacts and vendor references for the event day.</p>
+                        <div class="wm-recap-section-band">{{ __('Confirmed suppliers') }}</div>
+                        <p class="wm-recap-text">{{ __('Operational contacts and vendor references for the event day.') }}</p>
 
                         @if ($confirmedSuppliers->isNotEmpty())
                             <table class="wm-recap-suppliers-table">
                                 <thead>
                                     <tr>
-                                        <th>Category</th>
-                                        <th>Supplier</th>
-                                        <th>Contact</th>
+                                        <th>{{ __('Category') }}</th>
+                                        <th>{{ __('Supplier') }}</th>
+                                        <th>{{ __('Contact') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -649,7 +649,7 @@
                                 </tbody>
                             </table>
                         @else
-                            <div class="wm-recap-empty">No confirmed suppliers yet.</div>
+                            <div class="wm-recap-empty">{{ __('No confirmed suppliers yet.') }}</div>
                         @endif
                     </div>
                 </article>

@@ -23,6 +23,11 @@ class Dashboard extends \Filament\Pages\Dashboard
 
     protected static ?string $navigationLabel = 'Dashboard';
 
+    public static function getNavigationLabel(): string
+    {
+        return __(parent::getNavigationLabel());
+    }
+
     protected static ?int $navigationSort = 0;
 
     protected string $view = 'filament.pages.dashboard';
@@ -52,7 +57,7 @@ class Dashboard extends \Filament\Pages\Dashboard
 
     public function getTitle(): string|Htmlable
     {
-        return 'Dashboard';
+        return __('Dashboard');
     }
 
     protected function getViewData(): array
@@ -71,12 +76,13 @@ class Dashboard extends \Filament\Pages\Dashboard
 
         return [
             'stats' => $this->getStats(),
-            'hotLeads' => $this->getHotLeads(),
+            'hotLeads' => auth()->user()?->canAccessNavigationModule('leads') === false ? collect() : $this->getHotLeads(),
             'projectsInPreparation' => $this->getProjectsInPreparation(),
             'upcomingConfirmedEvents' => $this->getUpcomingConfirmedEvents(),
-            'upcomingFollowUps' => $this->getUpcomingFollowUps(),
+            'upcomingFollowUps' => auth()->user()?->canAccessNavigationModule('leads') === false ? collect() : $this->getUpcomingFollowUps(),
             'upcomingDeadlines' => $this->getUpcomingDeadlines(),
-            'upcomingPayments' => $this->getUpcomingPayments(),
+            'upcomingPayments' => auth()->user()?->canAccessProjectModule('budget') === false || auth()->user()?->canViewAmounts() === false
+                ? collect() : $this->getUpcomingPayments(),
         ];
     }
 
@@ -107,17 +113,18 @@ class Dashboard extends \Filament\Pages\Dashboard
 
         return [
             [
-                'label' => 'Hot leads',
+                'label' => __('Hot leads'),
                 'value' => Lead::query()
                     ->whereIn('status', ['new', 'under_review', 'call_scheduled', 'proposal_sent'])
                     ->count(),
-                'caption' => 'Open opportunities to move forward',
+                'caption' => __('Open opportunities to move forward'),
                 'tone' => 'olive',
                 'icon' => 'heroicon-o-fire',
                 'url' => LeadResource::getUrl(),
+                'module' => 'leads',
             ],
             [
-                'label' => 'Projects in preparation',
+                'label' => __('Projects in preparation'),
                 'value' => Project::query()
                     ->whereIn('status', ['proposal', 'confirmed'])
                     ->where(function ($query) use ($today): void {
@@ -125,20 +132,22 @@ class Dashboard extends \Filament\Pages\Dashboard
                             ->orWhereDate('event_date', '>=', $today);
                     })
                     ->count(),
-                'caption' => 'Active weddings being planned',
+                'caption' => __('Active weddings being planned'),
                 'tone' => 'blue',
                 'icon' => 'heroicon-o-folder-open',
                 'url' => ProjectResource::getUrl(),
+                'module' => 'projects',
             ],
             [
-                'label' => 'Pending follow ups',
+                'label' => __('Pending follow ups'),
                 'value' => LeadFollowUp::query()
                     ->where('status', 'pending')
                     ->count(),
-                'caption' => 'Calls, reminders and appointments',
+                'caption' => __('Calls, reminders and appointments'),
                 'tone' => 'rose',
                 'icon' => 'heroicon-o-chat-bubble-left-right',
                 'url' => $this->getPendingFollowUpsUrl(),
+                'module' => 'leads',
             ],
         ];
     }
@@ -178,9 +187,9 @@ class Dashboard extends \Filament\Pages\Dashboard
             ->map(function (Lead $lead): array {
                 return [
                     'name' => $lead->couple_name ?: trim(($lead->first_name ?? '') . ' ' . ($lead->last_name ?? '')),
-                    'status' => Lead::STATUS_OPTIONS[$lead->status] ?? $lead->status,
-                    'region' => $lead->desired_region ?: 'Region to define',
-                    'weddingPeriod' => $lead->wedding_period ?: 'Period to define',
+                    'status' => __(Lead::STATUS_OPTIONS[$lead->status] ?? $lead->status),
+                    'region' => $lead->desired_region ?: __('Region to define'),
+                    'weddingPeriod' => $lead->wedding_period ?: __('Period to define'),
                     'guestCount' => $lead->estimated_guest_count ?: null,
                     'pendingFollowUps' => $lead->pending_follow_ups_count,
                     'url' => LeadResource::getUrl('edit', ['record' => $lead]),
@@ -207,9 +216,9 @@ class Dashboard extends \Filament\Pages\Dashboard
                 return [
                     'name' => $project->name,
                     'couple' => $project->lead?->couple_name ?: $project->coupleNames(),
-                    'status' => Project::STATUS_OPTIONS[$project->status] ?? $project->status,
-                    'place' => collect([$project->region, $project->locality])->filter()->join(' / ') ?: 'Venue to define',
-                    'date' => $project->event_date?->format('d M Y') ?: 'Date to define',
+                    'status' => __(Project::STATUS_OPTIONS[$project->status] ?? $project->status),
+                    'place' => collect([$project->region, $project->locality])->filter()->join(' / ') ?: __('Venue to define'),
+                    'date' => $project->event_date?->locale(app()->getLocale())->translatedFormat('d M Y') ?: __('Date to define'),
                     'url' => ProjectResource::getUrl('edit', ['record' => $project]),
                 ];
             });
@@ -217,21 +226,23 @@ class Dashboard extends \Filament\Pages\Dashboard
 
     protected function getUpcomingConfirmedEvents(): Collection
     {
+        $today = today();
+
         return Project::query()
             ->with('lead')
             ->where('status', 'confirmed')
-            ->whereDate('event_date', '>=', now()->startOfDay())
+            ->whereDate('event_date', '>=', $today)
             ->orderBy('event_date')
             ->limit(5)
             ->get()
-            ->map(function (Project $project): array {
+            ->map(function (Project $project) use ($today): array {
                 return [
                     'name' => $project->name,
                     'couple' => $project->lead?->couple_name ?: $project->coupleNames(),
-                    'date' => $project->event_date?->format('d M Y'),
-                    'days' => $project->event_date?->diffInDays(now()),
+                    'date' => $project->event_date?->locale(app()->getLocale())->translatedFormat('d M Y'),
+                    'days' => (int) $today->diffInDays($project->event_date),
                     'guests' => $project->final_guest_count ?: $project->estimated_guest_count,
-                    'place' => collect([$project->region, $project->locality])->filter()->join(' / ') ?: 'Venue to define',
+                    'place' => collect([$project->region, $project->locality])->filter()->join(' / ') ?: __('Venue to define'),
                     'url' => ProjectResource::getUrl('edit', ['record' => $project]),
                 ];
             });
@@ -249,10 +260,10 @@ class Dashboard extends \Filament\Pages\Dashboard
             ->map(function (LeadFollowUp $followUp): array {
                 return [
                     'subject' => $followUp->subject,
-                    'lead' => $followUp->lead?->couple_name ?: 'Lead',
-                    'type' => LeadFollowUp::TYPE_OPTIONS[$followUp->follow_up_type] ?? $followUp->follow_up_type,
-                    'priority' => LeadFollowUp::PRIORITY_OPTIONS[$followUp->priority] ?? $followUp->priority,
-                    'dueAt' => $followUp->due_at?->format('d M Y, H:i') ?: 'No due date',
+                    'lead' => $followUp->lead?->couple_name ?: __('Lead'),
+                    'type' => __(LeadFollowUp::TYPE_OPTIONS[$followUp->follow_up_type] ?? $followUp->follow_up_type),
+                    'priority' => __(LeadFollowUp::PRIORITY_OPTIONS[$followUp->priority] ?? $followUp->priority),
+                    'dueAt' => $followUp->due_at?->locale(app()->getLocale())->translatedFormat('d M Y, H:i') ?: __('No due date'),
                     'url' => $followUp->lead ? LeadResource::getUrl('follow-ups', ['record' => $followUp->lead]) : LeadResource::getUrl(),
                 ];
             });
@@ -265,7 +276,8 @@ class Dashboard extends \Filament\Pages\Dashboard
 
         $checklists = collect();
 
-        if ($this->showMyChecklistDeadlines || $this->showCouplesChecklistDeadlines) {
+        if (($this->showMyChecklistDeadlines || $this->showCouplesChecklistDeadlines)
+            && auth()->user()?->canAccessProjectModule('checklist') !== false) {
             $checklists = ProjectChecklistOption::query()
                 ->with(['project', 'supplier'])
                 ->where('enabled', true)
@@ -283,7 +295,7 @@ class Dashboard extends \Filament\Pages\Dashboard
                 ->whereHas('project', fn ($query) => $query->whereIn('status', $activeProjectStatuses))
                 ->get()
                 ->map(fn (ProjectChecklistOption $item): array => $this->deadlinePayload(
-                    title: $item->title ?: 'Checklist item',
+                    title: $item->title ?: __('Checklist item'),
                     context: collect([$item->project?->name, $item->supplier?->name])->filter()->implode(' · '),
                     date: $item->due_date->copy()->startOfDay(),
                     kind: 'Checklist',
@@ -292,15 +304,15 @@ class Dashboard extends \Filament\Pages\Dashboard
                 ));
         }
 
-        $events = $this->showUpcomingEventDeadlines
+        $events = $this->showUpcomingEventDeadlines && auth()->user()?->canAccessProjectModule('calendar') !== false
             ? ProjectEvent::query()
                 ->with('project')
                 ->where('starts_at', '>=', $today)
                 ->whereHas('project', fn ($query) => $query->whereIn('status', $activeProjectStatuses))
                 ->get()
                 ->map(fn (ProjectEvent $event): array => $this->deadlinePayload(
-                    title: $event->title ?: 'Project event',
-                    context: $event->project?->name ?? 'Project',
+                    title: $event->title ?: __('Project event'),
+                    context: $event->project?->name ?? __('Project'),
                     date: $event->starts_at,
                     kind: 'Event',
                     url: $event->project ? ProjectResource::getUrl('calendar', ['record' => $event->project]) : ProjectResource::getUrl(),
@@ -337,7 +349,7 @@ class Dashboard extends \Filament\Pages\Dashboard
                     : ($payment->project ? ProjectResource::getUrl('suppliers', ['record' => $payment->project]) : ProjectResource::getUrl());
 
                 return $this->deadlinePayload(
-                    title: $payment->reason ?: 'Supplier payment',
+                    title: $payment->reason ?: __('Supplier payment'),
                     context: collect([$payment->project?->name, $payment->supplier?->name])->filter()->implode(' · '),
                     date: $payment->due_date->copy()->startOfDay(),
                     kind: 'Payment',
@@ -362,8 +374,10 @@ class Dashboard extends \Filament\Pages\Dashboard
         bool $includeTime = false,
     ): array {
         $dateDay = $date->copy()->startOfDay();
-        $days = $today->diffInDays($dateDay, false);
+        $days = (int) $today->diffInDays($dateDay, false);
         $isOverdue = $days < 0;
+        $formattedDate = $date->copy()->locale(app()->getLocale())
+            ->translatedFormat($includeTime ? 'd M Y, H:i' : 'd M Y');
 
         $tone = match (true) {
             $isOverdue || $days === 0 => 'rose',
@@ -373,17 +387,17 @@ class Dashboard extends \Filament\Pages\Dashboard
         };
 
         $urgency = match (true) {
-            $isOverdue => abs($days) . ' days overdue',
-            $days === 0 => 'Due today',
-            $days === 1 => 'Due tomorrow',
-            $days <= 30 => $days . ' days left',
-            default => $date->format($includeTime ? 'd M Y, H:i' : 'd M Y'),
+            $isOverdue => trans_choice(':count day overdue|:count days overdue', abs($days)),
+            $days === 0 => __('Due today'),
+            $days === 1 => __('Due tomorrow'),
+            $days <= 30 => trans_choice(':count day left|:count days left', $days),
+            default => $formattedDate,
         };
 
         return [
             'title' => $title,
-            'context' => $context ?: 'Project',
-            'due' => $date->format($includeTime ? 'd M Y, H:i' : 'd M Y'),
+            'context' => $context ?: __('Project'),
+            'due' => $formattedDate,
             'urgency' => $urgency,
             'kind' => $kind,
             'tone' => $tone,

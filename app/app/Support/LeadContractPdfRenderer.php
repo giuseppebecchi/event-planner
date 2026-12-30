@@ -2,36 +2,36 @@
 
 namespace App\Support;
 
-use App\Models\Config;
 use App\Models\Lead;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class LeadContractPdfRenderer
 {
     public function output(Lead $lead): string
     {
-        return $this->make($lead)->output();
+        return $lead->contractLanguage()->run(fn () => $this->make($lead)->output());
     }
 
     public function filename(Lead $lead): string
     {
         $name = Str::slug($lead->couple_name ?: 'contract');
 
-        return sprintf('%s-fairytale-italy-weddings-contract.pdf', $name);
+        return sprintf('%s-%s-contract.pdf', $name, CompanyProfile::forRecord($lead)->organization->slug);
     }
 
     protected function make(Lead $lead)
     {
         $lead->loadMissing('project', 'venueRecord');
 
+        $profile = CompanyProfile::forRecord($lead);
         $pdf = Pdf::loadView('pdf.lead-contract', [
+            'companyName' => $profile->organization->name,
             'lead' => $lead,
             'contentHtml' => $this->contractContent($lead),
             'summary' => $this->summary($lead),
-            'images' => $this->images(),
+            'images' => ['logo' => $profile->imageDataUri($profile->image('company-logo'))],
             'fonts' => $this->fonts(),
         ])->setPaper('a4', 'portrait');
 
@@ -39,7 +39,7 @@ class LeadContractPdfRenderer
         $dompdf->render();
 
         $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans', 'normal');
-        $dompdf->getCanvas()->page_text(482, 790, 'Page {PAGE_NUM} of {PAGE_COUNT}', $font, 7, [0.12, 0.18, 0.16]);
+        $dompdf->getCanvas()->page_text(482, 790, __('Page {PAGE_NUM} of {PAGE_COUNT}'), $font, 7, [0.12, 0.18, 0.16]);
 
         return $pdf;
     }
@@ -49,7 +49,7 @@ class LeadContractPdfRenderer
         $html = trim((string) $lead->contract_content);
 
         if ($html === '') {
-            $html = '<h1>Wedding Planner Contract Fairytale Italy Weddings</h1><p>No contract content has been written yet.</p>';
+            $html = '<h1>'.__('Wedding Planner Contract').' {{ company-display-name }}</h1><p>'.__('No contract content has been written yet.').'</p>';
         }
 
         return $this->replacePlaceholders($html, $lead);
@@ -60,14 +60,19 @@ class LeadContractPdfRenderer
         $project = $lead->project;
 
         return [
-            'couple' => $lead->couple_name ?: ($project?->coupleNames() ?: '') ?: 'Client',
-            'date' => $this->formatWeddingDate($lead->wedding_date, $lead->wedding_period) ?: 'To be confirmed',
-            'location' => $lead->venueDisplayName() ?: $lead->desired_region ?: 'Italy',
-            'issued_at' => now()->format('F jS Y'),
+            'couple' => $lead->couple_name ?: ($project?->coupleNames() ?: '') ?: __('Client'),
+            'date' => $this->formatWeddingDate($lead->wedding_date, $lead->wedding_period) ?: __('To be confirmed'),
+            'location' => $lead->venueDisplayName() ?: $lead->desired_region ?: __('Italy'),
+            'issued_at' => Language::current()->date(now(), 'F jS Y'),
         ];
     }
 
     public function replacePlaceholders(string $content, Lead $lead): string
+    {
+        return $lead->contractLanguage()->run(fn () => $this->replaceContractPlaceholders($content, $lead));
+    }
+
+    private function replaceContractPlaceholders(string $content, Lead $lead): string
     {
         $project = $lead->project;
         $venueName = $lead->venueDisplayName();
@@ -102,7 +107,7 @@ class LeadContractPdfRenderer
             'budget_amount' => $this->formatMoney($lead->budget_amount),
             'style_description' => $lead->style_description,
             'proposal_sent_at' => $this->formatDate($lead->proposal_sent_at),
-            'contract_sent_at' => $this->formatDate($lead->contract_sent_at) ?: now()->format('F jS Y'),
+            'contract_sent_at' => $this->formatDate($lead->contract_sent_at) ?: Language::current()->date(now(), 'F jS Y'),
             'contract_received_at' => $this->formatDate($lead->contract_received_at),
             'internal_notes' => $lead->internal_notes,
             'name' => $project?->name,
@@ -137,12 +142,14 @@ class LeadContractPdfRenderer
             'force_majeure_credit_until' => $this->forceMajeureCreditUntil($project?->event_start_date),
         ];
 
-        return preg_replace_callback('/{{\s*([a-zA-Z0-9_-]+)\s*}}/', function (array $matches) use ($values): string {
+        $profile = CompanyProfile::forRecord($lead);
+
+        return preg_replace_callback('/{{\s*([a-zA-Z0-9_-]+)\s*}}/', function (array $matches) use ($values, $profile): string {
             $key = $matches[1];
             $value = $values[$key] ?? null;
 
             if ($value === null || $value === '') {
-                $configHtml = $this->configPlaceholderHtml($key);
+                $configHtml = $profile->renderPlaceholder($key);
 
                 if ($configHtml !== null) {
                     return $configHtml;
@@ -153,37 +160,6 @@ class LeadContractPdfRenderer
 
             return e((string) $value);
         }, $content) ?? $content;
-    }
-
-    protected function configPlaceholderHtml(string $slug): ?string
-    {
-        $config = Config::query()
-            ->where('slug', $slug)
-            ->first();
-
-        if (! $config) {
-            return null;
-        }
-
-        if ($config->type === Config::TYPE_IMAGE && filled($config->img)) {
-            $path = Storage::disk('public')->path((string) $config->img);
-
-            if (! is_file($path)) {
-                return null;
-            }
-
-            return sprintf(
-                '<img src="%s" alt="%s" style="width:45mm;height:auto;">',
-                e($path),
-                e($config->label),
-            );
-        }
-
-        if ($config->type === Config::TYPE_TEXT && filled($config->text)) {
-            return e((string) $config->text);
-        }
-
-        return null;
     }
 
     protected function contractTotalFee(Lead $lead): ?string
@@ -220,7 +196,7 @@ class LeadContractPdfRenderer
             return null;
         }
 
-        return Carbon::parse($weddingDate)->addYear()->format('F jS Y');
+        return Language::current()->date(Carbon::parse($weddingDate)->addYear(), 'F jS Y');
     }
 
     protected function formatDate(mixed $value): ?string
@@ -229,7 +205,7 @@ class LeadContractPdfRenderer
             return null;
         }
 
-        return Carbon::parse($value)->format('F jS Y');
+        return Language::current()->date(Carbon::parse($value), 'F jS Y');
     }
 
     protected function formatWeddingDate(mixed $value, ?string $fallback = null): ?string
@@ -244,7 +220,7 @@ class LeadContractPdfRenderer
             return $date;
         }
 
-        return Carbon::createFromFormat('Y-m-d', $date)->format('M d, Y');
+        return Language::current()->date(Carbon::createFromFormat('Y-m-d', $date), 'M d, Y');
     }
 
     protected function formatMoney(mixed $value): ?string
@@ -255,7 +231,7 @@ class LeadContractPdfRenderer
             return null;
         }
 
-        return number_format($amount, 0, ',', '.').' euros';
+        return number_format($amount, 0, ',', '.').' '.__('euros');
     }
 
     protected function numericAmount(mixed $value): float
@@ -265,13 +241,6 @@ class LeadContractPdfRenderer
         }
 
         return (float) str_replace(',', '.', (string) $value);
-    }
-
-    protected function images(): array
-    {
-        return collect([
-            'logo' => 'images/proposal/client-logo.png',
-        ])->map(fn (string $path): string => public_path($path))->all();
     }
 
     protected function fonts(): array

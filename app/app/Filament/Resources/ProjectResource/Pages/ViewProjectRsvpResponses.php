@@ -265,13 +265,13 @@ class ViewProjectRsvpResponses extends Page
     public function downloadGuestsPdf(): StreamedResponse
     {
         $project = $this->getRecord();
-        $pdf = Pdf::loadView('pdf.project-guests', [
+        $pdf = $project->materialLanguage()->run(fn () => Pdf::loadView('pdf.project-guests', [
             'project' => $project,
             'groups' => $this->getGuestGroups(),
             'fields' => $this->getFields(),
             'summaries' => $this->getResponseSummaries(),
             'page' => $this,
-        ])->setPaper('a4', 'landscape');
+        ])->setPaper('a4', 'landscape'));
 
         return response()->streamDownload(
             static function () use ($pdf): void {

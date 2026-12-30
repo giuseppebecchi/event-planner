@@ -2,7 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\Language;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
+use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Utilities\Get;
@@ -12,6 +14,25 @@ use Filament\Support\Enums\Width;
 class EditProfile extends BaseEditProfile
 {
     protected Width | string | null $maxWidth = Width::ThreeExtraLarge;
+
+    public function form(Schema $schema): Schema
+    {
+        parent::form($schema);
+
+        return $schema->components([
+            ...$schema->getComponents(),
+            Select::make('interface_locale')
+                ->label(__('Interface language'))
+                ->options(Language::options())
+                ->default(Language::English->value)
+                ->required(),
+        ]);
+    }
+
+    protected function getRedirectUrl(): ?string
+    {
+        return static::getUrl();
+    }
 
     public function defaultForm(Schema $schema): Schema
     {
@@ -39,14 +60,14 @@ class EditProfile extends BaseEditProfile
     protected function getPasswordFormComponent(): Component
     {
         return parent::getPasswordFormComponent()
-            ->label('Nuova password')
+            ->label(__('New password'))
             ->required(fn (Get $get): bool => filled($get('passwordConfirmation')) || filled($get('currentPassword')));
     }
 
     protected function getPasswordConfirmationFormComponent(): Component
     {
         return parent::getPasswordConfirmationFormComponent()
-            ->label('Conferma nuova password')
+            ->label(__('Confirm new password'))
             ->visible()
             ->required(fn (Get $get): bool => filled($get('password')));
     }
@@ -54,7 +75,7 @@ class EditProfile extends BaseEditProfile
     protected function getCurrentPasswordFormComponent(): Component
     {
         return parent::getCurrentPasswordFormComponent()
-            ->label('Vecchia password')
+            ->label(__('Current password'))
             ->visible()
             ->required(fn (Get $get): bool => filled($get('password')));
     }

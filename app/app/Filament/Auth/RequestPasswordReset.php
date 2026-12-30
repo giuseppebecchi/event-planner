@@ -72,8 +72,8 @@ class RequestPasswordReset extends \Filament\Auth\Pages\PasswordReset\RequestPas
     protected function getEmailFormComponent(): Component
     {
         return TextInput::make('login')
-            ->label('Email address or username')
-            ->placeholder('Email address or username')
+            ->label(__('Email address or username'))
+            ->placeholder(__('Email address or username'))
             ->required()
             ->autocomplete()
             ->autofocus();
@@ -82,23 +82,23 @@ class RequestPasswordReset extends \Filament\Auth\Pages\PasswordReset\RequestPas
     protected function getRequestFormAction(): Action
     {
         return parent::getRequestFormAction()
-            ->label('Send reset instructions');
+            ->label(__('Send reset instructions'));
     }
 
     public function loginAction(): Action
     {
         return parent::loginAction()
-            ->label('Back to sign in');
+            ->label(__('Back to sign in'));
     }
 
     public function getTitle(): string | Htmlable
     {
-        return 'Forgot your password?';
+        return __('Forgot your password?');
     }
 
     public function getHeading(): string | Htmlable | null
     {
-        return 'Forgot your password?';
+        return __('Forgot your password?');
     }
 
     public function getSubheading(): string | Htmlable | null

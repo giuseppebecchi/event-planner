@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjectTimeline extends Model
 {
+    use BelongsToOrganization;
+
     protected $table = 'project_timeline';
 
     protected $fillable = [

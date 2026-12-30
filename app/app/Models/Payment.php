@@ -2,17 +2,26 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\HidesAmountsFromCollaborators;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
+    use HidesAmountsFromCollaborators;
+    use BelongsToOrganization;
+
     public const STATUS_PAID = 'paid';
     public const STATUS_UNPAID = 'unpaid';
 
     public const STATUS_OPTIONS = [
         self::STATUS_PAID => 'Paid',
         self::STATUS_UNPAID => 'Unpaid',
+    ];
+
+    private const RESTRICTED_AMOUNT_FIELDS = [
+        'amount',
     ];
 
     protected $fillable = [

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProjectSeatingPlan extends Model
 {
+    use BelongsToOrganization;
+
     public const PLAN_TYPE_OPTIONS = [
         'ceremony' => 'Ceremony',
         'aperitivo' => 'Aperitivo',

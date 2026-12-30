@@ -165,7 +165,7 @@ class ManageProjectBudgetCategory extends Page
         $this->refreshBudgetContext();
         $this->cancelSendRequest();
 
-        Notification::make()->title('Request saved')->success()->send();
+        Notification::make()->title(__('Request saved'))->success()->send();
     }
 
     public function cancelSendRequest(): void
@@ -201,7 +201,7 @@ class ManageProjectBudgetCategory extends Page
         $this->refreshBudgetContext();
         $this->cancelSendRequest();
 
-        Notification::make()->title('Request saved')->success()->send();
+        Notification::make()->title(__('Request saved'))->success()->send();
     }
 
     protected function recordQuoteRequest(int $supplierId, ?array $details = null): void
@@ -498,7 +498,7 @@ class ManageProjectBudgetCategory extends Page
         $this->cancelRecordResponse();
 
         Notification::make()
-            ->title('Response saved')
+            ->title(__('Response saved'))
             ->success()
             ->send();
     }
@@ -565,7 +565,7 @@ class ManageProjectBudgetCategory extends Page
     {
         $category = $this->categoryBudgetRecord->category;
 
-        return (int) $this->categoryBudgetRecord->category_id === Supplier::LOCATION_CATEGORY_ID
+        return (int) $this->categoryBudgetRecord->category_id === Supplier::locationCategoryId()
             || strcasecmp((string) ($category?->label_it ?? ''), 'Location') === 0
             || strcasecmp((string) ($category?->label ?? ''), 'Venue') === 0;
     }
@@ -603,7 +603,7 @@ class ManageProjectBudgetCategory extends Page
         $categoryIds = [(int) $this->categoryBudgetRecord->category_id];
 
         if ($this->isCateringCategory()) {
-            $categoryIds[] = Supplier::LOCATION_CATEGORY_ID;
+            $categoryIds[] = Supplier::locationCategoryId();
         }
 
         return array_values(array_unique(array_filter($categoryIds)));
@@ -844,16 +844,16 @@ class ManageProjectBudgetCategory extends Page
     public function createSupplierAction(): Action
     {
         return Action::make('createSupplier')
-            ->label('Add supplier')
+            ->label(__('Add supplier'))
             ->visible(fn (): bool => ! auth()->user()?->isCustomer())
-            ->modalHeading('Create supplier')
+            ->modalHeading(__('Create supplier'))
             ->modalWidth(Width::FiveExtraLarge)
             ->fillForm(fn (): array => [
                 'category_id' => $this->categoryBudgetRecord->category_id,
             ])
             ->form([
                 Placeholder::make('category_label')
-                    ->label('Service category')
+                    ->label(__('Service category'))
                     ->content(fn (): string => $this->categoryBudgetRecord->displayLabel()),
                 ...SupplierResourceSupport::mainAndAddressSections(includeCategoryField: false),
                 SupplierResourceSupport::billingSection(),
@@ -875,12 +875,12 @@ class ManageProjectBudgetCategory extends Page
     public function acceptProposalAction(): Action
     {
         return Action::make('acceptProposal')
-            ->label('Mark accepted quote')
+            ->label(__('Mark accepted quote'))
             ->color('success')
             ->visible(fn (): bool => ! auth()->user()?->isCustomer())
             ->requiresConfirmation()
-            ->modalHeading('Accept this supplier quote?')
-            ->modalDescription('The category budget will be marked as confirmed and the final amount will be updated from the selected proposal.')
+            ->modalHeading(__('Accept this supplier quote?'))
+            ->modalDescription(__('The category budget will be marked as confirmed and the final amount will be updated from the selected proposal.'))
             ->action(function (array $arguments): void {
                 $this->ensureCanManageScouting();
 
@@ -888,7 +888,7 @@ class ManageProjectBudgetCategory extends Page
 
                 if (! $proposal->hasResponse()) {
                     Notification::make()
-                        ->title('Register a response before confirming the quote')
+                        ->title(__('Register a response before confirming the quote'))
                         ->danger()
                         ->send();
 
@@ -900,7 +900,7 @@ class ManageProjectBudgetCategory extends Page
                 $this->refreshBudgetContext();
 
                 Notification::make()
-                    ->title('Accepted quote saved')
+                    ->title(__('Accepted quote saved'))
                     ->success()
                     ->send();
             });
@@ -909,16 +909,16 @@ class ManageProjectBudgetCategory extends Page
     public function sendSupplierCourtesyMessagesAction(): Action
     {
         return Action::make('sendSupplierCourtesyMessages')
-            ->label('Send courtesy message to suppliers not selected')
+            ->label(__('Send courtesy message to suppliers not selected'))
             ->color('gray')
             ->icon('heroicon-m-paper-airplane')
             ->visible(fn (): bool => ! auth()->user()?->isCustomer() && $this->canSendSupplierCourtesyMessages())
-            ->modalHeading('Send courtesy message to suppliers not selected')
-            ->modalDescription('Select the suppliers that should receive the courtesy message.')
+            ->modalHeading(__('Send courtesy message to suppliers not selected'))
+            ->modalDescription(__('Select the suppliers that should receive the courtesy message.'))
             ->modalWidth(Width::Large)
             ->form([
                 CheckboxList::make('proposal_ids')
-                    ->label('Suppliers not selected')
+                    ->label(__('Suppliers not selected'))
                     ->options(fn (): array => $this->getUnselectedSupplierOptions())
                     ->required(),
             ])
@@ -927,7 +927,7 @@ class ManageProjectBudgetCategory extends Page
 
                 if (empty($data['proposal_ids'] ?? [])) {
                     Notification::make()
-                        ->title('Select at least one supplier')
+                        ->title(__('Select at least one supplier'))
                         ->danger()
                         ->send();
 
@@ -938,7 +938,7 @@ class ManageProjectBudgetCategory extends Page
 
                 if ($sentCount === 0) {
                     Notification::make()
-                        ->title('No selectable suppliers found')
+                        ->title(__('No selectable suppliers found'))
                         ->danger()
                         ->send();
 
@@ -946,8 +946,8 @@ class ManageProjectBudgetCategory extends Page
                 }
 
                 Notification::make()
-                    ->title($sentCount === 1 ? 'Courtesy message sent' : 'Courtesy messages sent')
-                    ->body($sentCount.' supplier'.($sentCount === 1 ? '' : 's').' notified.')
+                    ->title($sentCount === 1 ? __('Courtesy message sent') : __('Courtesy messages sent'))
+                    ->body(trans_choice(':count supplier notified.|:count suppliers notified.', $sentCount))
                     ->success()
                     ->send();
             });

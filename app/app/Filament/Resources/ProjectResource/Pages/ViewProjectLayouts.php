@@ -195,7 +195,7 @@ class ViewProjectLayouts extends Page
         $this->closeSeatingPlanEditor();
 
         Notification::make()
-            ->title($wasEditing ? 'Layout updated' : 'Layout created')
+            ->title($wasEditing ? __('Layout updated') : __('Layout created'))
             ->success()
             ->send();
     }
@@ -221,7 +221,7 @@ class ViewProjectLayouts extends Page
         $this->getRecord()->unsetRelation('seatingPlans');
 
         Notification::make()
-            ->title('Layout deleted')
+            ->title(__('Layout deleted'))
             ->success()
             ->send();
     }

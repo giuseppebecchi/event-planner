@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Support\Language;
 use App\Filament\Resources\Concerns\HasVenueFormFields;
 use App\Filament\Resources\LeadResource\Pages;
 use App\Models\EventType;
@@ -34,6 +35,8 @@ use Illuminate\Support\HtmlString;
 
 class LeadResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     use HasVenueFormFields;
 
     protected static ?string $model = Lead::class;
@@ -54,12 +57,12 @@ class LeadResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'List';
+        return __('List');
     }
 
     public static function canViewAny(): bool
     {
-        return ! auth()->user()?->isCustomer();
+        return ! auth()->user()?->isCustomer() && (auth()->user()?->canAccessNavigationModule('leads') ?? true);
     }
 
     public static function getEloquentQuery(): Builder
@@ -79,8 +82,8 @@ class LeadResource extends Resource
             ])
                 ->columnSpanFull()
                 ->schema([
-                    Section::make('Inquiry')
-                        ->description('Capture the first contact and qualification details.')
+                    Section::make(__('Inquiry'))
+                        ->description(__('Capture the first contact and qualification details.'))
                         ->icon('heroicon-o-sparkles')
                         ->columnSpan([
                             'default' => 1,
@@ -89,69 +92,78 @@ class LeadResource extends Resource
                         ->columns(3)
                         ->schema([
                             Components\DatePicker::make('requested_at')
-                                ->label('Inquiry date')
+                                ->label(__('Inquiry date'))
                                 ->native(false),
                             Components\Select::make('source')
-                                ->label('Source')
-                                ->options(Lead::SOURCE_OPTIONS)
+                                ->label(__('Source'))
+                                ->options(array_map('__', Lead::SOURCE_OPTIONS))
                                 ->searchable(),
                             Components\Select::make('event_type_id')
-                                ->label('Event type')
+                                ->label(__('Event type'))
                                 ->relationship('eventType', 'name', fn (Builder $query): Builder => $query->orderBy('order'))
                                 ->default(fn (): ?int => EventType::weddingId())
                                 ->searchable()
                                 ->preload()
                                 ->required(),
                             Components\TextInput::make('couple_name')
-                                ->label('Couple name')
+                                ->label(__('Couple name'))
                                 ->required()
                                 ->maxLength(255),
+                            Components\Select::make('preferred_language')
+                                ->label(__('Couple communications and materials'))
+                                ->options(Language::options())
+                                ->default(Language::English->value)
+                                ->required(),
                             Components\TextInput::make('budget_amount')
-                                ->label('Estimated budget')
+                                ->label(__('Estimated budget'))
+                                ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                                 ->numeric()
                                 ->prefix('EUR')
                                 ->step(0.01)
                                 ->minValue(0),
                             Components\Toggle::make('venue_included_in_budget')
-                                ->label('Venue included in budget')
-                                ->helperText('If enabled, project totals include Venue; otherwise Venue is tracked separately.'),
+                                ->label(__('Venue included in budget'))
+                                ->helperText(__('If enabled, project totals include Venue; otherwise Venue is tracked separately.')),
                             Components\Toggle::make('welcome_event_included_in_budget')
-                                ->label('Welcome event included in budget'),
+                                ->label(__('Welcome event included in budget')),
                             Components\Toggle::make('farewell_event_included_in_budget')
-                                ->label('Farewell event included in budget'),
+                                ->label(__('Farewell event included in budget')),
                             Components\Select::make('status')
-                                ->label('Lead status')
-                                ->options(Lead::STATUS_OPTIONS)
+                                ->label(__('Lead status'))
+                                ->options(array_map('__', Lead::STATUS_OPTIONS))
+                                ->disableOptionWhen(fn (string $value, ?Lead $record): bool => $value === 'proposal_sent'
+                                    && $record?->status !== 'proposal_sent'
+                                    && auth()->user()?->canSendLeadProposal() === false)
                                 ->default('new')
                                 ->required(),
                             Components\Select::make('evaluation_outcome')
-                                ->label('Evaluation outcome')
-                                ->options(Lead::EVALUATION_OUTCOME_OPTIONS)
+                                ->label(__('Evaluation outcome'))
+                                ->options(array_map('__', Lead::EVALUATION_OUTCOME_OPTIONS))
                                 ->default('maybe')
                                 ->required(),
                             Components\TextInput::make('estimated_guest_count')
-                                ->label('Estimated guests')
+                                ->label(__('Estimated guests'))
                                 ->numeric()
                                 ->minValue(0),
                             Components\TextInput::make('desired_region')
-                                ->label('Preferred region')
+                                ->label(__('Preferred region'))
                                 ->maxLength(255),
                             Components\TextInput::make('wedding_period')
-                                ->label('Dates, period or month')
+                                ->label(__('Dates, period or month'))
                                 ->maxLength(255),
                             Components\DatePicker::make('wedding_date')
-                                ->label('Date')
+                                ->label(__('Date'))
                                 ->native(false)
                                 ->format('Y-m-d')
                                 ->displayFormat('M d, Y'),
                             Components\Toggle::make('send_automatic_follow_up')
-                                ->label('Send automatic follow up')
-                                ->helperText('Enable only for leads that should receive an automatic follow-up email.')
+                                ->label(__('Send automatic follow up'))
+                                ->helperText(__('Enable only for leads that should receive an automatic follow-up email.'))
                                 ->default(false)
                                 ->live()
                                 ->columnSpan(2),
                             Components\TextInput::make('follow_up_days')
-                                ->label('Follow up days')
+                                ->label(__('Follow up days'))
                                 ->numeric()
                                 ->minValue(1)
                                 ->maxValue(60)
@@ -159,7 +171,7 @@ class LeadResource extends Resource
                                 ->required(fn (callable $get): bool => (bool) $get('send_automatic_follow_up'))
                                 ->visible(fn (callable $get): bool => (bool) $get('send_automatic_follow_up')),
                             Components\DateTimePicker::make('follow_up_sent_at')
-                                ->label('Follow up sent at')
+                                ->label(__('Follow up sent at'))
                                 ->native(false)
                                 ->seconds(false)
                                 ->disabled()
@@ -171,62 +183,62 @@ class LeadResource extends Resource
                     Group::make()
                         ->columnSpan(1)
                         ->schema([
-                            Section::make('Main Contact')
-                                ->description('Primary communication details for the couple.')
+                            Section::make(__('Main Contact'))
+                                ->description(__('Primary communication details for the couple.'))
                                 ->icon('heroicon-o-envelope')
                                 ->columns(3)
                                 ->schema([
                                     Components\TextInput::make('first_name')
-                                        ->label('First name')
+                                        ->label(__('First name'))
                                         ->maxLength(255),
                                     Components\TextInput::make('last_name')
-                                        ->label('Last name')
+                                        ->label(__('Last name'))
                                         ->maxLength(255),
                                     Components\TextInput::make('email')
-                                        ->label('Email')
+                                        ->label(__('Email'))
                                         ->email()
                                         ->maxLength(255),
                                     Components\TextInput::make('phone')
-                                        ->label('Phone')
+                                        ->label(__('Phone'))
                                         ->tel()
                                         ->maxLength(50),
                                     Components\TextInput::make('nationality')
-                                        ->label('Nationality')
+                                        ->label(__('Nationality'))
                                         ->maxLength(100),
                                     Components\Placeholder::make('main_contact_spacer')
                                         ->hiddenLabel()
                                         ->content(''),
                                     Components\TextInput::make('address')
-                                        ->label('Address'),
+                                        ->label(__('Address')),
                                     Components\TextInput::make('city')
-                                        ->label('City')
+                                        ->label(__('City'))
                                         ->maxLength(255),
                                     Components\TextInput::make('country')
-                                        ->label('Country')
+                                        ->label(__('Country'))
                                         ->maxLength(255),
                                 ]),
 
-                            Section::make('Partner Contact')
-                                ->description('Secondary communication details for the partner.')
+                            Section::make(__('Partner Contact'))
+                                ->description(__('Secondary communication details for the partner.'))
                                 ->icon('heroicon-o-user-plus')
                                 ->columns(3)
                                 ->schema([
                                     Components\TextInput::make('secondary_first_name')
-                                        ->label('First name')
+                                        ->label(__('First name'))
                                         ->maxLength(255),
                                     Components\TextInput::make('secondary_last_name')
-                                        ->label('Last name')
+                                        ->label(__('Last name'))
                                         ->maxLength(255),
                                     Components\TextInput::make('secondary_email')
-                                        ->label('Email')
+                                        ->label(__('Email'))
                                         ->email()
                                         ->maxLength(255),
                                     Components\TextInput::make('secondary_phone')
-                                        ->label('Phone')
+                                        ->label(__('Phone'))
                                         ->tel()
                                         ->maxLength(50),
                                     Components\TextInput::make('secondary_nationality')
-                                        ->label('Nationality')
+                                        ->label(__('Nationality'))
                                         ->maxLength(100),
                                 ]),
                         ]),
@@ -235,39 +247,39 @@ class LeadResource extends Resource
             static::venueSection(
                 leadingFields: [
                     Components\Select::make('ceremony_type')
-                        ->label('Ceremony type')
-                        ->options(Lead::CEREMONY_TYPE_OPTIONS),
+                        ->label(__('Ceremony type'))
+                        ->options(array_map('__', Lead::CEREMONY_TYPE_OPTIONS)),
                     Components\Select::make('location_request_type')
-                        ->label('Venue request')
-                        ->options(Lead::LOCATION_REQUEST_TYPE_OPTIONS),
+                        ->label(__('Venue request'))
+                        ->options(array_map('__', Lead::LOCATION_REQUEST_TYPE_OPTIONS)),
                 ],
                 trailingFields: [
                     Components\TextInput::make('estimated_timings')
-                        ->label('Estimated timings')
+                        ->label(__('Estimated timings'))
                         ->maxLength(255),
                     Components\TextInput::make('ceremony_location')
-                        ->label('Ceremony location')
+                        ->label(__('Ceremony location'))
                         ->maxLength(255),
                     Components\TextInput::make('ceremony_details')
-                        ->label('Religious ceremony details / notes')
+                        ->label(__('Religious ceremony details / notes'))
                         ->maxLength(255),
                     Components\TextInput::make('additional_events')
-                        ->label('Events before / after the wedding')
+                        ->label(__('Events before / after the wedding'))
                         ->maxLength(255),
                 ],
             ),
 
-            Section::make('Style and internal notes')
-                ->description('Moodboard direction, planner notes and internal context.')
+            Section::make(__('Style and internal notes'))
+                ->description(__('Moodboard direction, planner notes and internal context.'))
                 ->icon('heroicon-o-swatch')
                 ->columns(2)
                 ->schema([
                     Components\TextInput::make('style_description')
-                        ->label('Wedding style')
+                        ->label(__('Wedding style'))
                         ->maxLength(255)
                         ->columnSpanFull(),
                     Components\Textarea::make('internal_notes')
-                        ->label('Internal notes')
+                        ->label(__('Internal notes'))
                         ->rows(4)
                         ->columnSpanFull(),
                 ]),
@@ -291,55 +303,60 @@ class LeadResource extends Resource
             ->recordUrl(fn (Lead $record): string => static::getUrl('edit', ['record' => $record]))
             ->columns([
                 TextColumn::make('requested_at')
-                    ->label('Date')
+                    ->label(__('Date'))
                     ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('couple_name')
-                    ->label('Couple')
+                    ->label(__('Couple'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('first_name')
-                    ->label('First name')
+                    ->label(__('First name'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('last_name')
-                    ->label('Last name')
+                    ->label(__('Last name'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('source')
-                    ->label('Source')
+                    ->label(__('Source'))
                     ->badge(),
                 TextColumn::make('eventType.name')
-                    ->label('Event type')
+                    ->label(__('Event type'))
                     ->badge()
                     ->sortable(),
                 TextColumn::make('desired_region')
-                    ->label('Region')
+                    ->label(__('Region'))
                     ->searchable(),
                 TextColumn::make('wedding_date')
-                    ->label('Date')
+                    ->label(__('Date'))
                     ->date('M d, Y')
                     ->searchable()
                     ->sortable()
                     ->toggleable(),
                 TextColumn::make('estimated_guest_count')
-                    ->label('Guests')
+                    ->label(__('Guests'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('budget_amount')
-                    ->label('Budget')
+                    ->label(__('Budget'))
+                    ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                     ->money('EUR')
                     ->sortable(),
                 TextColumn::make('follow_up_summary')
-                    ->label('Follow up')
+                    ->label(__('Follow up'))
                     ->state(function (Lead $record): HtmlString {
                         if ($record->send_automatic_follow_up) {
-                            $sentAt = $record->follow_up_sent_at?->format('d M Y H:i');
+                            $sentAt = Language::current()->date($record->follow_up_sent_at, 'd M Y H:i', 'd M Y H:i');
+                            $status = $sentAt ? __('Automatic sent') : __('Automatic enabled');
+                            $caption = $sentAt
+                                ? __('Sent :date', ['date' => $sentAt])
+                                : trans_choice('After :count days', (int) $record->follow_up_days);
 
                             return new HtmlString(
                                 '<div style="display:flex;flex-direction:column;gap:4px;">'.
-                                '<span style="font-weight:700;color:'.($sentAt ? '#617563' : '#8f6a2a').';">Automatic '.($sentAt ? 'sent' : 'enabled').'</span>'.
-                                '<span style="font-size:12px;color:#8c857e;">'.($sentAt ? 'Sent '.e($sentAt) : 'After '.(int) $record->follow_up_days.' days').'</span>'.
+                                '<span style="font-weight:700;color:'.($sentAt ? '#617563' : '#8f6a2a').';">'.e($status).'</span>'.
+                                '<span style="font-size:12px;color:#8c857e;">'.e($caption).'</span>'.
                                 '</div>'
                             );
                         }
@@ -351,37 +368,37 @@ class LeadResource extends Resource
                         if ($total === 0) {
                             return new HtmlString(
                                 '<div style="display:flex;flex-direction:column;gap:4px;">'.
-                                '<span style="font-weight:700;color:#8c857e;">No follow up</span>'.
-                                '<span style="font-size:12px;color:#a8a29e;">Nothing scheduled yet</span>'.
+                                '<span style="font-weight:700;color:#8c857e;">'.e(__('No follow up')).'</span>'.
+                                '<span style="font-size:12px;color:#a8a29e;">'.e(__('Nothing scheduled yet')).'</span>'.
                                 '</div>'
                             );
                         }
 
                         $chips = [];
-                        $chips[] = '<span style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;background:rgba(46,74,98,.10);color:#2E4A62;">'.$total.' total</span>';
-                        $chips[] = '<span style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;background:'.($pending > 0 ? 'rgba(122,143,123,.16);color:#617563;' : 'rgba(168,162,158,.16);color:#7b7570;').'">'.$pending.' pending</span>';
+                        $chips[] = '<span style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;background:rgba(46,74,98,.10);color:#2E4A62;">'.e(__(':count total', ['count' => $total])).'</span>';
+                        $chips[] = '<span style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;background:'.($pending > 0 ? 'rgba(122,143,123,.16);color:#617563;' : 'rgba(168,162,158,.16);color:#7b7570;').'">'.e(__(':count pending', ['count' => $pending])).'</span>';
 
-                        $meta = '<span style="font-size:12px;color:#8c857e;">No due date planned</span>';
+                        $meta = '<span style="font-size:12px;color:#8c857e;">'.e(__('No due date planned')).'</span>';
 
                         if ($nextDueRaw) {
                             $nextDue = \Illuminate\Support\Carbon::parse($nextDueRaw);
-                            $days = now()->startOfDay()->diffInDays($nextDue->startOfDay(), false);
+                            $days = (int) now()->startOfDay()->diffInDays($nextDue->startOfDay(), false);
 
                             if ($days < 0) {
                                 $tone = 'background:rgba(227,183,178,.28);color:#8f5954;';
-                                $label = 'Overdue by '.abs($days).'d';
+                                $label = trans_choice('Overdue by :countd', abs($days));
                             } elseif ($days === 0) {
                                 $tone = 'background:rgba(201,169,106,.20);color:#8f6a2a;';
-                                $label = 'Due today';
+                                $label = __('Due today');
                             } elseif ($days <= 3) {
                                 $tone = 'background:rgba(201,169,106,.18);color:#9a7a39;';
-                                $label = 'Due in '.$days.'d';
+                                $label = trans_choice('Due in :countd', $days);
                             } else {
                                 $tone = 'background:rgba(46,74,98,.10);color:#2E4A62;';
-                                $label = 'Next '.$nextDue->format('d M');
+                                $label = __('Next :date', ['date' => Language::current()->date($nextDue, 'd M', 'd M')]);
                             }
 
-                            $meta = '<span style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;'.$tone.'">'.$label.'</span>';
+                            $meta = '<span style="display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;'.$tone.'">'.e($label).'</span>';
                         }
 
                         return new HtmlString(
@@ -393,26 +410,26 @@ class LeadResource extends Resource
                     })
                     ->html(),
                 TextColumn::make('status')
-                    ->label('Status')
+                    ->label(__('Status'))
                     ->badge(),
                 TextColumn::make('evaluation_outcome')
-                    ->label('Match')
+                    ->label(__('Match'))
                     ->badge(),
             ])
             ->filters([
                 TrashedFilter::make(),
                 SelectFilter::make('status')
-                    ->label('Status')
-                    ->options(Lead::STATUS_OPTIONS),
+                    ->label(__('Status'))
+                    ->options(array_map('__', Lead::STATUS_OPTIONS)),
                 SelectFilter::make('source')
-                    ->label('Source')
-                    ->options(Lead::SOURCE_OPTIONS),
+                    ->label(__('Source'))
+                    ->options(array_map('__', Lead::SOURCE_OPTIONS)),
                 SelectFilter::make('event_type_id')
-                    ->label('Event type')
+                    ->label(__('Event type'))
                     ->relationship('eventType', 'name'),
                 SelectFilter::make('evaluation_outcome')
-                    ->label('Match')
-                    ->options(Lead::EVALUATION_OUTCOME_OPTIONS),
+                    ->label(__('Match'))
+                    ->options(array_map('__', Lead::EVALUATION_OUTCOME_OPTIONS)),
             ])
             ->recordActions([
                 EditAction::make(),
@@ -433,125 +450,130 @@ class LeadResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Inquiry')
+            Section::make(__('Inquiry'))
                 ->icon('heroicon-o-sparkles')
                 ->columns(4)
                 ->schema([
                     TextEntry::make('requested_at')
-                        ->label('Inquiry date')
+                        ->label(__('Inquiry date'))
                         ->date('d/m/Y'),
                     TextEntry::make('source')
-                        ->formatStateUsing(fn (?string $state): ?string => $state ? (Lead::SOURCE_OPTIONS[$state] ?? $state) : null)
+                        ->formatStateUsing(fn (?string $state): ?string => $state ? __(Lead::SOURCE_OPTIONS[$state] ?? $state) : null)
                         ->badge(),
                     TextEntry::make('eventType.name')
-                        ->label('Event type')
+                        ->label(__('Event type'))
                         ->badge(),
                     TextEntry::make('couple_name')
-                        ->label('Couple'),
+                        ->label(__('Couple')),
+                    TextEntry::make('preferred_language')
+                        ->label(__('Couple communications and materials'))
+                        ->state(fn (Lead $record): string => Language::options()[$record->materialLanguage()->value]),
                     TextEntry::make('public_form_url')
-                        ->label('Public form')
+                        ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
+                        ->label(__('Public form'))
                         ->copyable()
-                        ->copyMessage('Public form link copied')
+                        ->copyMessage(__('Public form link copied'))
                         ->url(fn (?string $state): ?string => $state, shouldOpenInNewTab: true)
                         ->columnSpanFull(),
                     TextEntry::make('budget_amount')
-                        ->label('Budget')
+                        ->label(__('Budget'))
+                        ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                         ->money('EUR'),
                     TextEntry::make('venue_included_in_budget')
-                        ->label('Venue included in budget')
+                        ->label(__('Venue included in budget'))
                         ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No')
                         ->badge(),
                     TextEntry::make('status')
-                        ->formatStateUsing(fn (?string $state): ?string => $state ? (Lead::STATUS_OPTIONS[$state] ?? $state) : null)
+                        ->formatStateUsing(fn (?string $state): ?string => $state ? __(Lead::STATUS_OPTIONS[$state] ?? $state) : null)
                         ->badge(),
                     TextEntry::make('evaluation_outcome')
-                        ->label('Match')
-                        ->formatStateUsing(fn (?string $state): ?string => $state ? (Lead::EVALUATION_OUTCOME_OPTIONS[$state] ?? $state) : null)
+                        ->label(__('Match'))
+                        ->formatStateUsing(fn (?string $state): ?string => $state ? __(Lead::EVALUATION_OUTCOME_OPTIONS[$state] ?? $state) : null)
                         ->badge(),
                     TextEntry::make('estimated_guest_count')
-                        ->label('Guests'),
+                        ->label(__('Guests')),
                     TextEntry::make('desired_region')
-                        ->label('Region'),
+                        ->label(__('Region')),
                 ]),
-            Section::make('Main Contact')
+            Section::make(__('Main Contact'))
                 ->icon('heroicon-o-envelope')
                 ->columns(3)
                 ->schema([
                     TextEntry::make('first_name')
-                        ->label('First name'),
+                        ->label(__('First name')),
                     TextEntry::make('last_name')
-                        ->label('Last name'),
+                        ->label(__('Last name')),
                     TextEntry::make('email')
-                        ->label('Email'),
+                        ->label(__('Email')),
                     TextEntry::make('phone')
-                        ->label('Phone'),
+                        ->label(__('Phone')),
                     TextEntry::make('nationality')
-                        ->label('Nationality'),
+                        ->label(__('Nationality')),
                     TextEntry::make('main_contact_spacer')
                         ->hiddenLabel()
                         ->state(''),
                     TextEntry::make('address')
-                        ->label('Address'),
+                        ->label(__('Address')),
                     TextEntry::make('city')
-                        ->label('City'),
+                        ->label(__('City')),
                     TextEntry::make('country')
-                        ->label('Country'),
+                        ->label(__('Country')),
                     TextEntry::make('wedding_period')
-                        ->label('Wedding period'),
+                        ->label(__('Wedding period')),
                     TextEntry::make('wedding_date')
-                        ->label('Date')
+                        ->label(__('Date'))
                         ->date('M d, Y'),
                 ]),
-            Section::make('Partner Contact')
+            Section::make(__('Partner Contact'))
                 ->icon('heroicon-o-user-plus')
                 ->columns(3)
                 ->schema([
                     TextEntry::make('secondary_first_name')
-                        ->label('First name'),
+                        ->label(__('First name')),
                     TextEntry::make('secondary_last_name')
-                        ->label('Last name'),
+                        ->label(__('Last name')),
                     TextEntry::make('secondary_email')
-                        ->label('Email'),
+                        ->label(__('Email')),
                     TextEntry::make('secondary_phone')
-                        ->label('Phone'),
+                        ->label(__('Phone')),
                     TextEntry::make('secondary_nationality')
-                        ->label('Nationality'),
+                        ->label(__('Nationality')),
                 ]),
-            Section::make('Ceremony and venue')
+            Section::make(__('Ceremony and venue'))
                 ->icon('heroicon-o-building-library')
                 ->columns(3)
                 ->schema([
                     TextEntry::make('ceremony_type')
-                        ->label('Ceremony type')
-                        ->formatStateUsing(fn (?string $state): ?string => $state ? (Lead::CEREMONY_TYPE_OPTIONS[$state] ?? $state) : null),
+                        ->label(__('Ceremony type'))
+                        ->formatStateUsing(fn (?string $state): ?string => $state ? __(Lead::CEREMONY_TYPE_OPTIONS[$state] ?? $state) : null),
                     TextEntry::make('location_request_type')
-                        ->label('Venue request')
-                        ->formatStateUsing(fn (?string $state): ?string => $state ? (Lead::LOCATION_REQUEST_TYPE_OPTIONS[$state] ?? $state) : null),
+                        ->label(__('Venue request'))
+                        ->formatStateUsing(fn (?string $state): ?string => $state ? __(Lead::LOCATION_REQUEST_TYPE_OPTIONS[$state] ?? $state) : null),
                     TextEntry::make('venue')
-                        ->label('Deprecated venue/reception')
+                        ->label(__('Deprecated venue/reception'))
                         ->visible(fn (Lead $record): bool => filled($record->venue)),
                     TextEntry::make('venueRecord.name')
-                        ->label('Venue/reception (already defined)'),
+                        ->label(__('Venue/reception (already defined)')),
                     TextEntry::make('ceremony_location')
-                        ->label('Ceremony location'),
+                        ->label(__('Ceremony location')),
                     TextEntry::make('estimated_timings')
-                        ->label('Estimated timings'),
+                        ->label(__('Estimated timings')),
                     TextEntry::make('additional_events')
-                        ->label('Additional events')
+                        ->label(__('Additional events'))
                         ->columnSpanFull(),
                     TextEntry::make('ceremony_details')
-                        ->label('Ceremony details')
+                        ->label(__('Ceremony details'))
                         ->columnSpanFull(),
                 ]),
-            Section::make('Style and notes')
+            Section::make(__('Style and notes'))
                 ->icon('heroicon-o-swatch')
                 ->columns(2)
                 ->schema([
                     TextEntry::make('style_description')
-                        ->label('Wedding style')
+                        ->label(__('Wedding style'))
                         ->columnSpanFull(),
                     TextEntry::make('internal_notes')
-                        ->label('Internal notes')
+                        ->label(__('Internal notes'))
                         ->columnSpanFull(),
                 ]),
         ]);
@@ -572,6 +594,7 @@ class LeadResource extends Resource
             'documents' => Pages\ManageLeadDocuments::route('/{record}/documents'),
             'follow-ups' => Pages\ManageLeadFollowUps::route('/{record}/follow-ups'),
             'proposal' => Pages\ViewLeadProposal::route('/{record}/proposal'),
+            'moodboard-studio' => Pages\LeadMoodboardStudio::route('/{record}/moodboard-studio'),
             'contract' => Pages\ViewLeadContract::route('/{record}/contract'),
             'form-data' => Pages\ViewLeadFormData::route('/{record}/form-data'),
             'budget-composition' => Pages\ViewLeadBudgetComposition::route('/{record}/budget-composition'),
@@ -598,14 +621,17 @@ class LeadResource extends Resource
                 ->isActiveWhen(fn (): bool => request()->routeIs(static::getRouteBaseName().'.form-data'))
                 ->url(static::getUrl('form-data', ['record' => $page->getRecord()])),
             NavigationItem::make('Budget composition')
+                ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                 ->icon('heroicon-o-banknotes')
                 ->isActiveWhen(fn (): bool => request()->routeIs(static::getRouteBaseName().'.budget-composition'))
                 ->url(static::getUrl('budget-composition', ['record' => $page->getRecord()])),
             NavigationItem::make('Proposal')
+                ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                 ->icon('heroicon-o-document-check')
                 ->isActiveWhen(fn (): bool => request()->routeIs(static::getRouteBaseName().'.proposal'))
                 ->url(static::getUrl('proposal', ['record' => $page->getRecord()])),
             NavigationItem::make('Contract')
+                ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                 ->icon('heroicon-o-document-text')
                 ->isActiveWhen(fn (): bool => request()->routeIs(static::getRouteBaseName().'.contract'))
                 ->url(static::getUrl('contract', ['record' => $page->getRecord()])),

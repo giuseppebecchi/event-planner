@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <style>
@@ -181,23 +181,23 @@
 </head>
 <body>
     <div class="cover">
-        <p class="brand">Fairytale Italy Weddings</p>
-        <h1>Budget estimate<br>{{ $summary['couple'] }}</h1>
+        <p class="brand">{{ $companyName }}</p>
+        <h1>{{ __('Budget estimate') }}<br>{{ $summary['couple'] }}</h1>
         <p class="subtitle">Prepared for the client on {{ $summary['issued_at'] }}</p>
 
         <table class="hero-grid">
             <tr>
-                <td><span class="label">Wedding date</span><span class="value">{{ $summary['date'] }}</span></td>
-                <td><span class="label">Venue</span><span class="value">{{ $summary['location'] }}</span></td>
-                <td><span class="label">Guests</span><span class="value">{{ $summary['guests'] ?: 'To be confirmed' }}</span></td>
-                <td><span class="label">Client budget</span><span class="value">{{ $money($summary['client_budget']) }}</span></td>
+                <td><span class="label">{{ __('Wedding date') }}</span><span class="value">{{ $summary['date'] }}</span></td>
+                <td><span class="label">{{ __('Venue') }}</span><span class="value">{{ $summary['location'] }}</span></td>
+                <td><span class="label">{{ __('Guests') }}</span><span class="value">{{ $summary['guests'] ?: 'To be confirmed' }}</span></td>
+                <td><span class="label">{{ __('Client budget') }}</span><span class="value">{{ $money($summary['client_budget']) }}</span></td>
             </tr>
         </table>
     </div>
 
     <table class="total-strip">
         <tr>
-            <td class="total-title">Estimated total budget</td>
+            <td class="total-title">{{ __('Estimated total budget') }}</td>
             <td class="total-value">{{ $money($totals['grand_total']) }}</td>
         </tr>
     </table>
@@ -205,12 +205,12 @@
     @if ($sideEvents !== [])
         <section class="section" style="page-break-inside: avoid;">
             <div class="section-head">
-                <h2>Welcome and farewell estimates</h2>
-                <p class="section-description">Only the amount included in the budget is compared with the couple's budget.</p>
+                <h2>{{ __('Welcome and farewell estimates') }}</h2>
+                <p class="section-description">{{ __('Only the amount included in the budget is compared with the couple\'s budget.') }}</p>
             </div>
             <table class="budget side-event-budget">
                 <thead>
-                    <tr><th>Event</th><th>Budget treatment</th><th>Estimate</th></tr>
+                    <tr><th>{{ __('Event') }}</th><th>{{ __('Budget treatment') }}</th><th>{{ __('Estimate') }}</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($sideEvents as $event)
@@ -220,8 +220,8 @@
                             <td class="amount">{{ $event['amount'] === null ? 'To be estimated' : ($event['amount'] === 0.0 ? 'EUR 0,00' : $money($event['amount'])) }}</td>
                         </tr>
                     @endforeach
-                    <tr class="total"><td colspan="2">Total included in budget</td><td class="amount">{{ $money($totals['included_total']) }}</td></tr>
-                    <tr class="total"><td colspan="2">Total outside budget</td><td class="amount">{{ $totals['outside_total'] > 0 ? $money($totals['outside_total']) : 'EUR 0,00' }}</td></tr>
+                    <tr class="total"><td colspan="2">{{ __('Total included in budget') }}</td><td class="amount">{{ $money($totals['included_total']) }}</td></tr>
+                    <tr class="total"><td colspan="2">{{ __('Total outside budget') }}</td><td class="amount">{{ $totals['outside_total'] > 0 ? $money($totals['outside_total']) : 'EUR 0,00' }}</td></tr>
                 </tbody>
             </table>
         </section>
@@ -239,9 +239,9 @@
                 <table class="budget">
                     <thead>
                         <tr>
-                            <th>Item</th>
-                            <th>Notes</th>
-                            <th>Amount</th>
+                            <th>{{ __('Item') }}</th>
+                            <th>{{ __('Notes') }}</th>
+                            <th>{{ __('Amount') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -253,13 +253,13 @@
                             </tr>
                         @endforeach
                         <tr class="total">
-                            <td colspan="2">Section total</td>
+                            <td colspan="2">{{ __('Section total') }}</td>
                             <td class="amount">{{ $money(collect($section['rows'])->sum('amount')) }}</td>
                         </tr>
                     </tbody>
                 </table>
             @else
-                <div class="empty">No items have been added to this section yet.</div>
+                <div class="empty">{{ __('No items have been added to this section yet.') }}</div>
             @endif
         </section>
     @endforeach

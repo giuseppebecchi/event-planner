@@ -6,6 +6,7 @@ use App\Models\Lead;
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\SurveyFilledNotification;
+use App\Support\CompanyProfile;
 use App\Support\LeadQuestionnaire;
 use App\Support\LeadQuestionnaireImageProcessor;
 use Illuminate\Http\RedirectResponse;
@@ -19,16 +20,20 @@ class PublicLeadFormController extends Controller
     {
         $lead = $this->resolveLead($hashId);
 
+        $company = CompanyProfile::forRecord($lead)->settings();
+
         if ($lead->form_completed_at) {
             return view('public.forms.lead-questionnaire-success', [
                 'lead' => $lead,
+                'company' => $company,
                 'alreadySubmitted' => true,
             ]);
         }
 
         return view('public.forms.lead-questionnaire', [
             'lead' => $lead,
-            'questions' => LeadQuestionnaire::definition(),
+            'company' => $company,
+            'questions' => LeadQuestionnaire::definition($company['questionnaire_discovery']),
         ]);
     }
 
@@ -87,14 +92,18 @@ class PublicLeadFormController extends Controller
 
     protected function resolveLead(string $hashId): Lead
     {
-        return Lead::query()
+        $lead = Lead::query()
             ->where('public_form_hash', $hashId)
             ->firstOrFail();
+        app()->setLocale($lead->materialLanguage()->value);
+
+        return $lead;
     }
 
     protected function notifyEnabledAdmins(Lead $lead): void
     {
         User::query()
+            ->where('organization_id', $lead->organization_id)
             ->where('notification_enabled', true)
             ->whereHas('role', fn ($query) => $query->whereIn('name', [Role::SUPER_ADMIN, Role::ADMIN]))
             ->get()
@@ -161,10 +170,10 @@ class PublicLeadFormController extends Controller
     protected function attributes(): array
     {
         $attributes = collect(LeadQuestionnaire::definition())
-            ->mapWithKeys(fn (array $question): array => [$question['key'] => $question['label']])
+            ->mapWithKeys(fn (array $question): array => [$question['key'] => __($question['label'])])
             ->all();
 
-        $attributes['visual_inspirations.*'] = 'visual inspiration image';
+        $attributes['visual_inspirations.*'] = __('visual inspiration image');
 
         return $attributes;
     }

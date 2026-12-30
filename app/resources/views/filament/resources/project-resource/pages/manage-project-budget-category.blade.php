@@ -1035,7 +1035,7 @@
                 </a>
 
                 <span class="wm-scout-status {{ $budget->budget_status === \App\Models\CategoryBudget::STATUS_CONFIRMED ? 'is-confirmed' : ($budget->budget_status === \App\Models\CategoryBudget::STATUS_IN_EVALUATION ? 'is-evaluation' : '') }}">
-                    {{ \App\Models\CategoryBudget::STATUS_OPTIONS[$budget->budget_status] ?? $budget->budget_status }}
+                    {{ __(\App\Models\CategoryBudget::STATUS_OPTIONS[$budget->budget_status] ?? $budget->budget_status) }}
                 </span>
             </div>
 
@@ -1051,27 +1051,27 @@
 
             <div class="wm-scout-kpis">
                 <div class="wm-scout-kpi">
-                    <p class="wm-scout-kpi-label">Couple budget</p>
+                    <p class="wm-scout-kpi-label">{{ __('Couple budget') }}</p>
                     <p class="wm-scout-kpi-value">{{ $summary['couple_budget'] !== null ? 'EUR ' . number_format($summary['couple_budget'], 2, ',', '.') : '—' }}</p>
                 </div>
                 <div class="wm-scout-kpi">
-                    <p class="wm-scout-kpi-label">Estimate</p>
+                    <p class="wm-scout-kpi-label">{{ __('Estimate') }}</p>
                     <p class="wm-scout-kpi-value">EUR {{ number_format($summary['estimated_amount'], 2, ',', '.') }}</p>
                 </div>
                 <div class="wm-scout-kpi">
-                    <p class="wm-scout-kpi-label">Working quote</p>
+                    <p class="wm-scout-kpi-label">{{ __('Working quote') }}</p>
                     <p class="wm-scout-kpi-value">{{ $summary['comparison_amount'] !== null ? 'EUR ' . number_format($summary['comparison_amount'], 2, ',', '.') : '—' }}</p>
                 </div>
                 <div class="wm-scout-kpi is-primary">
-                    <p class="wm-scout-kpi-label">Confirmed</p>
+                    <p class="wm-scout-kpi-label">{{ __('Confirmed') }}</p>
                     <p class="wm-scout-kpi-value">{{ $summary['final_amount'] !== null ? 'EUR ' . number_format($summary['final_amount'], 2, ',', '.') : '—' }}</p>
                 </div>
                 <div class="wm-scout-kpi">
-                    <p class="wm-scout-kpi-label">Requests</p>
-                    <p class="wm-scout-kpi-value">{{ $summary['proposal_count'] }} / {{ $summary['responses_count'] }} responses</p>
+                    <p class="wm-scout-kpi-label">{{ __('Requests') }}</p>
+                    <p class="wm-scout-kpi-value">{{ __(':proposals / :total responses', ['proposals' => $summary['proposal_count'], 'total' => $summary['responses_count']]) }}</p>
                 </div>
                 <div class="wm-scout-kpi">
-                    <p class="wm-scout-kpi-label">Accepted quotes</p>
+                    <p class="wm-scout-kpi-label">{{ __('Accepted quotes') }}</p>
                     <p class="wm-scout-kpi-value">{{ $summary['confirmed_count'] }}</p>
                 </div>
             </div>
@@ -1080,8 +1080,8 @@
         <section class="wm-event-card wm-scout-request-list">
             <div class="wm-scout-section-head">
                 <div>
-                    <p class="wm-scout-section-kicker">Quote workflow</p>
-                    <h3 class="wm-scout-section-title">Requests sent</h3>
+                    <p class="wm-scout-section-kicker">{{ __('Quote workflow') }}</p>
+                    <h3 class="wm-scout-section-title">{{ __('Requests sent') }}</h3>
                 </div>
                 <div class="wm-scout-section-actions">
                     @if (! $isCustomer && $this->canSendSupplierCourtesyMessages())
@@ -1090,7 +1090,7 @@
                             icon="heroicon-m-paper-airplane"
                             wire:click="openSupplierCourtesyMessageModal"
                         >
-                            Send courtesy message to suppliers not selected
+                            {{ __('Send courtesy message to suppliers not selected') }}
                         </x-filament::button>
                     @endif
                     @if ($canExportPresentationPdf && $presentationExportCount > 0)
@@ -1105,15 +1105,15 @@
                                 <path d="M12 18v-6"></path>
                                 <path d="m9 15 3 3 3-3"></path>
                             </svg>
-                            Export presentation PDF
+                            {{ __('Export presentation PDF') }}
                         </a>
                     @endif
-                    <span class="wm-scout-section-meta">{{ $requests->count() }} tracked suppliers</span>
+                    <span class="wm-scout-section-meta">{{ trans_choice(':count tracked supplier|:count tracked suppliers', (int) ($requests->count())) }}</span>
                 </div>
             </div>
 
             @if ($requests->isEmpty())
-                <div class="wm-scout-empty">No supplier requests have been registered for this category yet.</div>
+                <div class="wm-scout-empty">{{ __('No supplier requests have been registered for this category yet.') }}</div>
             @else
                 <div class="wm-scout-request-grid">
                     @foreach ($requests as $proposal)
@@ -1135,7 +1135,7 @@
                                         {{ \Illuminate\Support\Str::of($supplierName)->trim()->substr(0, 1)->upper() }}
                                     </span>
                                     <div>
-                                        <p class="wm-scout-supplier-eyebrow">Supplier</p>
+                                        <p class="wm-scout-supplier-eyebrow">{{ __('Supplier') }}</p>
                                         <div class="wm-scout-title-row">
                                             <h4 class="wm-scout-card-title">{{ $supplierName }}</h4>
                                             @if ($isLocationCategory && ! $isCustomer && $proposal->supplier)
@@ -1144,9 +1144,9 @@
                                                     class="wm-scout-edit-link"
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    aria-label="Edit {{ $supplierName }} in a new window"
+                                                    aria-label="{{ __('Edit :supplier in a new window', ['supplier' => $supplierName]) }}"
                                                 >
-                                                    EDIT
+                                                    {{ __('EDIT') }}
                                                 </a>
                                             @endif
                                         </div>
@@ -1155,10 +1155,10 @@
 
                                 <div class="wm-scout-badges">
                                     <span class="wm-scout-badge {{ $availabilityBadgeClass }}">
-                                        {{ \App\Models\CategoryBudgetSupplier::AVAILABILITY_STATUS_OPTIONS[$proposal->availability_status] ?? $proposal->availability_status }}
+                                        {{ __(\App\Models\CategoryBudgetSupplier::AVAILABILITY_STATUS_OPTIONS[$proposal->availability_status] ?? $proposal->availability_status) }}
                                     </span>
                                     <span class="wm-scout-badge">
-                                        {{ \App\Models\CategoryBudgetSupplier::SCOUTING_STATUS_OPTIONS[$proposal->scouting_status] ?? $proposal->scouting_status }}
+                                        {{ __(\App\Models\CategoryBudgetSupplier::SCOUTING_STATUS_OPTIONS[$proposal->scouting_status] ?? $proposal->scouting_status) }}
                                     </span>
                                 </div>
                             </div>
@@ -1172,19 +1172,19 @@
 
                                 <div class="wm-scout-data-grid">
                                     <div class="wm-scout-data">
-                                        <p class="wm-scout-data-label">Requested</p>
+                                        <p class="wm-scout-data-label">{{ __('Requested') }}</p>
                                         <p class="wm-scout-data-value">{{ $proposal->requested_at?->format('d/m/Y H:i') ?? '—' }}</p>
                                     </div>
                                     <div class="wm-scout-data">
-                                        <p class="wm-scout-data-label">Responded</p>
-                                        <p class="wm-scout-data-value">{{ $awaitsQuote ? 'Awaiting quote' : ($proposal->responded_at?->format('d/m/Y H:i') ?? '—') }}</p>
+                                        <p class="wm-scout-data-label">{{ __('Responded') }}</p>
+                                        <p class="wm-scout-data-value">{{ $awaitsQuote ? __('Awaiting quote') : ($proposal->responded_at?->format('d/m/Y H:i') ?? '—') }}</p>
                                     </div>
                                     <div class="wm-scout-data">
-                                        <p class="wm-scout-data-label">Quote</p>
+                                        <p class="wm-scout-data-label">{{ __('Quote') }}</p>
                                         <p class="wm-scout-data-value">{{ $proposal->proposed_amount !== null ? 'EUR ' . number_format((float) $proposal->proposed_amount, 2, ',', '.') : '—' }}</p>
                                     </div>
                                     <div class="wm-scout-data">
-                                        <p class="wm-scout-data-label">Accepted</p>
+                                        <p class="wm-scout-data-label">{{ __('Accepted') }}</p>
                                         <p class="wm-scout-data-value">{{ $proposal->confirmed_at?->format('d/m/Y') ?? '—' }}</p>
                                     </div>
                                 </div>
@@ -1192,7 +1192,7 @@
                                 <div class="wm-scout-copy">
                                     @if (collect($proposal->cost_items_json ?? [])->isNotEmpty())
                                         <div class="wm-scout-copy-block">
-                                            <strong>Cost breakdown</strong>
+                                            <strong>{{ __('Cost breakdown') }}</strong>
                                             <p>
                                                 @foreach ($proposal->cost_items_json ?? [] as $item)
                                                     {{ $item['label'] ?? '' }}: {{ $money($item['amount'] ?? null) }}{{ ! $loop->last ? "\n" : '' }}
@@ -1203,28 +1203,28 @@
 
                                     @if (filled($proposal->request_text))
                                         <div class="wm-scout-copy-block">
-                                            <strong>Request</strong>
+                                            <strong>{{ __('Request') }}</strong>
                                             <p>{{ $proposal->request_text }}</p>
                                         </div>
                                     @endif
 
                                     @if (filled($proposal->response_text))
                                         <div class="wm-scout-copy-block">
-                                            <strong>Response</strong>
+                                            <strong>{{ __('Response') }}</strong>
                                             <p>{{ $proposal->response_text }}</p>
                                         </div>
                                     @endif
 
                                     @if (filled($proposal->proposal_summary))
                                         <div class="wm-scout-copy-block">
-                                            <strong>Proposal summary</strong>
+                                            <strong>{{ __('Proposal summary') }}</strong>
                                             <p>{{ $proposal->proposal_summary }}</p>
                                         </div>
                                     @endif
 
                                     @if (filled($proposal->costs_and_conditions))
                                         <div class="wm-scout-copy-block">
-                                            <strong>Costs and conditions</strong>
+                                            <strong>{{ __('Costs and conditions') }}</strong>
                                             <p>{{ $proposal->costs_and_conditions }}</p>
                                         </div>
                                     @endif
@@ -1255,7 +1255,7 @@
                                                 wire:click="{{ $proposal->requested_at ? 'startSendRequest' : 'markRequestSent' }}({{ $proposal->supplier_id }})"
                                                 wire:loading.attr="disabled"
                                             >
-                                                {{ $proposal->requested_at ? 'Update request' : 'Request sent' }}
+                                                {{ $proposal->requested_at ? __('Update request') : __('Request sent') }}
                                             </x-filament::button>
                                         @endif
                                         <x-filament::button
@@ -1264,7 +1264,7 @@
                                             icon="heroicon-m-pencil-square"
                                             wire:click="openRecordResponseModal({{ $proposal->id }})"
                                         >
-                                            Update quote / response
+                                            {{ __('Update quote / response') }}
                                         </x-filament::button>
 
                                         @if ($proposal->hasResponse() && ! $isConfirmed)
@@ -1274,14 +1274,14 @@
                                                 icon="heroicon-m-check-circle"
                                                 wire:click="openAcceptProposalModal({{ $proposal->id }})"
                                             >
-                                                Mark accepted quote
+                                                {{ __('Mark accepted quote') }}
                                             </x-filament::button>
-                                        @elseif ($isConfirmed)
+                                        @elseif ($isConfirmed && (auth()->user()?->canManageProjectSupplierDetails() ?? true))
                                             <a
                                                 href="{{ \App\Filament\Resources\ProjectResource::getUrl('supplier-manage', ['record' => $record, 'proposal' => $proposal->id]) }}"
                                                 class="wm-scout-attachment"
                                             >
-                                                Manage
+                                                {{ __('Manage') }}
                                             </a>
                                         @endif
                                     </div>
@@ -1290,10 +1290,10 @@
                                 @if (! $isCustomer && $requestSupplierId !== null && $requestSupplierId === $proposal->supplier_id)
                                     <div class="wm-scout-inline-form">
                                         <div class="wm-scout-form-section">
-                                            <p class="wm-scout-form-section-title">Request details</p>
+                                            <p class="wm-scout-form-section-title">{{ __('Request details') }}</p>
                                             <div class="wm-scout-inline-grid">
                                                 <div>
-                                                    <label class="wm-scout-label" for="requested-at-{{ $proposal->supplier_id }}">Request sent at</label>
+                                                    <label class="wm-scout-label" for="requested-at-{{ $proposal->supplier_id }}">{{ __('Request sent at') }}</label>
                                                     <input
                                                         id="requested-at-{{ $proposal->supplier_id }}"
                                                         type="datetime-local"
@@ -1303,7 +1303,7 @@
                                                 </div>
 
                                                 <div>
-                                                    <label class="wm-scout-label" for="scouting-status-{{ $proposal->supplier_id }}">Scouting status</label>
+                                                    <label class="wm-scout-label" for="scouting-status-{{ $proposal->supplier_id }}">{{ __('Scouting status') }}</label>
                                                     <select
                                                         id="scouting-status-{{ $proposal->supplier_id }}"
                                                         class="wm-scout-select"
@@ -1326,7 +1326,7 @@
                                             </div>
 
                                             <div style="margin-top: 0.75rem;">
-                                                <label class="wm-scout-label" for="planner-notes-{{ $proposal->supplier_id }}">Planner notes</label>
+                                                <label class="wm-scout-label" for="planner-notes-{{ $proposal->supplier_id }}">{{ __('Planner notes') }}</label>
                                                 <textarea
                                                     id="planner-notes-{{ $proposal->supplier_id }}"
                                                     class="wm-scout-textarea"
@@ -1343,11 +1343,11 @@
 
                                         <div class="wm-scout-actions" style="margin-top: 0;">
                                             <x-filament::button icon="heroicon-m-check" wire:click="saveSendRequest">
-                                                Save request
+                                                {{ __('Save request') }}
                                             </x-filament::button>
 
                                             <x-filament::button color="gray" icon="heroicon-m-x-mark" wire:click="cancelSendRequest">
-                                                Cancel
+                                                {{ __('Cancel') }}
                                             </x-filament::button>
                                         </div>
                                     </div>
@@ -1371,8 +1371,8 @@
             <section class="wm-event-card wm-scout-request-list">
                 <div class="wm-scout-section-head">
                     <div>
-                        <p class="wm-scout-section-kicker">Comparison</p>
-                        <h3 class="wm-scout-section-title">Quote cost breakdown comparison</h3>
+                        <p class="wm-scout-section-kicker">{{ __('Comparison') }}</p>
+                        <h3 class="wm-scout-section-title">{{ __('Quote cost breakdown comparison') }}</h3>
                     </div>
                     <div class="wm-scout-section-actions">
                         <a href="{{ $this->comparisonPdfUrl() }}" class="wm-scout-export-button" target="_blank">
@@ -1382,7 +1382,7 @@
                                 <path d="M12 18v-6"></path>
                                 <path d="m9 15 3 3 3-3"></path>
                             </svg>
-                            Export comparison PDF
+                            {{ __('Export comparison PDF') }}
                         </a>
                     </div>
                 </div>
@@ -1393,7 +1393,7 @@
                             <tr>
                                 <th>{{ $summary['label'] }}</th>
                                 @foreach ($comparison['proposals'] as $proposal)
-                                    <th>{{ $proposal->supplier?->name ?? 'Supplier' }}</th>
+                                    <th>{{ $proposal->supplier?->name ?? __('Supplier') }}</th>
                                 @endforeach
                             </tr>
                         </thead>
@@ -1407,7 +1407,7 @@
                                 </tr>
                             @endforeach
                             <tr class="wm-comparison-total">
-                                <td>Quote total</td>
+                                <td>{{ __('Quote total') }}</td>
                                 @foreach ($comparison['proposals'] as $proposal)
                                     <td>{{ $money($comparison['totals'][$proposal->id] ?? null) }}</td>
                                 @endforeach
@@ -1422,8 +1422,8 @@
         <section class="wm-event-card wm-scout-search">
             <div class="wm-scout-section-head">
                 <div>
-                    <p class="wm-scout-section-kicker">Supplier database</p>
-                    <h3 class="wm-scout-section-title">Supplier search</h3>
+                    <p class="wm-scout-section-kicker">{{ __('Supplier database') }}</p>
+                    <h3 class="wm-scout-section-title">{{ __('Supplier search') }}</h3>
                 </div>
                 <span class="wm-scout-section-meta">
                     @if ($budget->budget_status === \App\Models\CategoryBudget::STATUS_HYPOTHETICAL)
@@ -1436,7 +1436,7 @@
 
             <div class="wm-scout-actions" style="margin-top: 0; margin-bottom: 1rem;">
                 <x-filament::button color="gray" icon="heroicon-m-plus" wire:click="openCreateSupplierModal">
-                    Add supplier
+                    {{ __('Add supplier') }}
                 </x-filament::button>
             </div>
 
@@ -1444,40 +1444,40 @@
                 <input
                     type="text"
                     class="wm-scout-field"
-                    placeholder="Search name, area, city, contact or style"
+                    placeholder="{{ __('Search name, area, city, contact or style') }}"
                     wire:model.live.debounce.400ms="supplierFilters.search"
                 >
 
                 <select class="wm-scout-select" wire:model.live="supplierFilters.service_area">
-                    <option value="">All areas</option>
+                    <option value="">{{ __('All areas') }}</option>
                     @foreach ($this->getServiceAreaOptions() as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
                 </select>
 
                 <select class="wm-scout-select" wire:model.live="supplierFilters.city">
-                    <option value="">All cities</option>
+                    <option value="">{{ __('All cities') }}</option>
                     @foreach ($this->getCityOptions() as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
                 </select>
 
                 <select class="wm-scout-select" wire:model.live="supplierFilters.price_range">
-                    <option value="">All price ranges</option>
+                    <option value="">{{ __('All price ranges') }}</option>
                     @foreach ($this->getPriceRangeOptions() as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
                 </select>
 
                 <x-filament::button color="gray" icon="heroicon-m-arrow-path" wire:click="resetSupplierFilters">
-                    Reset
+                    {{ __('Reset') }}
                 </x-filament::button>
             </div>
 
             @if (! $this->hasSupplierSearchFilters())
-                <div class="wm-scout-empty">Start typing or choose a filter to show suppliers.</div>
+                <div class="wm-scout-empty">{{ __('Start typing or choose a filter to show suppliers.') }}</div>
             @elseif ($supplierResults->isEmpty())
-                <div class="wm-scout-empty">No suppliers match the current filters for this category.</div>
+                <div class="wm-scout-empty">{{ __('No suppliers match the current filters for this category.') }}</div>
             @else
                 <div class="wm-scout-supplier-grid">
                     @foreach ($supplierResults as $supplier)
@@ -1489,33 +1489,33 @@
                                 <div>
                                     <div class="wm-scout-card-main">
                                         <h4 class="wm-scout-card-title">{{ $supplier->name }}</h4>
-                                        <div class="wm-scout-supplier-meta" aria-label="Supplier details">
+                                        <div class="wm-scout-supplier-meta" aria-label="{{ __('Supplier details') }}">
                                             <span class="wm-scout-supplier-meta-item">
-                                                <span class="wm-scout-supplier-meta-label">Contact</span>
+                                                <span class="wm-scout-supplier-meta-label">{{ __('Contact') }}</span>
                                                 <span class="wm-scout-supplier-meta-value">{{ $supplier->contact_person ?: '—' }}</span>
                                             </span>
                                             <span class="wm-scout-supplier-meta-item">
-                                                <span class="wm-scout-supplier-meta-label">Email</span>
+                                                <span class="wm-scout-supplier-meta-label">{{ __('Email') }}</span>
                                                 <span class="wm-scout-supplier-meta-value">{{ $supplier->email ?: '—' }}</span>
                                             </span>
                                             <span class="wm-scout-supplier-meta-item">
-                                                <span class="wm-scout-supplier-meta-label">Phone</span>
+                                                <span class="wm-scout-supplier-meta-label">{{ __('Phone') }}</span>
                                                 <span class="wm-scout-supplier-meta-value">{{ $supplier->phone ?: '—' }}</span>
                                             </span>
                                             <span class="wm-scout-supplier-meta-item">
-                                                <span class="wm-scout-supplier-meta-label">Price range</span>
+                                                <span class="wm-scout-supplier-meta-label">{{ __('Price range') }}</span>
                                                 <span class="wm-scout-supplier-meta-value">{{ $supplier->price_range ?: '—' }}</span>
                                             </span>
                                         </div>
                                     </div>
                                     <p class="wm-scout-card-subtitle">
-                                        {{ collect([$supplier->service_area, $supplier->city, $supplier->province])->filter()->implode(' • ') ?: 'No area specified' }}
+                                        {{ collect([$supplier->service_area, $supplier->city, $supplier->province])->filter()->implode(' • ') ?: __('No area specified') }}
                                     </p>
                                 </div>
 
                                 @if ($existingProposal)
                                     <span class="wm-scout-badge is-warning">
-                                        {{ \App\Models\CategoryBudgetSupplier::SCOUTING_STATUS_OPTIONS[$existingProposal->scouting_status] ?? 'Tracked' }}
+                                        {{ \App\Models\CategoryBudgetSupplier::SCOUTING_STATUS_OPTIONS[$existingProposal->scouting_status] ?? __('Tracked') }}
                                     </span>
                                 @endif
                             </div>
@@ -1523,7 +1523,7 @@
                             @if (filled($supplier->style_description))
                                 <div class="wm-scout-copy">
                                     <div class="wm-scout-copy-block">
-                                        <strong>Style</strong>
+                                        <strong>{{ __('Style') }}</strong>
                                         <p>{{ $supplier->style_description }}</p>
                                     </div>
                                 </div>
@@ -1536,7 +1536,7 @@
                                     wire:click="markRequestSent({{ $supplier->id }})"
                                     wire:loading.attr="disabled"
                                 >
-                                    Request sent
+                                    {{ __('Request sent') }}
                                 </x-filament::button>
 
                                 <x-filament::button
@@ -1544,7 +1544,7 @@
                                     icon="heroicon-m-document-plus"
                                     wire:click="startInsertAcceptedQuote({{ $supplier->id }})"
                                 >
-                                    Insert quote
+                                    {{ __('Insert quote') }}
                                 </x-filament::button>
                             </div>
 

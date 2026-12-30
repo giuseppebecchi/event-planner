@@ -16,6 +16,7 @@ class LeadQuestionnaireRequestNotification extends Notification
     public function __construct(
         protected Lead $lead,
     ) {
+        $this->locale($lead->materialLanguage()->value);
     }
 
     public function via(object $notifiable): array
@@ -26,9 +27,7 @@ class LeadQuestionnaireRequestNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $template = $this->template();
-        $signature = Template::query()
-            ->where('slug', 'mail-signature')
-            ->first();
+        $signature = Template::localized($this->lead->organization_id, 'mail-signature', $this->lead->materialLanguage(), fallback: true)->first();
 
         $subject = Str::of($this->renderTemplate((string) ($template->subject ?: $template->title)))
             ->stripTags()
@@ -51,10 +50,7 @@ class LeadQuestionnaireRequestNotification extends Notification
 
     protected function template(): Template
     {
-        return Template::query()
-            ->where('slug', 'mail-lead-questionnaire')
-            ->where('language', 'en')
-            ->firstOrFail();
+        return Template::localized($this->lead->organization_id, 'mail-lead-questionnaire', $this->lead->materialLanguage(), fallback: true)->firstOrFail();
     }
 
     protected function renderTemplate(string $content): string

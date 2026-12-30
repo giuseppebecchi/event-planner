@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Fairytale Italy Weddings | Couple Questionnaire</title>
+    <title>{{ $company['display_name'] }} | {{ __('Couple Questionnaire') }}</title>
     @include('partials.favicons')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -451,50 +451,47 @@
                     <div class="brand">
                         <img src="{{ asset('images/logo-negative.png') }}" alt="Aurily Event Management">
                         <div>
-                            <p class="eyebrow">Fairytale Italy Weddings</p>
-                            <p style="margin: 0; opacity: 0.85;">A bespoke questionnaire for your celebration in Italy.</p>
+                            <p class="eyebrow">{{ $company['display_name'] }}</p>
+                            <p style="margin: 0; opacity: 0.85;">{{ __('A bespoke questionnaire for your celebration in Italy.') }}</p>
                         </div>
                     </div>
                     <div class="hero-badges">
-                        <div class="hero-badge">Tailored Planning</div>
-                        <div class="hero-badge">Italian Wedding Vision</div>
-                        <div class="hero-badge">Private Couple Form</div>
+                        <div class="hero-badge">{{ __('Tailored Planning') }}</div>
+                        <div class="hero-badge">{{ __('Italian Wedding Vision') }}</div>
+                        <div class="hero-badge">{{ __('Private Couple Form') }}</div>
                     </div>
                 </div>
 
                 <div>
-                    <p class="eyebrow">Let’s see if we are a good match</p>
-                    <h1>Your story, your vision, your wedding atmosphere.</h1>
+                    <p class="eyebrow">{{ __('Let’s see if we are a good match') }}</p>
+                    <h1>{{ __('Your story, your vision, your wedding atmosphere.') }}</h1>
                 </div>
 
                 <div class="hero-copy">
-                    Dear Couple, wedding planning is a long and sometimes stressful process, and good chemistry with your planner matters.
-                    This short questionnaire helps us understand your vision, your priorities, and the experience you are dreaming of in Italy.
-                    Your answers will help us evaluate whether we are the right fit to create something truly memorable together.
+                    {{ __('Dear Couple, wedding planning is a long and sometimes stressful process, and good chemistry with your planner matters. This short questionnaire helps us understand your vision, your priorities, and the experience you are dreaming of in Italy. Your answers will help us evaluate whether we are the right fit to create something truly memorable together.') }}
                 </div>
             </div>
         </section>
 
         <section class="form-shell">
             <div class="intro-card">
-                <p class="eyebrow" style="color: var(--accent-strong);">Couple questionnaire</p>
-                <h2 style="font-size: clamp(2rem, 4vw, 3rem); color: var(--ink);">A thoughtful start to your planning journey</h2>
+                <p class="eyebrow" style="color: var(--accent-strong);">{{ __('Couple questionnaire') }}</p>
+                <h2 style="font-size: clamp(2rem, 4vw, 3rem); color: var(--ink);">{{ __('A thoughtful start to your planning journey') }}</h2>
                 <p style="margin: 14px 0 0; color: var(--muted); line-height: 1.8;">
-                    Take your time and answer honestly. The more precise your answers are, the better we can understand your wedding style,
-                    expectations and practical needs.
+                    {{ __('Take your time and answer honestly. The more precise your answers are, the better we can understand your wedding style, expectations and practical needs.') }}
                 </p>
 
                 <div class="intro-grid">
                     <div class="intro-stat">
-                        <strong>Estimated time</strong>
+                        <strong>{{ __('Estimated time') }}</strong>
                         <span>10 min</span>
                     </div>
                     <div class="intro-stat">
-                        <strong>Questions</strong>
+                        <strong>{{ __('Questions') }}</strong>
                         <span>{{ count($questions) }}</span>
                     </div>
                     <div class="intro-stat">
-                        <strong>Lead</strong>
+                        <strong>{{ __('Lead') }}</strong>
                         <span>{{ $lead->couple_name ?: 'Private' }}</span>
                     </div>
                 </div>
@@ -502,7 +499,7 @@
 
             @if ($errors->any())
                 <div class="errors">
-                    <strong>Please review the highlighted information.</strong>
+                    <strong>{{ __('Please review the highlighted information.') }}</strong>
                     <ul>
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -519,14 +516,14 @@
                         <div class="question-head">
                             <div class="question-index">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</div>
                             <div class="question-text">
-                                <h3>{{ $question['label'] }}</h3>
+                                <h3>{{ __($question['label']) }}</h3>
 
                                 @if (filled($question['help'] ?? null))
-                                    <p>{{ $question['help'] }}</p>
+                                    <p>{{ __($question['help']) }}</p>
                                 @endif
 
                                 @if ($question['required'] ?? false)
-                                    <div class="required-pill">Required</div>
+                                    <div class="required-pill">{{ __('Required') }}</div>
                                 @endif
                             </div>
                         </div>
@@ -549,7 +546,7 @@
                                                 value="{{ $option }}"
                                                 @checked(old($question['key']) === $option)
                                             >
-                                            <label for="{{ $question['key'] }}-{{ md5($option) }}">{{ $option }}</label>
+                                            <label for="{{ $question['key'] }}-{{ md5($option) }}">{{ __($option) }}</label>
                                         </div>
                                     @endforeach
                                 </div>
@@ -564,7 +561,7 @@
                                                 value="{{ $option }}"
                                                 @checked(in_array($option, old($question['key'], []), true))
                                             >
-                                            <label for="{{ $question['key'] }}-{{ md5($option) }}">{{ $option }}</label>
+                                            <label for="{{ $question['key'] }}-{{ md5($option) }}">{{ __($option) }}</label>
                                         </div>
                                     @endforeach
                                 </div>
@@ -577,7 +574,7 @@
                                     multiple
                                 >
                                 <p class="image-upload-note">
-                                    Maximum {{ $question['max'] ?? 5 }} images. JPG, PNG or WebP, up to 10 MB each.
+                                    {{ __('Maximum :count images. JPG, PNG or WebP, up to 10 MB each.', ['count' => $question['max'] ?? 5]) }}
                                 </p>
                             @else
                                 <input
@@ -594,14 +591,14 @@
 
                 <div class="submit-row">
                     <p class="submit-note">
-                        Thank you for taking the time to share your wedding vision with us. Once submitted, your answers will be reviewed by our team to understand whether we are the right match for your celebration.
+                        {{ __('Thank you for taking the time to share your wedding vision with us. Once submitted, your answers will be reviewed by our team to understand whether we are the right match for your celebration.') }}
                     </p>
 
-                    <button class="submit-button" type="submit">Submit Questionnaire</button>
+                    <button class="submit-button" type="submit">{{ __('Submit Questionnaire') }}</button>
                 </div>
             </form>
 
-            <div class="footer-note">Fairytale Italy Weddings • crafted with care for your next chapter</div>
+            <div class="footer-note">{{ $company['display_name'] }}@if ($company['questionnaire_footer']) • {{ __($company['questionnaire_footer']) }}@endif</div>
         </section>
     </div>
 </body>

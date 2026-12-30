@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 
 class Config extends Model
 {
+    use BelongsToOrganization;
+
     public const TYPE_TEXT = 'text';
 
     public const TYPE_IMAGE = 'image';
@@ -22,6 +25,7 @@ class Config extends Model
     ];
 
     protected $fillable = [
+        'organization_id',
         'slug',
         'label',
         'type',

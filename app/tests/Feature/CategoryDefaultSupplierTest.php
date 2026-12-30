@@ -11,6 +11,7 @@ use App\Models\Project;
 use App\Models\Role;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Support\CompanyProfile;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -157,7 +158,7 @@ class CategoryDefaultSupplierTest extends TestCase
         [$category, $supplier] = $this->configuredCategory();
         $category->update(['label' => 'Wedding planner', 'label_it' => 'Wedding planner']);
         $legacySupplier = Supplier::query()->create(['name' => 'Legacy global planner', 'category_id' => $category->id]);
-        config(['services.default_wedding_id' => $legacySupplier->id]);
+        app(CompanyProfile::class)->save(['default_wedding_supplier' => $legacySupplier->id]);
         $lead = Lead::query()->create(['couple_name' => 'Planner defaults couple', 'budget_wedding_planner' => [['label' => 'Planning fee', 'amount' => 5000]]]);
         $project = $this->project(['lead_id' => $lead->id]);
         $project->initBudget();

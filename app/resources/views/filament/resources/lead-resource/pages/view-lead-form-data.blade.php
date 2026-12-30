@@ -323,39 +323,41 @@
         <div class="lead-form-data-hero">
             <div class="lead-form-data-hero-top">
                 <div>
-                    <p class="lead-form-data-eyebrow">Questionnaire dossier</p>
-                    <h2>Form answers for {{ $record->couple_name }}</h2>
+                    <p class="lead-form-data-eyebrow">{{ __('Questionnaire dossier') }}</p>
+                    <h2>{{ __('Form answers for :couple', ['couple' => $record->couple_name]) }}</h2>
                     <div class="lead-form-data-hero-copy">
-                        A clean internal reading of the client questionnaire, organized by topic so each answer is easier to assess during qualification and follow-up.
+                        {{ __('A clean internal reading of the client questionnaire, organized by topic so each answer is easier to assess during qualification and follow-up.') }}
                     </div>
                 </div>
 
                 <div class="lead-form-data-completion">
-                    <p class="lead-form-data-eyebrow">Completion</p>
+                    <p class="lead-form-data-eyebrow">{{ __('Completion') }}</p>
                     <div class="lead-form-data-completion-value">{{ $answeredCount }}</div>
-                    <div class="lead-form-data-completion-label">answered fields</div>
+                    <div class="lead-form-data-completion-label">{{ __('answered fields') }}</div>
                 </div>
             </div>
 
             <div class="lead-form-data-meta">
+                @if (auth()->user()?->canViewAmounts() ?? true)
                 <div class="lead-form-data-meta-card">
-                    <p class="lead-form-data-eyebrow">Public link</p>
+                    <p class="lead-form-data-eyebrow">{{ __('Public link') }}</p>
                     <a href="{{ $record->public_form_url }}" target="_blank" class="lead-form-data-meta-link">
                         {{ $record->public_form_url }}
                     </a>
                 </div>
+                @endif
 
                 <div class="lead-form-data-meta-card">
-                    <p class="lead-form-data-eyebrow">Form sent at</p>
+                    <p class="lead-form-data-eyebrow">{{ __('Form sent at') }}</p>
                     <div class="lead-form-data-meta-value">
-                        {{ $record->form_sent_at?->format('d/m/Y H:i') ?? 'Not marked yet' }}
+                        {{ $record->form_sent_at?->format('d/m/Y H:i') ?? __('Not marked yet') }}
                     </div>
                 </div>
 
                 <div class="lead-form-data-meta-card">
-                    <p class="lead-form-data-eyebrow">Form completed at</p>
+                    <p class="lead-form-data-eyebrow">{{ __('Form completed at') }}</p>
                     <div class="lead-form-data-meta-value">
-                        {{ $record->form_completed_at?->format('d/m/Y H:i') ?? 'Not completed yet' }}
+                        {{ $record->form_completed_at?->format('d/m/Y H:i') ?? __('Not completed yet') }}
                     </div>
                 </div>
             </div>
@@ -370,9 +372,9 @@
                 <section class="lead-form-data-section">
                     <div class="lead-form-data-section-head">
                         <div>
-                            <p class="lead-form-data-eyebrow">{{ $section['title'] }}</p>
-                            <h3 class="lead-form-data-section-title">{{ $section['title'] }}</h3>
-                            <div class="lead-form-data-section-copy">{{ $section['description'] }}</div>
+                            <p class="lead-form-data-eyebrow">{{ __($section['title']) }}</p>
+                            <h3 class="lead-form-data-section-title">{{ __($section['title']) }}</h3>
+                            <div class="lead-form-data-section-copy">{{ __($section['description']) }}</div>
                         </div>
                         <div class="lead-form-data-section-pill">
                             {{ $questions->count() }} questions
@@ -390,18 +392,18 @@
                                 <div class="lead-form-data-question-top">
                                     <div>
                                         <span class="lead-form-data-question-pill {{ $hasAnswer ? 'is-answered' : 'is-empty' }}">
-                                            {{ $hasAnswer ? 'Answer recorded' : 'Waiting for answer' }}
+                                            {{ $hasAnswer ? __('Answer recorded') : 'Waiting for answer' }}
                                         </span>
-                                        <h4 class="lead-form-data-question-title">{{ $question['label'] }}</h4>
+                                        <h4 class="lead-form-data-question-title">{{ __($question['label']) }}</h4>
                                     </div>
 
                                     @if ($question['required'] ?? false)
-                                        <span class="lead-form-data-required">Required</span>
+                                        <span class="lead-form-data-required">{{ __('Required') }}</span>
                                     @endif
                                 </div>
 
                                 @if (filled($question['help'] ?? null))
-                                    <div class="lead-form-data-question-help">{{ $question['help'] }}</div>
+                                    <div class="lead-form-data-question-help">{{ __($question['help']) }}</div>
                                 @endif
 
                                 {!! $this->getFormattedAnswer($answer, $question) !!}
@@ -411,7 +413,7 @@
                 </section>
             @empty
                 <div class="lead-form-data-empty-state">
-                    No form data has been submitted for this lead yet.
+                    {{ __('No form data has been submitted for this lead yet.') }}
                 </div>
             @endforelse
         </div>

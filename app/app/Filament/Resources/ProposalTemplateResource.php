@@ -4,6 +4,8 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProposalTemplateResource\Pages;
 use App\Models\ProposalTemplate;
+use App\Support\CompanyProfile;
+use App\Support\Language;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -19,11 +21,15 @@ use Illuminate\Support\Str;
 
 class ProposalTemplateResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = ProposalTemplate::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-duplicate';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Setup';
+
+    protected static ?string $navigationParentItem = 'Config';
 
     protected static ?string $navigationLabel = 'Proposal Templates';
 
@@ -31,7 +37,7 @@ class ProposalTemplateResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->check() && ! auth()->user()->isCustomer();
+        return auth()->check() && ! auth()->user()->isCustomer() && (auth()->user()?->canAccessNavigationModule('config') ?? true);
     }
 
     public static function canCreate(): bool
@@ -52,21 +58,25 @@ class ProposalTemplateResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->label('Template name')->required()->maxLength(255)->live(onBlur: true)
+            TextInput::make('name')->label(__('Template name'))->required()->maxLength(255)->live(onBlur: true)
                 ->afterStateUpdated(function (?string $state, callable $get, callable $set): void {
                     if (blank($get('slug'))) {
                         $set('slug', Str::slug((string) $state));
                     }
                 }),
-            TextInput::make('slug')->label('Internal reference')->required()->maxLength(255)
-                ->unique(ignoreRecord: true)->helperText('For example: tuscany-elopement'),
-            Toggle::make('is_active')->label('Available for new proposals')->default(true),
-            Select::make('base_template')->label('Start from')
-                ->options(fn () => ProposalTemplate::orderBy('name')->pluck('name', 'id'))
-                ->default(fn () => ProposalTemplate::where('slug', 'tuscany')->value('id') ?? ProposalTemplate::value('id'))
+            TextInput::make('slug')->label(__('Internal reference'))->required()->maxLength(255)
+                        ->unique(ignoreRecord: true, modifyRuleUsing: fn ($rule, $get) => $rule->where('organization_id', app(CompanyProfile::class)->organization->id)->where('language', $get('language')))
+                        ->helperText(__('For example: tuscany-elopement')),
+                    Select::make('language')->label(__('Language'))
+                        ->options(Language::options())->default(Language::English->value)->required()->live()
+                        ->afterStateUpdated(fn ($set) => $set('base_template', null)),
+            Toggle::make('is_active')->label(__('Available for new proposals'))->default(true),
+            Select::make('base_template')->label(__('Start from'))
+                        ->options(fn ($get) => ProposalTemplate::where('language', $get('language') ?? Language::English->value)->orderBy('name')->pluck('name', 'id'))
+                        ->default(fn () => ProposalTemplate::where('language', 'en')->where('slug', 'tuscany')->value('id'))
                 ->visible(fn (string $operation): bool => $operation === 'create')
                 ->dehydrated(fn (string $operation): bool => $operation === 'create')
-                ->helperText('Copies the selected template. Text and photos can then be edited on the page preview.'),
+                ->helperText(__('Copies the selected template. Text and photos can then be edited on the page preview.')),
         ]);
     }
 
@@ -76,11 +86,12 @@ class ProposalTemplateResource extends Resource
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('slug')->searchable(),
-                IconColumn::make('is_active')->label('Active')->boolean(),
+                TextColumn::make('language')->label(__('Language'))->formatStateUsing(fn (string $state): string => Language::options()[$state] ?? $state),
+                IconColumn::make('is_active')->label(__('Active'))->boolean(),
                 TextColumn::make('updated_at')->dateTime('d/m/Y H:i')->sortable(),
             ])
             ->recordUrl(fn (ProposalTemplate $record) => static::getUrl('view', ['record' => $record]))
-            ->recordActions([EditAction::make()->label('Settings')]);
+            ->recordActions([EditAction::make()->label(__('Settings'))]);
     }
 
     public static function getPages(): array

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\HidesAmountsFromCollaborators;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +11,9 @@ use Illuminate\Support\Facades\DB;
 
 class CategoryBudget extends Model
 {
+    use HidesAmountsFromCollaborators;
+    use BelongsToOrganization;
+
     public const STATUS_HYPOTHETICAL = 'hypothetical';
     public const STATUS_IN_EVALUATION = 'in_evaluation';
     public const STATUS_CONFIRMED = 'confirmed';
@@ -17,6 +22,10 @@ class CategoryBudget extends Model
         self::STATUS_HYPOTHETICAL => 'Hypothetical',
         self::STATUS_IN_EVALUATION => 'In evaluation',
         self::STATUS_CONFIRMED => 'Confirmed',
+    ];
+
+    private const RESTRICTED_AMOUNT_FIELDS = [
+        'initial_estimated_amount', 'comparison_amount', 'final_amount',
     ];
 
     protected $fillable = [

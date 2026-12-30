@@ -32,7 +32,7 @@
             @endforeach
         </div>
     @endif
-    <div class="company-page">Page </div>
+    <div class="company-page">{{ __('Page') }} </div>
     @if (isset($generatedAt))
         <div class="company-generated">Generated on {{ $generatedAt->format('F j, Y \a\t H:i') }}</div>
     @endif

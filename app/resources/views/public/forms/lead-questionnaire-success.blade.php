@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Fairytale Italy Weddings | Thank You</title>
+    <title>{{ $company['display_name'] }} | {{ __('Thank You') }}</title>
     @include('partials.favicons')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,13 +76,13 @@
 <body>
     <div class="card">
         <img src="{{ asset('images/logo-positive.png') }}" alt="Aurily Event Management">
-        <p class="eyebrow">Fairytale Italy Weddings</p>
-        <h1>Thank you for sharing your vision.</h1>
+        <p class="eyebrow">{{ $company['display_name'] }}</p>
+        <h1>{{ __('Thank you for sharing your vision.') }}</h1>
         <p>
-            Your questionnaire has already been received and carefully saved. We will review your answers and come back to you as soon as possible.
+            {{ __('Your questionnaire has already been received and carefully saved. We will review your answers and come back to you as soon as possible.') }}
         </p>
         <div class="pill">
-            {{ $alreadySubmitted ?? false ? 'Questionnaire already submitted' : 'Submission completed' }}
+            {{ __($alreadySubmitted ?? false ? 'Questionnaire already submitted' : 'Submission completed') }}
         </div>
     </div>
 </body>

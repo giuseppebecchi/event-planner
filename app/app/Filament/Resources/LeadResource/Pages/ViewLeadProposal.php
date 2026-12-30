@@ -6,6 +6,8 @@ use App\Filament\Concerns\EditsProposalElements;
 use App\Models\Lead;
 use App\Models\ProposalTemplate;
 use App\Models\Template;
+use App\Support\CompanyProfile;
+use App\Support\Language;
 use App\Support\ProposalConfiguration;
 use App\Support\RichEditorHtmlNormalizer;
 use Filament\Actions\Action;
@@ -40,58 +42,70 @@ class ViewLeadProposal extends BaseLeadPhasePage
 
     protected function getPhaseTitle(): string
     {
-        return 'Proposal';
+        return __('Proposal');
     }
 
     protected function getPhaseDescription(): string
     {
-        return 'Proposal drafting, delivery and client feedback for this lead.';
+        return __('Proposal drafting, delivery and client feedback for this lead.');
     }
 
     protected function getPhaseEmptyCopy(): string
     {
-        return 'No proposal content has been written yet. Start with headings, bold text and the structure you want to present to the client.';
+        return __('No proposal content has been written yet. Start with headings, bold text and the structure you want to present to the client.');
     }
 
     protected function getPhaseHeaderActions(): array
     {
         return [
             Action::make('createVisualProposal')
-                ->label('Switch to visual proposal editor')
+                ->label(__('Switch to visual proposal editor'))
                 ->icon('heroicon-o-document-duplicate')
                 ->visible(fn (): bool => ! $this->getRecord()->proposal_sent_at && ! $this->getRecord()->proposal_layout)
-                ->modalHeading('Create a visual proposal')
-                ->modalDescription('Your existing service text, conditions and custom photos will be kept. The selected template supplies the cover, titles and remaining images. Sent legacy proposals keep their original download.')
+                ->modalHeading(__('Create a visual proposal'))
+                ->modalDescription(__('Your existing service text, conditions and custom photos will be kept. The selected template supplies the cover, titles and remaining images. Sent legacy proposals keep their original download.'))
                 ->form([
-                    Select::make('template_id')->label('Proposal template')->required()
-                        ->options(fn () => ProposalTemplate::where('is_active', true)->orderBy('name')->pluck('name', 'id')),
+                    Select::make('template_id')->label(__('Proposal template'))->required()
+                        ->options(fn () => $this->localizedProposalOptions())
+                        ->helperText(fn () => $this->localizedProposalOptions()->isEmpty() ? __('No proposal templates are available in the couple’s language.') : null),
                 ])
                 ->action(function (array $data): void {
                     $this->applyVisualProposalTemplate((int) $data['template_id'], true);
                 }),
             Action::make('markProposalSent')
-                ->label('Mark proposal as sent')
+                ->label(__('Mark proposal as sent'))
+                ->authorize(fn (): bool => auth()->user()?->canSendLeadProposal() ?? true)
                 ->icon('heroicon-o-paper-airplane')
                 ->color('primary')
                 ->requiresConfirmation()
                 ->action(function (): void {
+                    abort_if(auth()->user()?->canSendLeadProposal() === false, 403);
+
                     /** @var Lead $lead */
                     $lead = $this->getRecord();
+                    if (! $lead->proposal_sent_at && (
+                        $lead->proposalLanguage() !== $lead->materialLanguage() ||
+                        ($lead->materialLanguage() === Language::Italian && blank($lead->proposal_layout) && blank($lead->proposal_content))
+                    )) {
+                        Notification::make()->title(__('Create a new draft in the couple’s language before sending.'))->warning()->send();
+
+                        return;
+                    }
 
                     $lead->forceFill([
-                        'proposal_sent_at' => now(),
+                        'proposal_sent_at' => $lead->proposal_sent_at ?? now(),
                         'proposal_response_status' => $lead->proposal_response_status ?: 'awaiting',
                     ])->save();
 
-                    Notification::make()->title('Proposal marked as sent')->success()->send();
+                    Notification::make()->title(__('Proposal marked as sent'))->success()->send();
                 }),
             Action::make('addProposalNote')
-                ->label('Add note / variation')
+                ->label(__('Add note / variation'))
                 ->icon('heroicon-o-pencil-square')
                 ->color('gray')
                 ->form([
                     Textarea::make('note')
-                        ->label('What happened?')
+                        ->label(__('What happened?'))
                         ->rows(5)
                         ->required(),
                 ])
@@ -107,19 +121,19 @@ class ViewLeadProposal extends BaseLeadPhasePage
 
                     $lead->forceFill(['proposal_notes_log' => $log])->save();
 
-                    Notification::make()->title('Note saved')->success()->send();
+                    Notification::make()->title(__('Note saved'))->success()->send();
                 }),
             Action::make('saveClientResponse')
-                ->label('Save client response')
+                ->label(__('Save client response'))
                 ->icon('heroicon-o-chat-bubble-bottom-center-text')
                 ->color('gray')
                 ->form([
                     Select::make('proposal_response_status')
-                        ->label('Client response')
-                        ->options(Lead::PROPOSAL_RESPONSE_OPTIONS)
+                        ->label(__('Client response'))
+                        ->options(array_map('__', Lead::PROPOSAL_RESPONSE_OPTIONS))
                         ->required(),
                     Textarea::make('note')
-                        ->label('Optional note')
+                        ->label(__('Optional note'))
                         ->rows(4),
                 ])
                 ->fillForm(fn (): array => [
@@ -145,7 +159,7 @@ class ViewLeadProposal extends BaseLeadPhasePage
 
                     $lead->forceFill($payload)->save();
 
-                    Notification::make()->title('Client response saved')->success()->send();
+                    Notification::make()->title(__('Client response saved'))->success()->send();
                 }),
         ];
     }
@@ -159,14 +173,14 @@ class ViewLeadProposal extends BaseLeadPhasePage
     public function configureProposalAction(): Action
     {
         return Action::make('configureProposal')
-            ->label('Configure proposal')
+            ->label(__('Configure proposal'))
             ->icon('heroicon-o-adjustments-horizontal')
             ->color('gray')
             ->modalWidth('7xl')
             ->fillForm(fn (): array => $this->proposalConfigurationFormData())
             ->form([
                 RichEditor::make('proposal_wedding_planning_service')
-                    ->label('Wedding planning service')
+                    ->label(__('Wedding planning service'))
                     ->toolbarButtons([
                         'bold',
                         'italic',
@@ -180,7 +194,7 @@ class ViewLeadProposal extends BaseLeadPhasePage
                     ->required()
                     ->columnSpanFull(),
                 RichEditor::make('proposal_content')
-                    ->label('Conditions')
+                    ->label(__('Conditions'))
                     ->toolbarButtons([
                         'bold',
                         'italic',
@@ -205,7 +219,7 @@ class ViewLeadProposal extends BaseLeadPhasePage
                     'proposal_content' => $this->normalizeEditorHtml((string) ($data['proposal_content'] ?? '')),
                 ])->save();
 
-                Notification::make()->title('Proposal configuration saved')->success()->send();
+                Notification::make()->title(__('Proposal configuration saved'))->success()->send();
             });
     }
 
@@ -214,12 +228,14 @@ class ViewLeadProposal extends BaseLeadPhasePage
         if ($this->usesVisualProposalFlow()) {
             $hasProposal = (bool) $this->getRecord()->proposal_layout;
 
-            return Action::make('generatePhase')->label($hasProposal ? 'Use another template' : 'Create visual proposal')
-                ->modalHeading($hasProposal ? 'Replace this proposal with another template?' : 'Create your visual proposal')
-                ->modalDescription($hasProposal ? 'This replaces the proposal texts and images. Budget composition amounts will not change.' : 'Choose a template. Amounts and extra services will use this lead’s Budget composition.')
+            return Action::make('generatePhase')->label($hasProposal ? __('Use another template') : __('Create visual proposal'))
+                ->visible(fn (): bool => ! $this->getRecord()->proposal_sent_at)
+                ->modalHeading($hasProposal ? __('Replace this proposal with another template?') : __('Create your visual proposal'))
+                ->modalDescription($hasProposal ? __('This replaces the proposal texts and images. Budget composition amounts will not change.') : __('Choose a template. Amounts and extra services will use this lead’s Budget composition.'))
                 ->form([
-                    Select::make('template_id')->label('Proposal template')->required()
-                        ->options(fn () => ProposalTemplate::where('is_active', true)->orderBy('name')->pluck('name', 'id')),
+                    Select::make('template_id')->label(__('Proposal template'))->required()
+                        ->options(fn () => $this->localizedProposalOptions())
+                        ->helperText(fn () => $this->localizedProposalOptions()->isEmpty() ? __('No proposal templates are available in the couple’s language.') : null),
                 ])
                 ->action(fn (array $data) => $this->applyVisualProposalTemplate((int) $data['template_id'], false));
         }
@@ -228,14 +244,14 @@ class ViewLeadProposal extends BaseLeadPhasePage
             ->label($this->getGenerateActionLabel())
             ->icon('heroicon-o-sparkles')
             ->color('primary')
-            ->modalHeading('Confirm proposal creation')
-            ->modalDescription('Confirm the creation of the proposal? The current proposal will be deleted.')
+            ->modalHeading(__('Confirm proposal creation'))
+            ->modalDescription(__('Confirm the creation of the proposal? The current proposal will be deleted.'))
             ->fillForm(fn (): array => [
                 'proposal_template' => $this->proposalTemplate(),
             ])
             ->form([
                 Select::make('proposal_template')
-                    ->label('Template')
+                    ->label(__('Template'))
                     ->options([
                         self::PROPOSAL_TEMPLATE_TUSCANY => 'TUSCANY',
                         self::PROPOSAL_TEMPLATE_LAKE_COMO => 'LAKE COMO',
@@ -268,7 +284,7 @@ class ViewLeadProposal extends BaseLeadPhasePage
     public function configureProposalImagesAction(): Action
     {
         return Action::make('configureProposalImages')
-            ->label('Configure images')
+            ->label(__('Configure images'))
             ->icon('heroicon-o-photo')
             ->color('gray')
             ->modalWidth('7xl')
@@ -277,8 +293,8 @@ class ViewLeadProposal extends BaseLeadPhasePage
             ])
             ->form([
                 Placeholder::make('proposal_images_help')
-                    ->label('Proposal images')
-                    ->content('Upload a custom image only where you want to replace the default proposal image. Empty fields keep the default asset. Logo and social block are fixed.')
+                    ->label(__('Proposal images'))
+                    ->content(__('Upload a custom image only where you want to replace the default proposal image. Empty fields keep the default asset. Logo and social block are fixed.'))
                     ->columnSpanFull(),
                 ...$this->proposalImageFields(),
             ])
@@ -293,7 +309,7 @@ class ViewLeadProposal extends BaseLeadPhasePage
                     ],
                 ])->save();
 
-                Notification::make()->title('Proposal images saved')->success()->send();
+                Notification::make()->title(__('Proposal images saved'))->success()->send();
             });
     }
 
@@ -356,11 +372,10 @@ class ViewLeadProposal extends BaseLeadPhasePage
                     ])
                         ->schema([
                             Placeholder::make("preview_{$key}")
-                                ->label('Current image')
+                                ->label(__('Current image'))
                                 ->content(fn (): HtmlString => new HtmlString($this->proposalImagePreviewHtml($key, $slot))),
                             FileUpload::make("proposal_images_json_config.{$key}")
-                                ->label('Custom replacement')
-                                ->helperText('Default: '.$slot['default'])
+                                ->label(__('Custom replacement'))
                                 ->disk('public')
                                 ->directory('leads/proposal-images')
                                 ->image()
@@ -404,18 +419,16 @@ class ViewLeadProposal extends BaseLeadPhasePage
 
     protected function defaultWeddingPlanningService(): string
     {
-        return (string) (Template::query()
-            ->where('slug', 'proposal-wedding-planning-service')
-            ->where('language', 'en')
-            ->value('content') ?? '');
+        $lead = $this->getRecord();
+
+        return (string) Template::localized($lead->organization_id, 'proposal-wedding-planning-service', $lead->proposalLanguage())->value('content');
     }
 
     protected function defaultProposalConditions(): string
     {
-        return (string) (Template::query()
-            ->where('slug', 'proposal')
-            ->where('language', 'en')
-            ->value('content') ?? '');
+        $lead = $this->getRecord();
+
+        return (string) Template::localized($lead->organization_id, 'proposal', $lead->proposalLanguage())->value('content');
     }
 
     protected function proposalImagePreviewHtml(string $key, array $slot): string
@@ -423,15 +436,22 @@ class ViewLeadProposal extends BaseLeadPhasePage
         /** @var Lead $lead */
         $lead = $this->getRecord();
         $customPath = $this->normalizeProposalImagePath($lead->proposal_images_json_config[$key] ?? null);
-        $url = filled($customPath) && Storage::disk('public')->exists($customPath)
-            ? Storage::disk('public')->url($customPath)
-            : asset($this->proposalDefaultImagePath($slot['default']));
+        $profile = CompanyProfile::forRecord($lead);
+        $defaultPath = $profile->proposalImages($this->proposalTemplate())[$key] ?? null;
+        $hasCustomImage = filled($customPath) && Storage::disk('public')->exists($customPath);
+        $url = $hasCustomImage ? Storage::disk('public')->url($customPath) : null;
+        if (! $url && ProposalConfiguration::imagePath($defaultPath, $profile->organization)) {
+            $url = str_starts_with($defaultPath, 'images/proposal/') ? asset($defaultPath) : Storage::disk('public')->url($defaultPath);
+        }
+        if (! $url) {
+            return __('No default image');
+        }
 
         return sprintf(
             '<div style="display:grid;gap:.5rem;"><img src="%s" alt="%s" style="width:100%%;max-width:260px;aspect-ratio:4/3;object-fit:contain;background:#f8f4ef;border-radius:8px;border:1px solid #e5ded6;"><span style="font-size:12px;color:#7b7167;">%s</span></div>',
             e($url),
-            e($slot['label']),
-            filled($customPath) ? 'Current: custom image' : 'Current: default image'
+            e(__($slot['label'])),
+            e($hasCustomImage ? __('Current: custom image') : __('Current: default image'))
         );
     }
 
@@ -462,35 +482,22 @@ class ViewLeadProposal extends BaseLeadPhasePage
         ])->save();
     }
 
-    protected function proposalDefaultImagePath(string $filename): string
-    {
-        if ($this->proposalTemplate() === self::PROPOSAL_TEMPLATE_LAKE_COMO) {
-            $lakeComoPath = 'images/proposal/lake-como/'.$filename;
-
-            if (is_file(public_path($lakeComoPath))) {
-                return $lakeComoPath;
-            }
-        }
-
-        return 'images/proposal/'.$filename;
-    }
-
     protected function proposalImageSlots(): array
     {
         return [
-            'cover_bride' => ['label' => 'Cover bride image', 'default' => 'cover-bride.png'],
-            'cover_venue' => ['label' => 'Cover venue image', 'default' => 'cover-venue.png'],
-            'table_cypress' => ['label' => 'Prices page table image', 'default' => 'table-cypress.png'],
-            'ceremony_hills' => ['label' => 'Prices page ceremony hills image', 'default' => 'ceremony-hills.png'],
-            'ceremony_view' => ['label' => 'Extra services ceremony view image', 'default' => 'ceremony-view.png'],
-            'dinner_garden' => ['label' => 'Extra services dinner garden image', 'default' => 'dinner-garden.png'],
-            'ceremony_altar' => ['label' => 'Extra services ceremony altar image', 'default' => 'ceremony-altar.png'],
-            'table_white' => ['label' => 'Extra services white table image', 'default' => 'table-white.png'],
-            'table_strip' => ['label' => 'Extra services strip image', 'default' => 'table-strip.png'],
-            'wedding_ceremony' => ['label' => 'Confirmation wedding ceremony image', 'default' => 'wedding-ceremony.png'],
-            'olive_ceremony' => ['label' => 'Confirmation olive ceremony image', 'default' => 'olive-ceremony.png'],
-            'table_film' => ['label' => 'Confirmation film table image', 'default' => 'table-film.png'],
-            'table_rustic' => ['label' => 'Confirmation rustic table image', 'default' => 'table-rustic.png'],
+            'cover_bride' => ['label' => 'Cover bride image'],
+            'cover_venue' => ['label' => 'Cover venue image'],
+            'table_cypress' => ['label' => 'Prices page table image'],
+            'ceremony_hills' => ['label' => 'Prices page ceremony hills image'],
+            'ceremony_view' => ['label' => 'Extra services ceremony view image'],
+            'dinner_garden' => ['label' => 'Extra services dinner garden image'],
+            'ceremony_altar' => ['label' => 'Extra services ceremony altar image'],
+            'table_white' => ['label' => 'Extra services white table image'],
+            'table_strip' => ['label' => 'Extra services strip image'],
+            'wedding_ceremony' => ['label' => 'Confirmation wedding ceremony image'],
+            'olive_ceremony' => ['label' => 'Confirmation olive ceremony image'],
+            'table_film' => ['label' => 'Confirmation film table image'],
+            'table_rustic' => ['label' => 'Confirmation rustic table image'],
         ];
     }
 
@@ -523,10 +530,19 @@ class ViewLeadProposal extends BaseLeadPhasePage
         abort_unless(auth()->check() && ! auth()->user()->isCustomer(), 403);
         $lead = $this->getRecord();
         $lead->refresh();
-        ProposalConfiguration::apply($lead, ProposalTemplate::findOrFail($templateId), $preserveDraft,
-            fn (string $html): string => $this->replaceTemplatePlaceholders($html, $lead));
+        $lead->materialLanguage()->run(fn () => ProposalConfiguration::apply($lead, ProposalTemplate::findOrFail($templateId), $preserveDraft,
+            fn (string $html): string => $this->replaceTemplatePlaceholders($html, $lead)));
         $this->proposalPreviewRevision++;
-        Notification::make()->title('Visual proposal created')->success()->send();
+        Notification::make()->title(__('Visual proposal created'))->success()->send();
+    }
+
+    protected function localizedProposalOptions(): \Illuminate\Support\Collection
+    {
+        $lead = $this->getRecord();
+
+        return ProposalTemplate::where('organization_id', $lead->organization_id)
+            ->where('language', $lead->materialLanguage()->value)
+            ->where('is_active', true)->orderBy('name')->pluck('name', 'id');
     }
 
     protected function editableProposalConfiguration(): array

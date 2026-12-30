@@ -86,11 +86,11 @@
             <section class="wm-event-card wm-rsvp-toolbar">
                 <div class="wm-rsvp-stats">
                     <article class="wm-rsvp-stat">
-                        <p class="wm-rsvp-stat-label">Response status</p>
+                        <p class="wm-rsvp-stat-label">{{ __('Response status') }}</p>
                         <p class="wm-rsvp-stat-value">{{ $summary['completed'] }} / {{ $summary['total_parties'] }}</p>
                     </article>
                     <article class="wm-rsvp-stat">
-                        <p class="wm-rsvp-stat-label">Confirmed guests</p>
+                        <p class="wm-rsvp-stat-label">{{ __('Confirmed guests') }}</p>
                         <p class="wm-rsvp-stat-value">{{ $summary['confirmed_people'] }}</p>
                     </article>
                 </div>
@@ -98,15 +98,15 @@
                 <div class="wm-rsvp-actions">
                     <a href="{{ \App\Filament\Resources\ProjectResource::getUrl('guests', ['record' => $record]) }}" class="wm-rsvp-button is-secondary">
                         <x-heroicon-o-arrow-left />
-                        <span>Back to guests</span>
+                        <span>{{ __('Back to guests') }}</span>
                     </a>
                     <button type="button" class="wm-rsvp-button is-secondary" wire:click="exportRsvpResponses">
                         <x-heroicon-o-document-arrow-down />
-                        <span>Download XLSX</span>
+                        <span>{{ __('Download XLSX') }}</span>
                     </button>
                     <button type="button" class="wm-rsvp-button" wire:click="downloadGuestsPdf">
                         <x-heroicon-o-document-text />
-                        <span>Guests PDF</span>
+                        <span>{{ __('Guests PDF') }}</span>
                     </button>
                 </div>
             </section>
@@ -116,14 +116,14 @@
                     <table class="wm-rsvp-table">
                         <thead>
                             <tr>
-                                <th>RSVP #</th>
-                                <th>Guest</th>
-                                <th>Role</th>
-                                <th>Status</th>
-                                <th>Completed at</th>
-                                <th>Confirmed</th>
-                                <th>Ceremony</th>
-                                <th>Reception</th>
+                                <th>{{ __('RSVP #') }}</th>
+                                <th>{{ __('Guest') }}</th>
+                                <th>{{ __('Role') }}</th>
+                                <th>{{ __('Status') }}</th>
+                                <th>{{ __('Completed at') }}</th>
+                                <th>{{ __('Confirmed') }}</th>
+                                <th>{{ __('Ceremony') }}</th>
+                                <th>{{ __('Reception') }}</th>
                                 @foreach ($fields as $field)
                                     <th>{{ $field['label'] }}</th>
                                 @endforeach
@@ -143,20 +143,20 @@
                                         <td>{{ $guest->rsvp_number ?: '-' }}</td>
                                         <td>
                                             <div class="wm-rsvp-name">{{ $row['name'] }}</div>
-                                            <div class="wm-rsvp-muted">{{ $guest->email ?: $guest->phone ?: 'No contact' }}</div>
+                                            <div class="wm-rsvp-muted">{{ $guest->email ?: $guest->phone ?: __('No contact') }}</div>
                                         </td>
                                         <td>{{ $row['role'] }}</td>
                                         <td>
                                             @if ($guest->rsvp_completed_at)
-                                                <span class="wm-rsvp-chip is-complete">Completed</span>
+                                                <span class="wm-rsvp-chip is-complete">{{ __('Completed') }}</span>
                                             @else
-                                                <span class="wm-rsvp-chip">Pending</span>
+                                                <span class="wm-rsvp-chip">{{ __('Pending') }}</span>
                                             @endif
                                         </td>
                                         <td>{{ $guest->rsvp_completed_at?->format('d/m/Y H:i') ?: '-' }}</td>
                                         <td>{{ $this->formatAttendanceForRow($row) ?: '-' }}</td>
-                                        <td>{{ (int) $guest->ceremony === 1 ? 'Yes' : ((int) $guest->ceremony === -1 ? 'No' : '-') }}</td>
-                                        <td>{{ (int) $guest->reception === 1 ? 'Yes' : ((int) $guest->reception === -1 ? 'No' : '-') }}</td>
+                                        <td>{{ (int) $guest->ceremony === 1 ? __('Yes') : ((int) $guest->ceremony === -1 ? __('No') : '-') }}</td>
+                                        <td>{{ (int) $guest->reception === 1 ? __('Yes') : ((int) $guest->reception === -1 ? __('No') : '-') }}</td>
                                         @foreach ($fields as $field)
                                             <td class="wm-rsvp-response">{{ $this->formatFieldResponseForRow($row, $field) ?: '-' }}</td>
                                         @endforeach
@@ -164,7 +164,7 @@
                                 @endforeach
                             @empty
                                 <tr>
-                                    <td colspan="{{ 8 + count($fields) }}" class="wm-rsvp-muted">No guests found.</td>
+                                    <td colspan="{{ 8 + count($fields) }}" class="wm-rsvp-muted">{{ __('No guests found.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -174,7 +174,7 @@
 
             @if ($responseSummaries !== [])
                 <section class="wm-event-card wm-rsvp-summary">
-                    <h2 class="wm-rsvp-summary-title">Response summary</h2>
+                    <h2 class="wm-rsvp-summary-title">{{ __('Response summary') }}</h2>
                     <div class="wm-rsvp-summary-grid">
                         @foreach ($responseSummaries as $responseSummary)
                             <article class="wm-rsvp-summary-card">
@@ -185,7 +185,7 @@
                                         <span class="wm-rsvp-summary-count">{{ $item['count'] }}</span>
                                     </div>
                                 @empty
-                                    <div class="wm-rsvp-muted">No responses yet.</div>
+                                    <div class="wm-rsvp-muted">{{ __('No responses yet.') }}</div>
                                 @endforelse
                             </article>
                         @endforeach

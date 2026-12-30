@@ -248,9 +248,15 @@
                 </p>
             </section>
 
-            <div class="creator" aria-label="Created by Fairytale Italy Weddings">
+            @php($profile = app(\App\Support\CompanyProfile::class))
+            @php($creditLogo = $profile->brandingUrl('company-credit-logo'))
+            <div class="creator" aria-label="Created by {{ $profile->organization->name }}">
                 <p class="creator-label">Created by</p>
-                <img class="creator-logo" src="{{ asset('images/FAIRYTALE-LOGO-positivo.png') }}" alt="Fairytale Italy Weddings">
+                @if ($creditLogo)
+                    <img class="creator-logo" src="{{ $creditLogo }}" alt="{{ $profile->organization->name }}">
+                @else
+                    <span>{{ $profile->organization->name }}</span>
+                @endif
             </div>
 
             <div class="actions" aria-label="Primary actions">

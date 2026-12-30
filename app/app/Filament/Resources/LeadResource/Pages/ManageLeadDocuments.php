@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\LeadResource\Pages;
 
 use App\Filament\Resources\LeadResource;
+use App\Filament\Resources\LeadResource\Pages\Concerns\TranslatesLeadBreadcrumb;
 use App\Models\LeadDocument;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -20,6 +21,8 @@ use Illuminate\Support\Facades\Storage;
 
 class ManageLeadDocuments extends ManageRelatedRecords
 {
+    use TranslatesLeadBreadcrumb;
+
     protected static string $resource = LeadResource::class;
 
     protected static string $relationship = 'documents';
@@ -35,11 +38,11 @@ class ManageLeadDocuments extends ManageRelatedRecords
                 ->required()
                 ->maxLength(255),
             Components\Select::make('document_type')
-                ->options(LeadDocument::TYPE_OPTIONS)
+                ->options(array_map('__', LeadDocument::TYPE_OPTIONS))
                 ->default('brochure')
                 ->required(),
             Components\FileUpload::make('file_path')
-                ->label('File')
+                ->label(__('File'))
                 ->disk('public')
                 ->directory('leads/documents')
                 ->acceptedFileTypes([
@@ -48,12 +51,12 @@ class ManageLeadDocuments extends ManageRelatedRecords
                 ->maxSize(20480)
                 ->downloadable()
                 ->openable()
-                ->helperText('PDF only, up to 20 MB.')
+                ->helperText(__('PDF only, up to 20 MB.'))
                 ->required(),
             Components\DateTimePicker::make('uploaded_at')
                 ->default(now()),
             Components\Toggle::make('is_shared_with_client')
-                ->label('Shared with client'),
+                ->label(__('Shared with client')),
             Components\Textarea::make('description')
                 ->rows(4)
                 ->columnSpanFull(),
@@ -70,19 +73,19 @@ class ManageLeadDocuments extends ManageRelatedRecords
                     ->url(fn (LeadDocument $record): string => Storage::disk('public')->url($record->file_path))
                     ->openUrlInNewTab(),
                 TextColumn::make('document_type')
-                    ->label('Type')
+                    ->label(__('Type'))
                     ->badge(),
                 TextColumn::make('file_path')
-                    ->label('File')
+                    ->label(__('File'))
                     ->formatStateUsing(fn (): string => 'Open PDF')
                     ->color('primary')
                     ->url(fn (LeadDocument $record): string => Storage::disk('public')->url($record->file_path))
                     ->openUrlInNewTab(),
                 IconColumn::make('is_shared_with_client')
-                    ->label('Shared')
+                    ->label(__('Shared'))
                     ->boolean(),
                 TextColumn::make('uploaded_at')
-                    ->label('Uploaded')
+                    ->label(__('Uploaded'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])
@@ -91,7 +94,7 @@ class ManageLeadDocuments extends ManageRelatedRecords
             ])
             ->recordActions([
                 Action::make('download')
-                    ->label('Download')
+                    ->label(__('Download'))
                     ->icon('heroicon-o-arrow-down-tray')
                     ->url(fn (LeadDocument $record): string => Storage::disk('public')->url($record->file_path))
                     ->openUrlInNewTab(),

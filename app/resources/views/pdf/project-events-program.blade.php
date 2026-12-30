@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <title>{{ $project->name }} - Event program</title>
@@ -17,7 +17,10 @@
             <div class="journey-script">{{ $company['events_heading'] }}</div>
         @endif
         <h1>{{ $project->name }}</h1>
-        <div class="meta">Event program from {{ $startsAt->format('F j, Y') }} to {{ $endsAt->format('F j, Y') }}</div>
+        <div class="meta">{{ __('Event program from :start to :end', [
+            'start' => $project->materialLanguage()->date($startsAt),
+            'end' => $project->materialLanguage()->date($endsAt),
+        ]) }}</div>
         @if ($project->coupleNames())
             <div class="meta">{{ $project->coupleNames() }}</div>
         @endif
@@ -28,7 +31,7 @@
         <section class="event">
             @include('pdf.partials.appointment-heading')
             @if (filled($event->description))
-                <div class="notes-label">Notes</div>
+                <div class="notes-label">{{ __('Notes') }}</div>
                 <div class="notes">{!! nl2br(e($event->description)) !!}</div>
             @endif
             @if (filled($event->program_html))

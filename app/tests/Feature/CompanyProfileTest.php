@@ -5,11 +5,14 @@ namespace Tests\Feature;
 use App\Filament\Resources\ConfigResource;
 use App\Filament\Resources\ConfigResource\Pages\ListConfigs;
 use App\Models\Config;
+use App\Models\Lead;
+use App\Models\Organization;
 use App\Models\Project;
 use App\Models\ProjectEvent;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\CompanyProfile;
+use App\Support\LeadContractPdfRenderer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Database\Seeders\CompanyProfileSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -47,6 +50,27 @@ class CompanyProfileTest extends TestCase
         $this->assertSame('office@example.test', $data['email']);
         $this->assertSame('Instagram', $data['social_links'][0]['label']);
         $this->assertSame($before, Config::where('slug', 'contract-signature')->first()?->getAttributes());
+    }
+
+    public function test_questionnaire_and_contract_read_settings_from_the_record_organization(): void
+    {
+        $firstProfile = app(CompanyProfile::class);
+        $firstProfile->save(['email' => 'first@example.test', 'questionnaire_discovery' => 'First company question?']);
+        $second = Organization::create(['slug' => 'other-studio', 'name' => 'Other Studio']);
+        (new CompanyProfile($second))->save([
+            'email' => 'second@example.test',
+            'questionnaire_discovery' => 'Other studio referral question?',
+        ]);
+        $lead = new Lead(['couple_name' => 'Test couple']);
+        $lead->organization()->associate($second);
+        $lead->save();
+
+        $this->get(route('public.lead-form.show', $lead->public_form_hash))->assertOk()
+            ->assertSee('Other Studio')->assertSee('Other studio referral question?')->assertDontSee('First company question?');
+        $html = app(LeadContractPdfRenderer::class)->replacePlaceholders('{{ company-display-name }} {{ company-email }}', $lead);
+        $this->assertSame('Other Studio second@example.test', $html);
+        $this->assertSame('first@example.test', $firstProfile->text('company-email'));
+        $this->assertNull((new CompanyProfile($second))->renderPlaceholder('contract-signature'));
     }
 
     public function test_invalid_contact_email_and_social_scheme_are_rejected(): void

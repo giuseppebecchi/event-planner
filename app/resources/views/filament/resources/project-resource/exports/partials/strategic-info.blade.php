@@ -1,6 +1,6 @@
 <div class="recap-card">
     <h3 class="recap-title">{{ $info['title'] }}</h3>
-    <p class="recap-meta">{{ collect([$info['category'] ?: 'Event information', $info['supplier'] ?? null, $info['date_label'] ?? null])->filter()->implode(' · ') }}</p>
+    <p class="recap-meta">{{ collect([$info['category'] ?: __('Event information'), $info['supplier'] ?? null, $info['date_label'] ?? null])->filter()->implode(' · ') }}</p>
     @if ($info['content'])
         <div class="recap-html">{!! $info['content'] !!}</div>
     @endif

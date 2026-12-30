@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 
 class ProposalTemplate extends Model
 {
-    protected $fillable = ['name', 'slug', 'is_active', 'configuration'];
+    use BelongsToOrganization;
+
+    protected $fillable = ['name', 'slug', 'language', 'is_active', 'configuration'];
 
     protected $casts = ['configuration' => 'array', 'is_active' => 'boolean'];
 }

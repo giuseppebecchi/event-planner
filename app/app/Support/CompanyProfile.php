@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Config;
+use App\Models\Lead;
+use App\Models\Organization;
 use App\Models\Project;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -21,16 +23,105 @@ class CompanyProfile
         'pdf_palette' => ['company-pdf-palette', 'Company — PDF colour palette'],
         'events_header' => ['company-events-header', 'Company — Events PDF header'],
         'events_heading' => ['company-events-heading', 'Company — Events PDF greeting'],
+        'representative' => ['company-representative', 'Company — Representative'],
+        'vat_number' => ['company-vat-number', 'Company — VAT number'],
+        'credit_logo' => ['company-credit-logo', 'Company — Credit logo'],
+        'proposal_social_block' => ['company-proposal-social-block', 'Company — Proposal social image'],
+        'proposal_cover_title' => ['company-proposal-cover-title', 'Company — Proposal cover title'],
+        'proposal_tagline' => ['company-proposal-tagline', 'Company — Proposal tagline'],
+        'proposal_locality' => ['company-proposal-locality', 'Company — Proposal city'],
+        'questionnaire_discovery' => ['company-questionnaire-discovery', 'Company — Questionnaire referral question'],
+        'questionnaire_footer' => ['company-questionnaire-footer', 'Company — Questionnaire footer'],
+        'proposal_images' => ['company-proposal-images', 'Company — Proposal default image paths (JSON)'],
+        'legacy_proposal' => ['company-legacy-proposal', 'Company — Legacy proposal defaults (JSON)'],
+        'default_wedding_supplier' => ['company-default-wedding-supplier', 'Company — Default wedding planner supplier ID'],
     ];
 
-    public const IMAGE_FIELDS = ['logo', 'events_header'];
+    public const IMAGE_FIELDS = ['logo', 'events_header', 'credit_logo', 'proposal_social_block'];
 
     public const PDF_PALETTES = PdfPalettes::COLORS;
 
+    public readonly Organization $organization;
+
+    public function __construct(?Organization $organization = null)
+    {
+        $this->organization = $organization?->exists ? $organization : (app(ActiveOrganization::class)->organization ?? Organization::firstWorkspace());
+    }
+
+    public static function forRecord(Lead|Project $record): self
+    {
+        return new self($record->organization_id === null ? null : $record->organization()->firstOrFail());
+    }
+
+    public function configs(): \Illuminate\Database\Eloquent\Builder
+    {
+        return Config::withoutGlobalScope('organization')->whereBelongsTo($this->organization);
+    }
+
+    public function image(string $slug): ?string
+    {
+        return $this->configs()->where('slug', $slug)->where('type', Config::TYPE_IMAGE)->value('img');
+    }
+
+    public function text(string $slug): ?string
+    {
+        return $this->configs()->where('slug', $slug)->where('type', Config::TYPE_TEXT)->value('text');
+    }
+
+    public function brandingUrl(string $slug): ?string
+    {
+        $path = $this->image($slug);
+        $prefix = 'organizations/'.$this->organization->id.'/configs/';
+        if (! $path || ! str_starts_with($path, $prefix) || str_contains($path, '..') || str_contains($path, '\\')) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+
+        return $disk->exists($path) ? $disk->url($path) : null;
+    }
+
+    public function legacyProposalDefaults(): array
+    {
+        return $this->jsonConfig('company-legacy-proposal');
+    }
+
+    public function proposalImages(string $variant): array
+    {
+        $images = $this->jsonConfig('company-proposal-images')[$variant] ?? [];
+
+        return is_array($images) ? $images : [];
+    }
+
+    private function jsonConfig(string $slug): array
+    {
+        $defaults = json_decode($this->text($slug) ?? '', true);
+
+        return is_array($defaults) ? $defaults : [];
+    }
+
+    public function renderPlaceholder(string $slug): ?string
+    {
+        if ($slug === 'company-display-name') {
+            return e($this->organization->name);
+        }
+
+        $config = $this->configs()->where('slug', $slug)->first();
+        if ($config?->type === Config::TYPE_TEXT && filled($config->text)) {
+            return e($config->text);
+        }
+
+        if ($config?->type === Config::TYPE_IMAGE && ($uri = $this->imageDataUri($config->img, $slug === 'contract-signature'))) {
+            return sprintf('<img src="%s" alt="%s" style="width:45mm;height:auto;">', e($uri), e($config->label));
+        }
+
+        return null;
+    }
+
     public function settings(): array
     {
-        $records = Config::whereIn('slug', array_column(self::FIELDS, 0))->get()->keyBy('slug');
-        $data = [];
+        $records = $this->configs()->whereIn('slug', array_column(self::FIELDS, 0))->get()->keyBy('slug');
+        $data = ['display_name' => $this->organization->name, 'website' => $this->organization->website];
         foreach (self::FIELDS as $key => [$slug]) {
             $record = $records->get($slug);
             $data[$key] = in_array($key, self::IMAGE_FIELDS, true) ? $record?->img : $record?->text;
@@ -44,27 +135,41 @@ class CompanyProfile
     public function save(array $data): void
     {
         DB::transaction(function () use ($data): void {
+            if (filled($data['display_name'] ?? null)) {
+                $this->organization->name = $data['display_name'];
+            }
+            if (array_key_exists('website', $data)) {
+                $this->organization->website = $data['website'];
+            }
+            if ($this->organization->isDirty()) {
+                $this->organization->save();
+            }
+
             foreach (self::FIELDS as $key => [$slug, $label]) {
-                $value = $data[$key] ?? null;
+                if (! array_key_exists($key, $data)) {
+                    continue;
+                }
+
+                $value = $data[$key];
                 if ($key === 'social_links') {
                     $value = json_encode($this->socialLinks($value ?? []), JSON_THROW_ON_ERROR);
                 } elseif ($key === 'pdf_palette') {
                     $value = json_encode($this->palette($value), JSON_THROW_ON_ERROR);
                 }
                 $isImage = in_array($key, self::IMAGE_FIELDS, true);
-                Config::updateOrCreate(['slug' => $slug], ['label' => $label,
+                $this->configs()->updateOrCreate(['organization_id' => $this->organization->id, 'slug' => $slug], ['label' => $label,
                     'type' => $isImage ? Config::TYPE_IMAGE : ($key === 'pdf_palette' ? Config::TYPE_PALETTE : Config::TYPE_TEXT),
                     'img' => $isImage ? $value : null, 'text' => $isImage ? null : $value]);
             }
         });
     }
 
-    /** Resolve branding in project context; future company assignment belongs here. */
     public function forProject(Project $project): array
     {
-        $data = $this->settings();
-        $data['logo_data_uri'] = $this->imageDataUri($data['logo']);
-        $data['events_header_data_uri'] = $this->imageDataUri($data['events_header']);
+        $profile = self::forRecord($project);
+        $data = $profile->settings();
+        $data['logo_data_uri'] = $profile->imageDataUri($data['logo']);
+        $data['events_header_data_uri'] = $profile->imageDataUri($data['events_header']);
         $data['pdf_fonts'] = [
             'heading' => public_path('fonts/pdf/Cinzel-Regular.ttf'),
             'script' => public_path('fonts/pdf/GreatVibes-Regular.ttf'),
@@ -79,18 +184,27 @@ class CompanyProfile
         return $data;
     }
 
-    private function imageDataUri(?string $path): ?string
+    public function imageDataUri(?string $path, bool $private = false): ?string
     {
-        if (! $path || ! str_starts_with($path, 'configs/') || str_contains($path, '..') || str_contains($path, '\\')
-            || ! Storage::disk('public')->exists($path)) {
-            return null;
-        }
-        $mime = Storage::disk('public')->mimeType($path);
-        if (! in_array($mime, ['image/png', 'image/jpeg'], true)) {
+        if (! $path || str_contains($path, '..') || str_contains($path, '\\')) {
             return null;
         }
 
-        return 'data:'.$mime.';base64,'.base64_encode(Storage::disk('public')->get($path));
+        $prefix = 'organizations/'.$this->organization->id.'/';
+        if ($private && str_starts_with($path, $prefix.'private-configs/')) {
+            $disk = Storage::disk('local');
+        } elseif (! $private && (str_starts_with($path, $prefix.'configs/') ||
+            ($this->organization->slug === Organization::FIRST_SLUG && str_starts_with($path, 'configs/')))) {
+            $disk = Storage::disk('public');
+        } else {
+            return null;
+        }
+
+        if (! $disk->exists($path) || ! in_array($mime = $disk->mimeType($path), ['image/png', 'image/jpeg'], true)) {
+            return null;
+        }
+
+        return 'data:'.$mime.';base64,'.base64_encode($disk->get($path));
     }
 
     private function palette(mixed $value): array

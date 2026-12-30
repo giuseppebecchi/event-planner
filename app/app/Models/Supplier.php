@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\HidesAmountsFromCollaborators;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -10,6 +12,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Supplier extends Model
 {
+    use HidesAmountsFromCollaborators;
+    use BelongsToOrganization;
+
     use SoftDeletes;
 
     public const LOCATION_CATEGORY_ID = 2;
@@ -58,6 +63,11 @@ class Supplier extends Model
         'exclusive_use' => 'Exclusive use',
         'multi_day' => 'Multi-day',
         'custom' => 'Custom',
+    ];
+
+    private const RESTRICTED_AMOUNT_FIELDS = [
+        'price_range', 'loc_rental_fee', 'loc_booking_deposit', 'loc_extra_costs', 'loc_payment_terms',
+        'default_commission_enabled', 'default_commission_percentage',
     ];
 
     protected $fillable = [
@@ -181,6 +191,16 @@ class Supplier extends Model
         'default_commission_percentage' => 'decimal:2',
     ];
 
+    public static function locationCategoryId(): int
+    {
+        $active = app(\App\Support\ActiveOrganization::class)->organization;
+        if (! $active || $active->slug === Organization::FIRST_SLUG) {
+            return self::LOCATION_CATEGORY_ID;
+        }
+
+        return (int) Category::query()->where('label', 'Venue')->value('id');
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -210,6 +230,10 @@ class Supplier extends Model
             ->unique()
             ->values()
             ->all();
+
+        if (Category::withoutGlobalScope('organization')->where('organization_id', $this->organization_id)->whereKey($categoryIds)->count() !== count($categoryIds)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['category_id' => __('The selected category does not belong to this organization.')]);
+        }
 
         $this->categories()->sync($categoryIds);
     }

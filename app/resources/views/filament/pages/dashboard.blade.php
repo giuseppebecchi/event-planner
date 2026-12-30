@@ -474,28 +474,28 @@
     <div class="wm-dashboard">
         <section class="wm-hero">
             <div class="wm-hero-card wm-hero-main">
-                <p class="wm-eyebrow">Planning cockpit</p>
-                <h1 class="wm-hero-title">Keep hot leads and active weddings in view.</h1>
+                <p class="wm-eyebrow">{{ __('Planning cockpit') }}</p>
+                <h1 class="wm-hero-title">{{ __('Keep hot leads and active weddings in view.') }}</h1>
                 <p class="wm-hero-copy">
-                    The dashboard is organized to surface what needs attention first: promising leads, active projects, confirmed upcoming events, operational deadlines, payments, and next follow ups.
+                    {{ __('The dashboard is organized to surface what needs attention first: promising leads, active projects, confirmed upcoming events, operational deadlines, payments, and next follow ups.') }}
                 </p>
             </div>
 
             <div class="wm-hero-card wm-hero-side">
                 <div>
-                    <h2 class="wm-hero-side-title">Today’s focus</h2>
+                    <h2 class="wm-hero-side-title">{{ __('Today’s focus') }}</h2>
                     <div class="wm-hero-side-list">
                         <div class="wm-hero-side-item">
-                            <div class="wm-hero-side-label">Review warm conversations</div>
-                            <div class="wm-hero-side-value">{{ count($hotLeads) }} leads ready</div>
+                            <div class="wm-hero-side-label">{{ __('Review warm conversations') }}</div>
+                            <div class="wm-hero-side-value">{{ trans_choice(':count lead ready|:count leads ready', $hotLeads->count()) }}</div>
                         </div>
                         <div class="wm-hero-side-item">
-                            <div class="wm-hero-side-label">Check production status</div>
-                            <div class="wm-hero-side-value">{{ count($projectsInPreparation) }} active projects</div>
+                            <div class="wm-hero-side-label">{{ __('Check production status') }}</div>
+                            <div class="wm-hero-side-value">{{ trans_choice(':count active project|:count active projects', $projectsInPreparation->count()) }}</div>
                         </div>
                         <div class="wm-hero-side-item">
-                            <div class="wm-hero-side-label">Prepare upcoming events</div>
-                            <div class="wm-hero-side-value">{{ count($upcomingConfirmedEvents) }} confirmed soon</div>
+                            <div class="wm-hero-side-label">{{ __('Prepare upcoming events') }}</div>
+                            <div class="wm-hero-side-value">{{ trans_choice(':count confirmed event coming up|:count confirmed events coming up', $upcomingConfirmedEvents->count()) }}</div>
                         </div>
                     </div>
                 </div>
@@ -504,7 +504,8 @@
 
         <section class="wm-stats">
             @foreach($stats as $stat)
-                <a class="wm-hero-card wm-stat" href="{{ $stat['url'] }}" aria-label="Open {{ $stat['label'] }}" style="--tone:
+                @continue(auth()->user()?->canAccessNavigationModule($stat['module']) === false)
+                <a class="wm-hero-card wm-stat" href="{{ $stat['url'] }}" aria-label="{{ __('Open :label', ['label' => $stat['label']]) }}" style="--tone:
                     {{ $stat['tone'] === 'blue' ? '#2E4A62' : ($stat['tone'] === 'gold' ? '#C9A96A' : ($stat['tone'] === 'rose' ? '#E3B7B2' : '#7A8F7B')) }};">
                     <div class="wm-stat-head">
                         <span class="wm-icon-chip {{ $stat['tone'] }}">
@@ -527,11 +528,13 @@
                                 <x-filament::icon icon="heroicon-o-fire" />
                             </span>
                             <div>
-                                <h2 class="wm-panel-title">Hot leads</h2>
-                                <p class="wm-panel-subtitle">Leads with active momentum and immediate commercial relevance.</p>
+                                <h2 class="wm-panel-title">{{ __('Hot leads') }}</h2>
+                                <p class="wm-panel-subtitle">{{ __('Leads with active momentum and immediate commercial relevance.') }}</p>
                             </div>
                         </div>
-                        <a class="wm-link" href="{{ \App\Filament\Resources\LeadResource::getUrl() }}">All leads</a>
+                        @if (auth()->user()?->canAccessNavigationModule('leads') ?? true)
+                            <a class="wm-link" href="{{ \App\Filament\Resources\LeadResource::getUrl() }}">{{ __('All leads') }}</a>
+                        @endif
                     </div>
 
                     <div class="wm-list">
@@ -541,9 +544,9 @@
                                     <p class="wm-item-title">{{ $lead['name'] }}</p>
                                     <p class="wm-item-meta">{{ $lead['region'] }} · {{ $lead['weddingPeriod'] }}</p>
                                     <p class="wm-item-copy">
-                                        {{ $lead['guestCount'] ? $lead['guestCount'] . ' guests expected' : 'Guest count to define' }}
+                                        {{ $lead['guestCount'] ? trans_choice(':count guest expected|:count guests expected', $lead['guestCount']) : __('Guest count to define') }}
                                         @if($lead['pendingFollowUps'])
-                                            · {{ $lead['pendingFollowUps'] }} pending follow ups
+                                            · {{ trans_choice(':count pending follow-up|:count pending follow-ups', $lead['pendingFollowUps']) }}
                                         @endif
                                     </p>
                                 </div>
@@ -552,7 +555,7 @@
                                 </div>
                             </a>
                         @empty
-                            <div class="wm-empty">No hot leads at the moment.</div>
+                            <div class="wm-empty">{{ __('No hot leads at the moment.') }}</div>
                         @endforelse
                     </div>
                 </article>
@@ -564,11 +567,13 @@
                                 <x-filament::icon icon="heroicon-o-folder-open" />
                             </span>
                             <div>
-                                <h2 class="wm-panel-title">Projects in preparation</h2>
-                                <p class="wm-panel-subtitle">Weddings being built, coordinated, or finalized right now.</p>
+                                <h2 class="wm-panel-title">{{ __('Projects in preparation') }}</h2>
+                                <p class="wm-panel-subtitle">{{ __('Weddings being built, coordinated, or finalized right now.') }}</p>
                             </div>
                         </div>
-                        <a class="wm-link" href="{{ \App\Filament\Resources\ProjectResource::getUrl() }}">All projects</a>
+                        @if (auth()->user()?->canAccessNavigationModule('projects') ?? true)
+                            <a class="wm-link" href="{{ \App\Filament\Resources\ProjectResource::getUrl() }}">{{ __('All projects') }}</a>
+                        @endif
                     </div>
 
                     <div class="wm-list">
@@ -584,7 +589,7 @@
                                 </div>
                             </a>
                         @empty
-                            <div class="wm-empty">No active projects in preparation.</div>
+                            <div class="wm-empty">{{ __('No active projects in preparation.') }}</div>
                         @endforelse
                     </div>
                 </article>
@@ -598,25 +603,25 @@
                                 <x-filament::icon icon="heroicon-o-clipboard-document-check" />
                             </span>
                             <div>
-                                <h2 class="wm-panel-title">Deadlines</h2>
-                                <p class="wm-panel-subtitle">Next 10 operational dates from checklist items and project events.</p>
+                                <h2 class="wm-panel-title">{{ __('Deadlines') }}</h2>
+                                <p class="wm-panel-subtitle">{{ __('Next 10 operational dates from checklist items and project events.') }}</p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="wm-filter-group" aria-label="Deadline filters">
-                        <span class="wm-filter-label">Filters</span>
+                    <div class="wm-filter-group" aria-label="{{ __('Deadline filters') }}">
+                        <span class="wm-filter-label">{{ __('Filters') }}</span>
                         <label class="wm-filter-toggle">
                             <input type="checkbox" wire:model.live="showMyChecklistDeadlines">
-                            <span>My checklist</span>
+                            <span>{{ __('My checklist') }}</span>
                         </label>
                         <label class="wm-filter-toggle">
                             <input type="checkbox" wire:model.live="showCouplesChecklistDeadlines">
-                            <span>Couples checklist</span>
+                            <span>{{ __('Couples checklist') }}</span>
                         </label>
                         <label class="wm-filter-toggle">
                             <input type="checkbox" wire:model.live="showUpcomingEventDeadlines">
-                            <span>Upcoming events</span>
+                            <span>{{ __('Upcoming events') }}</span>
                         </label>
                     </div>
 
@@ -624,7 +629,7 @@
                         @forelse($upcomingDeadlines as $deadline)
                             <a class="wm-deadline {{ $deadline['is_critical'] ? 'is-critical' : '' }} {{ $deadline['tone'] }}" href="{{ $deadline['url'] }}">
                                 <div>
-                                    <span class="wm-badge {{ $deadline['tone'] }}">{{ $deadline['kind'] }}</span>
+                                    <span class="wm-badge {{ $deadline['tone'] }}">{{ __($deadline['kind']) }}</span>
                                     <p class="wm-item-title" style="margin-top: .55rem;">{{ $deadline['title'] }}</p>
                                     <p class="wm-item-meta">{{ $deadline['context'] }}</p>
                                 </div>
@@ -634,7 +639,7 @@
                                 </div>
                             </a>
                         @empty
-                            <div class="wm-empty">No upcoming operational deadlines found.</div>
+                            <div class="wm-empty">{{ __('No upcoming operational deadlines found.') }}</div>
                         @endforelse
                     </div>
                 </article>
@@ -646,8 +651,8 @@
                                 <x-filament::icon icon="heroicon-o-chat-bubble-left-right" />
                             </span>
                             <div>
-                                <h2 class="wm-panel-title">Upcoming appointments / follow up</h2>
-                                <p class="wm-panel-subtitle">Next planned calls, reminders, and touchpoints.</p>
+                                <h2 class="wm-panel-title">{{ __('Upcoming appointments / follow up') }}</h2>
+                                <p class="wm-panel-subtitle">{{ __('Next planned calls, reminders, and touchpoints.') }}</p>
                             </div>
                         </div>
                     </div>
@@ -665,7 +670,7 @@
                                 </div>
                             </a>
                         @empty
-                            <div class="wm-empty">No pending follow ups scheduled.</div>
+                            <div class="wm-empty">{{ __('No pending follow ups scheduled.') }}</div>
                         @endforelse
                     </div>
                 </article>
@@ -679,8 +684,8 @@
                                 <x-filament::icon icon="heroicon-o-banknotes" />
                             </span>
                             <div>
-                                <h2 class="wm-panel-title">Payments</h2>
-                                <p class="wm-panel-subtitle">Unpaid and next payments across active projects.</p>
+                                <h2 class="wm-panel-title">{{ __('Payments') }}</h2>
+                                <p class="wm-panel-subtitle">{{ __('Unpaid and next payments across active projects.') }}</p>
                             </div>
                         </div>
                     </div>
@@ -689,7 +694,7 @@
                         @forelse($upcomingPayments as $payment)
                             <a class="wm-deadline {{ $payment['is_critical'] ? 'is-critical' : '' }} {{ $payment['tone'] }}" href="{{ $payment['url'] }}">
                                 <div>
-                                    <span class="wm-badge {{ $payment['tone'] }}">{{ $payment['kind'] }}</span>
+                                    <span class="wm-badge {{ $payment['tone'] }}">{{ __($payment['kind']) }}</span>
                                     <p class="wm-item-title" style="margin-top: .55rem;">{{ $payment['title'] }}</p>
                                     <p class="wm-item-meta">{{ $payment['context'] }}</p>
                                 </div>
@@ -703,7 +708,7 @@
                                 </div>
                             </a>
                         @empty
-                            <div class="wm-empty">No unpaid upcoming payments found.</div>
+                            <div class="wm-empty">{{ __('No unpaid upcoming payments found.') }}</div>
                         @endforelse
                     </div>
                 </article>
@@ -715,8 +720,8 @@
                                 <x-filament::icon icon="heroicon-o-calendar-days" />
                             </span>
                             <div>
-                                <h2 class="wm-panel-title">Upcoming confirmed events</h2>
-                                <p class="wm-panel-subtitle">Confirmed celebrations approaching soon.</p>
+                                <h2 class="wm-panel-title">{{ __('Upcoming confirmed events') }}</h2>
+                                <p class="wm-panel-subtitle">{{ __('Confirmed celebrations approaching soon.') }}</p>
                             </div>
                         </div>
                     </div>
@@ -727,15 +732,15 @@
                                 <div>
                                     <p class="wm-item-title">{{ $event['name'] }}</p>
                                     <p class="wm-item-meta">{{ $event['couple'] }}</p>
-                                    <p class="wm-item-copy">{{ $event['place'] }} · {{ $event['guests'] ? $event['guests'] . ' guests' : 'Guest list to define' }}</p>
+                                    <p class="wm-item-copy">{{ $event['place'] }} · {{ $event['guests'] ? trans_choice(':count guest|:count guests', $event['guests']) : __('Guest list to define') }}</p>
                                 </div>
                                 <div class="wm-item-aside">
                                     <span class="wm-badge gold">{{ $event['date'] }}</span>
-                                    <div class="wm-item-note">{{ $event['days'] }} days</div>
+                                    <div class="wm-item-note">{{ trans_choice(':count day|:count days', $event['days']) }}</div>
                                 </div>
                             </a>
                         @empty
-                            <div class="wm-empty">No confirmed upcoming events found.</div>
+                            <div class="wm-empty">{{ __('No confirmed upcoming events found.') }}</div>
                         @endforelse
                     </div>
                 </article>

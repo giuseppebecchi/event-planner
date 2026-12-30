@@ -34,7 +34,7 @@
         }
         return \Illuminate\Support\Facades\Storage::disk('public')->url($value);
     };
-    $defaultHeroText = $home['eyebrow'] ?: "We're getting married";
+    $defaultHeroText = __($home['eyebrow'] ?: "We're getting married");
     $heroSlides = collect($home['hero_images'] ?? [])
         ->map(fn ($item): array => [
             'url' => $imageUrl($item['url'] ?? null),
@@ -53,10 +53,11 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @if ($previewDemo ?? false)<meta name="robots" content="noindex, nofollow">@endif
     <title>{{ $home['title'] ?: $project->name }}</title>
     @include('partials.favicons')
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,6 +102,15 @@
         .faq strong { display: block; margin-bottom: .25rem; }
         footer { text-align: center; padding: 3rem 1rem; color: color-mix(in srgb, var(--wmw-text) 75%, white); }
         @media (max-width: 720px) { .brand { font-size: 2.4rem; } .nav { justify-content: flex-start; } .hero { min-height: 62vh; } }
+        @if (($previewDemo ?? false) && request()->boolean('embedded'))
+            .site-header { position: static; }
+            .brand { padding-block: .6rem .25rem; font-size: clamp(1.7rem, 5vw, 2.55rem); }
+            .nav { justify-content: center; padding-bottom: .35rem; }
+            .nav a { flex-shrink: 1; font-size: clamp(.52rem, 1.65vw, .73rem); padding-bottom: .2rem; }
+            .hero { min-height: calc(100dvh - 3.9rem); }
+            .hero-inner { padding: .5rem; }
+            .hero-kicker { font-size: clamp(2.35rem, 11vw, 5rem); }
+        @endif
     </style>
 </head>
 <body>
@@ -109,9 +119,9 @@
         <nav class="nav">
             @foreach ($tabs as $key => $label)
                 @if (($website[$key]['enabled'] ?? true) && ($key !== 'home'))
-                    <a href="#{{ $key }}">{{ $label }}</a>
+                    <a href="#{{ $key }}">{{ __($label) }}</a>
                 @elseif ($key === 'home')
-                    <a href="#home">Home</a>
+                    <a href="#home">{{ __('Home') }}</a>
                 @endif
             @endforeach
         </nav>
@@ -136,12 +146,12 @@
         <section class="section">
             <h1>{{ $home['title'] ?: $project->name }}</h1>
             @if ($home['subtitle'] ?? null)
-                <p>{{ $home['subtitle'] }}</p>
+                <p>{{ __($home['subtitle']) }}</p>
             @endif
             <div class="event-meta">
                 @if ($home['date'] ?? null)<div class="date">{{ $home['date'] }}</div>@endif
                 @if ($home['location'] ?? null)<p>{{ $home['location'] }}</p>@endif
-                <p><a class="button" href="#rsvp">RSVP</a></p>
+                <p><a class="button" href="#rsvp">{{ __('RSVP') }}</a></p>
             </div>
             @if ($imageUrl($home['intro_image'] ?? null))
                 <img class="image" src="{{ $imageUrl($home['intro_image']) }}" alt="">
@@ -154,7 +164,7 @@
 
         @if ($website['schedule']['enabled'] ?? true)
             <section id="schedule" class="section">
-                <h2>{{ $website['schedule']['title'] }}</h2>
+                <h2>{{ __($website['schedule']['title']) }}</h2>
                 <p>{{ $website['schedule']['intro'] }}</p>
                 <div class="cards">
                     @foreach (($website['schedule']['items'] ?? []) as $item)
@@ -171,7 +181,7 @@
 
         @if ($website['travel']['enabled'] ?? true)
             <section id="travel" class="section">
-                <h2>{{ $website['travel']['title'] }}</h2>
+                <h2>{{ __($website['travel']['title']) }}</h2>
                 @if ($imageUrl($website['travel']['image'] ?? null))<img class="image" src="{{ $imageUrl($website['travel']['image']) }}" alt="">@endif
                 <p>{{ $website['travel']['intro'] }}</p>
                 <div class="cards">
@@ -182,7 +192,7 @@
                             <p class="meta">{{ $item['address'] ?? '' }}</p>
                             <p>{{ $item['description'] ?? '' }}</p>
                             @if ($item['discount'] ?? null)<p>{{ $item['discount'] }}</p>@endif
-                            @if ($item['url'] ?? null)<a class="button" href="{{ $item['url'] }}" target="_blank" rel="noopener">View</a>@endif
+                            @if ($item['url'] ?? null)<a class="button" href="{{ $item['url'] }}" target="_blank" rel="noopener">{{ __('View') }}</a>@endif
                         </article>
                     @endforeach
                 </div>
@@ -191,15 +201,15 @@
 
         @if ($website['registry']['enabled'] ?? true)
             <section id="registry" class="section">
-                <h2>{{ $website['registry']['title'] }}</h2>
+                <h2>{{ __($website['registry']['title']) }}</h2>
                 <p>{{ $website['registry']['intro'] }}</p>
-                @if ($website['registry']['url'] ?? null)<a class="button" href="{{ $website['registry']['url'] }}" target="_blank" rel="noopener">{{ $website['registry']['button_label'] ?: 'View registry' }}</a>@endif
+                @if ($website['registry']['url'] ?? null)<a class="button" href="{{ $website['registry']['url'] }}" target="_blank" rel="noopener">{{ __($website['registry']['button_label'] ?: 'View registry') }}</a>@endif
             </section>
         @endif
 
         @if ($website['wedding_party']['enabled'] ?? true)
             <section id="wedding_party" class="section wide">
-                <h2>{{ $website['wedding_party']['title'] }}</h2>
+                <h2>{{ __($website['wedding_party']['title']) }}</h2>
                 <p>{{ $website['wedding_party']['intro'] }}</p>
                 <div class="party">
                     @foreach (($website['wedding_party']['people'] ?? []) as $person)
@@ -216,7 +226,7 @@
 
         @if ($website['gallery']['enabled'] ?? true)
             <section id="gallery" class="section wide">
-                <h2>{{ $website['gallery']['title'] }}</h2>
+                <h2>{{ __($website['gallery']['title']) }}</h2>
                 <p>{{ $website['gallery']['intro'] }}</p>
                 <div class="gallery">
                     @foreach (($website['gallery']['images'] ?? []) as $image)
@@ -230,7 +240,7 @@
 
         @if ($website['attire']['enabled'] ?? false)
             <section id="attire" class="section wide">
-                <h2>{{ $website['attire']['title'] }}</h2>
+                <h2>{{ __($website['attire']['title']) }}</h2>
                 <p>{{ $website['attire']['intro'] }}</p>
                 <div class="gallery">
                     @foreach (($website['attire']['images'] ?? []) as $image)
@@ -245,7 +255,7 @@
         @foreach (['things_to_do', 'events'] as $sectionKey)
             @if ($website[$sectionKey]['enabled'] ?? true)
                 <section id="{{ $sectionKey }}" class="section">
-                    <h2>{{ $website[$sectionKey]['title'] }}</h2>
+                    <h2>{{ __($website[$sectionKey]['title']) }}</h2>
                     <p>{{ $website[$sectionKey]['intro'] ?? '' }}</p>
                     <div class="cards">
                         @foreach (($website[$sectionKey]['items'] ?? []) as $item)
@@ -254,7 +264,7 @@
                                 <h3>{{ $item['title'] ?? '' }}</h3>
                                 <p class="meta">{{ collect([$item['location'] ?? null, $item['address'] ?? null])->filter()->implode(', ') }}</p>
                                 <p>{{ $item['text'] ?? '' }}</p>
-                                @if ($item['url'] ?? null)<a class="button" href="{{ $item['url'] }}" target="_blank" rel="noopener">View</a>@endif
+                                @if ($item['url'] ?? null)<a class="button" href="{{ $item['url'] }}" target="_blank" rel="noopener">{{ __('View') }}</a>@endif
                             </article>
                         @endforeach
                     </div>
@@ -264,7 +274,7 @@
 
         @if ($website['faqs']['enabled'] ?? true)
             <section id="faqs" class="section">
-                <h2>{{ $website['faqs']['title'] }}</h2>
+                <h2>{{ __($website['faqs']['title']) }}</h2>
                 @foreach (($website['faqs']['items'] ?? []) as $item)
                     <div class="faq">
                         <strong>{{ $item['question'] ?? '' }}</strong>
@@ -276,13 +286,16 @@
 
         @if ($website['rsvp']['enabled'] ?? true)
             <section id="rsvp" class="section">
-                <h2>{{ $website['rsvp']['title'] }}</h2>
+                <h2>{{ __($website['rsvp']['title']) }}</h2>
                 @if ($guest)
-                    <p>Dear {{ $guest->displayName() }} please use the following personal RSVP link.</p>
-                    <a class="button" href="{{ $guest->publicRsvpUrl() }}">Open RSVP form</a>
-                @else
+                    <p>{{ __('Dear :name please use the following personal RSVP link.', ['name' => $guest->displayName()]) }}</p>
+                    <a class="button" href="{{ $guest->publicRsvpUrl() }}">{{ __('Open RSVP form') }}</a>
+                @elseif ($previewDemo ?? false)
                     <p>{{ $website['rsvp']['intro'] }}</p>
-                    <a class="button" href="{{ route('public.project-rsvp.lookup', ['projectAlias' => $project->alias]) }}">Find your RSVP</a>
+                    <p>{{ __('preview.sample_notice') }}</p>
+                @else
+                    <p>{{ __($website['rsvp']['intro']) }}</p>
+                    <a class="button" href="{{ route('public.project-rsvp.lookup', ['projectAlias' => $project->alias]) }}">{{ __('Find your RSVP') }}</a>
                 @endif
             </section>
         @endif

@@ -60,7 +60,7 @@ class ViewProjectRecap extends ViewProjectTimeline
         $this->record = $project->fresh();
 
         Notification::make()
-            ->title('Recap image updated')
+            ->title(__('Recap image updated'))
             ->success()
             ->send();
     }
@@ -81,7 +81,7 @@ class ViewProjectRecap extends ViewProjectTimeline
         $this->record = $project->fresh();
 
         Notification::make()
-            ->title('Default recap image restored')
+            ->title(__('Default recap image restored'))
             ->success()
             ->send();
     }

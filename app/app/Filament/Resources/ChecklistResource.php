@@ -20,6 +20,8 @@ use Filament\Tables\Table;
 
 class ChecklistResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = Checklist::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
@@ -32,18 +34,20 @@ class ChecklistResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Setup';
 
+    protected static ?string $navigationParentItem = 'Config';
+
     protected static ?int $navigationSort = 81;
 
     public static function canViewAny(): bool
     {
-        return ! auth()->user()?->isCustomer();
+        return ! auth()->user()?->isCustomer() && (auth()->user()?->canAccessNavigationModule('config') ?? true);
     }
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
             View::make('filament.resources.checklist-resource.form-styles'),
-            Section::make('Checklist')
+            Section::make(__('Checklist'))
                 ->columns(2)
                 ->columnSpanFull()
                 ->schema([
@@ -52,15 +56,15 @@ class ChecklistResource extends Resource
                         ->required()
                         ->maxLength(255),
                     Components\Select::make('category_id')
-                        ->label('Supplier category')
+                        ->label(__('Supplier category'))
                         ->relationship('category', 'label')
                         ->searchable()
                         ->preload()
                         ->nullable()
                         ->columnSpan(1)
-                        ->helperText('Leave empty for general checklists not tied to a supplier category.'),
+                        ->helperText(__('Leave empty for general checklists not tied to a supplier category.')),
                     Components\Repeater::make('options')
-                        ->label('Options')
+                        ->label(__('Options'))
                         ->extraAttributes(['class' => 'wm-checklist-options-repeater'])
                         ->columnSpanFull()
                         ->schema([
@@ -70,7 +74,7 @@ class ChecklistResource extends Resource
                             ])
                                 ->schema([
                                     Components\TextInput::make('order')
-                                        ->label('Order')
+                                        ->label(__('Order'))
                                         ->numeric()
                                         ->required()
                                         ->minValue(1)
@@ -79,8 +83,8 @@ class ChecklistResource extends Resource
                                             'lg' => 1,
                                         ]),
                                     Components\RichEditor::make('title')
-                                        ->label('Label')
-                                        ->placeholder('Write the checklist instruction...')
+                                        ->label(__('Label'))
+                                        ->placeholder(__('Write the checklist instruction...'))
                                         ->required()
                                         ->columnSpan([
                                             'default' => 1,
@@ -104,7 +108,7 @@ class ChecklistResource extends Resource
                             ])
                                 ->schema([
                                     Components\Select::make('assigned_to')
-                                        ->label('Assigned to')
+                                        ->label(__('Assigned to'))
                                         ->options([
                                             'admin' => 'Admin',
                                             'client' => 'Client',
@@ -118,16 +122,16 @@ class ChecklistResource extends Resource
                                         ->required()
                                         ->default('none'),
                                     Components\TextInput::make('anticipation')
-                                        ->label('Timing')
-                                        ->placeholder('e.g. 3 days or 2 weeks after')
+                                        ->label(__('Timing'))
+                                        ->placeholder(__('e.g. 3 days or 2 weeks after'))
                                         ->columnSpan([
                                             'default' => 1,
                                             'lg' => 3,
                                         ])
                                         ->visible(fn (callable $get): bool => (bool) $get('default'))
-                                        ->helperText('Enter a duration before the wedding, or add “after” to count from the last day of the event.'),
+                                        ->helperText(__('Enter a duration before the wedding, or add “after” to count from the last day of the event.')),
                                     Components\Toggle::make('default')
-                                        ->label('Default')
+                                        ->label(__('Default'))
                                         ->default(false)
                                         ->columnSpan([
                                             'default' => 1,
@@ -135,28 +139,28 @@ class ChecklistResource extends Resource
                                         ])
                                         ->live(),
                                     Components\Toggle::make('to_be_filled')
-                                        ->label('To be filled')
+                                        ->label(__('To be filled'))
                                         ->default(false)
                                         ->columnSpan([
                                             'default' => 1,
                                             'lg' => 2,
                                         ])
                                         ->live()
-                                        ->helperText('Requires a written response.'),
+                                        ->helperText(__('Requires a written response.')),
                                     Components\Toggle::make('insert_into_recap')
-                                        ->label('Insert into recap')
+                                        ->label(__('Insert into recap'))
                                         ->default(false)
                                         ->columnSpan([
                                             'default' => 1,
                                             'lg' => 2,
                                         ])
                                         ->visible(fn (callable $get): bool => (bool) $get('to_be_filled'))
-                                        ->helperText('Show response in recap.'),
+                                        ->helperText(__('Show response in recap.')),
                                 ])
                                 ->columnSpanFull(),
                             Components\RichEditor::make('answer_template')
-                                ->label('Answer template')
-                                ->placeholder('Add a prefilled response structure...')
+                                ->label(__('Answer template'))
+                                ->placeholder(__('Add a prefilled response structure...'))
                                 ->columnSpanFull()
                                 ->visible(fn (callable $get): bool => (bool) $get('to_be_filled'))
                                 ->toolbarButtons([
@@ -209,14 +213,14 @@ class ChecklistResource extends Resource
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('category.label')
-                    ->label('Category')
-                    ->placeholder('General')
+                    ->label(__('Category'))
+                    ->placeholder(__('General'))
                     ->sortable(),
                 TextColumn::make('default_items_count')
-                    ->label('Default items')
+                    ->label(__('Default items'))
                     ->state(fn (Checklist $record): int => collect($record->options)->where('default', true)->count()),
                 TextColumn::make('options_count')
-                    ->label('Options')
+                    ->label(__('Options'))
                     ->state(fn (Checklist $record): int => count($record->options ?? [])),
                 TextColumn::make('updated_at')
                     ->dateTime('d/m/Y H:i')

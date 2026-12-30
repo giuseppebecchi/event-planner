@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <title>{{ $project->name }} payments</title>
@@ -22,24 +22,24 @@
 </head>
 <body>
     <h1>{{ $project->name }}</h1>
-    <div class="meta">Payments recap generated {{ $generatedAt->format('d/m/Y H:i') }}</div>
+    <div class="meta">{{ __('Payments recap generated :date', ['date' => $generatedAt->format('d/m/Y H:i')]) }}</div>
 
     <table class="summary">
         <tr>
-            <td><div class="label">Payments</div><div class="value">{{ $payments->count() }}</div></td>
-            <td><div class="label">Total</div><div class="value">EUR {{ number_format($totalAmount, 2, ',', '.') }}</div></td>
-            <td><div class="label">Paid</div><div class="value">EUR {{ number_format($paidAmount, 2, ',', '.') }}</div></td>
+            <td><div class="label">{{ __('Payments') }}</div><div class="value">{{ $payments->count() }}</div></td>
+            <td><div class="label">{{ __('Total') }}</div><div class="value">EUR {{ number_format($totalAmount, 2, ',', '.') }}</div></td>
+            <td><div class="label">{{ __('Paid') }}</div><div class="value">EUR {{ number_format($paidAmount, 2, ',', '.') }}</div></td>
         </tr>
     </table>
 
     <table class="payments">
         <thead>
             <tr>
-                <th>Due date</th>
-                <th>Supplier</th>
-                <th>Reason</th>
-                <th>Status</th>
-                <th class="amount">Amount</th>
+                <th>{{ __('Due date') }}</th>
+                <th>{{ __('Supplier') }}</th>
+                <th>{{ __('Reason') }}</th>
+                <th>{{ __('Status') }}</th>
+                <th class="amount">{{ __('Amount') }}</th>
             </tr>
         </thead>
         <tbody>

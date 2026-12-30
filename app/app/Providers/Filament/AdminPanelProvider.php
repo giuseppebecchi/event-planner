@@ -12,12 +12,16 @@ use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EditProfile;
 use App\Filament\Resources\LeadResource;
 use App\Filament\Resources\ProjectResource;
+use App\Http\Middleware\AuthorizeProjectModules;
 use App\Http\Middleware\RedirectCustomerToWelcome;
+use App\Http\Middleware\SetActiveOrganization;
+use App\Http\Middleware\SetInterfaceLanguage;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -60,10 +64,19 @@ class AdminPanelProvider extends PanelProvider
                 'danger' => '#E3B7B2',
             ])
             ->navigationGroups([
-                NavigationGroup::make('Leads')
+                'Leads' => NavigationGroup::make()->label(fn (): string => __('Leads'))
                     ->extraTopbarAttributes(['class' => 'wm-leads-navigation-group']),
-                NavigationGroup::make('Manage'),
-                NavigationGroup::make('Setup'),
+                'Projects' => NavigationGroup::make()->label(fn (): string => __('Projects'))
+                    ->extraTopbarAttributes(['class' => 'wm-projects-navigation-group']),
+                'Setup' => NavigationGroup::make()->label(fn (): string => __('Setup')),
+            ])
+            ->navigationItems([
+                $this->setupSection('Directory', 'heroicon-o-identification', 10)
+                    ->visible(fn (): bool => auth()->user()?->canAccessNavigationModule('suppliers') ?? true),
+                $this->setupSection('Config', 'heroicon-o-cog-6-tooth', 20)
+                    ->visible(fn (): bool => auth()->user()?->canAccessNavigationModule('config') ?? true),
+                $this->setupSection('Admin Area', 'heroicon-o-shield-check', 30)
+                    ->visible(fn (): bool => auth()->user()?->isSuperAdmin() ?? false),
             ])
             ->renderHook(
                 PanelsRenderHook::SIMPLE_PAGE_START,
@@ -89,6 +102,7 @@ class AdminPanelProvider extends PanelProvider
                 fn (): string => view('filament.auth.login-credit')->render(),
                 scopes: ResetPassword::class,
             )
+            ->renderHook(PanelsRenderHook::FOOTER, fn (): string => view('filament.active-organization-footer')->render())
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -114,10 +128,23 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->middleware([SetInterfaceLanguage::class], isPersistent: true)
             ->authMiddleware([
                 Authenticate::class,
-                RedirectCustomerToWelcome::class,
-            ]);
+                SetActiveOrganization::class,
+                AuthorizeProjectModules::class,
+            ], isPersistent: true)
+            ->authMiddleware([RedirectCustomerToWelcome::class]);
+    }
+
+    protected function setupSection(string $label, string $icon, int $sort): NavigationItem
+    {
+        return NavigationItem::make(fn (): string => __($label))
+            ->group('Setup')
+            ->icon($icon)
+            ->sort($sort)
+            ->extraAttributes(['class' => 'wm-setup-section'])
+            ->isActiveWhen(fn (NavigationItem $item): bool => $item->isChildItemsActive());
     }
 
     protected function homeUrl(): string
@@ -125,6 +152,10 @@ class AdminPanelProvider extends PanelProvider
         $user = auth()->user();
 
         if (! $user?->isCustomer()) {
+            if ($user?->canAccessNavigationModule('leads') === false) {
+                return Dashboard::getUrl(panel: 'admin');
+            }
+
             return LeadResource::getUrl(panel: 'admin');
         }
 

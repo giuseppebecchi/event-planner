@@ -202,6 +202,7 @@ class ViewProjectCalendar extends Page implements HasForms
 
     public function toggleChecklistCompleted(int $itemId, bool $completed): void
     {
+        abort_if(auth()->user()?->canAccessProjectModule('checklist') === false, 403);
         /** @var ProjectChecklistOption $item */
         $item = $this->getRecord()->projectChecklistOptions()->findOrFail($itemId);
 
@@ -326,7 +327,7 @@ class ViewProjectCalendar extends Page implements HasForms
         ];
 
         Notification::make()
-            ->title('Event created')
+            ->title(__('Event created'))
             ->success()
             ->send();
     }
@@ -361,7 +362,7 @@ class ViewProjectCalendar extends Page implements HasForms
         $this->editingProjectEventId = null;
 
         Notification::make()
-            ->title('Event updated')
+            ->title(__('Event updated'))
             ->success()
             ->send();
     }
@@ -405,7 +406,7 @@ class ViewProjectCalendar extends Page implements HasForms
         }
 
         Notification::make()
-            ->title('Event deleted')
+            ->title(__('Event deleted'))
             ->success()
             ->send();
     }
@@ -449,7 +450,7 @@ class ViewProjectCalendar extends Page implements HasForms
 
     public function getMonthLabel(): string
     {
-        return $this->visibleMonthDate()->translatedFormat('F Y');
+        return $this->visibleMonthDate()->locale(app()->getLocale())->translatedFormat('F Y');
     }
 
     public function getSelectedEventGroup(): ?array
@@ -477,7 +478,7 @@ class ViewProjectCalendar extends Page implements HasForms
     public function getMonthPickerOptions(): array
     {
         return collect(range(1, 12))
-            ->mapWithKeys(fn (int $month): array => [$month => Carbon::create()->month($month)->translatedFormat('F')])
+            ->mapWithKeys(fn (int $month): array => [$month => Carbon::create(null, $month, 1)->locale(app()->getLocale())->translatedFormat('F')])
             ->all();
     }
 
@@ -535,6 +536,10 @@ class ViewProjectCalendar extends Page implements HasForms
 
     public function getOverdueChecklistItems(): Collection
     {
+        if (auth()->user()?->canAccessProjectModule('checklist') === false) {
+            return collect();
+        }
+
         $today = now()->startOfDay();
 
         return $this->getRecord()
@@ -705,8 +710,10 @@ class ViewProjectCalendar extends Page implements HasForms
                 'program_html' => $event->program_html,
             ]);
 
-        return $checklistItems
-            ->concat($paymentItems)
+        $user = auth()->user();
+
+        return ($user?->canAccessProjectModule('checklist') === false ? collect() : $checklistItems)
+            ->concat(($user?->canAccessProjectModule('budget') === false || $user?->canViewAmounts() === false) ? collect() : $paymentItems)
             ->concat($eventItems)
             ->values();
     }
@@ -784,7 +791,7 @@ class ViewProjectCalendar extends Page implements HasForms
     protected function programRichEditor(): RichEditor
     {
         return RichEditor::make('program_html')
-            ->label('Program')
+            ->label(__('Program'))
             ->toolbarButtons([
                 'bold',
                 'italic',

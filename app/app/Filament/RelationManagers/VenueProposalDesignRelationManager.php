@@ -20,8 +20,6 @@ class VenueProposalDesignRelationManager extends RelationManager
 
     protected static string $relationship = 'images';
 
-    protected static ?string $title = 'Proposal Design';
-
     protected static string|\BackedEnum|null $icon = 'heroicon-o-squares-2x2';
 
     protected string $view = 'filament.relation-managers.venue-proposal-design';
@@ -37,6 +35,11 @@ class VenueProposalDesignRelationManager extends RelationManager
     public ?string $lastSavedAt = null;
 
     public ?TemporaryUploadedFile $frameUpload = null;
+
+    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    {
+        return __('Proposal Design');
+    }
 
     public function mount(): void
     {
@@ -97,7 +100,7 @@ class VenueProposalDesignRelationManager extends RelationManager
                 $this->ownerRecord->newQuery()->whereKey($this->ownerRecord->getKey())->lockForUpdate()->firstOrFail();
                 $this->loadDesign();
                 if ($layout !== $this->layout || ! isset(app(VenueProposalDesign::class)->slots($this->layout)[$slot])) {
-                    throw ValidationException::withMessages(['frameUpload' => 'The layout changed during upload. Select a frame and try again.']);
+                    throw ValidationException::withMessages(['frameUpload' => __('The layout changed during upload. Select a frame and try again.')]);
                 }
 
                 $image = $this->ownerRecord->images->first(function ($photo) use ($disk, $hash, $upload): bool {
@@ -109,7 +112,7 @@ class VenueProposalDesignRelationManager extends RelationManager
                 if (! $image) {
                     $newPath = $upload->store('suppliers/images', 'public');
                     if (! $newPath) {
-                        throw ValidationException::withMessages(['frameUpload' => 'The photo could not be stored. Please try again.']);
+                        throw ValidationException::withMessages(['frameUpload' => __('The photo could not be stored. Please try again.')]);
                     }
                     $image = $this->ownerRecord->images()->create([
                         'title' => Str::limit(pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME), 255, ''),
@@ -165,7 +168,7 @@ class VenueProposalDesignRelationManager extends RelationManager
         $ids = array_slice(array_pad(array_values($this->photoIds), 4, null), 0, 4);
         $filled = array_filter($ids, fn ($id) => $id !== null);
         if (count($filled) !== count(array_unique($filled))) {
-            throw ValidationException::withMessages(['photoIds' => 'Each photo can be assigned to only one frame.']);
+            throw ValidationException::withMessages(['photoIds' => __('Each photo can be assigned to only one frame.')]);
         }
         $this->ownerRecord->update(['loc_proposal_design' => [
             'version' => 2, 'layout' => $this->layout,

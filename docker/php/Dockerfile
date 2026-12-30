@@ -56,3 +56,6 @@ COPY security.ini /usr/local/etc/php/conf.d/zz-security.ini
 # Spatie Laravel Backup dumps MySQL from the app container.
 RUN apt-get update && apt-get install -y --no-install-recommends default-mysql-client \
     && rm -rf /var/lib/apt/lists/*
+
+# Laravel queue workers use PCNTL for timeouts and graceful shutdown.
+RUN docker-php-ext-install pcntl

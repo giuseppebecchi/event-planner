@@ -107,7 +107,7 @@ class ViewProjectBudget extends Page
         $this->cancelEditingCategoryLabel();
 
         Notification::make()
-            ->title('Category label updated')
+            ->title(__('Category label updated'))
             ->success()
             ->send();
     }
@@ -115,9 +115,9 @@ class ViewProjectBudget extends Page
     public function editBudgetCategoryAction(): Action
     {
         return Action::make('editBudgetCategory')
-            ->label('Edit budget')
-            ->modalHeading('Edit category budget')
-            ->modalSubmitActionLabel('Save budget')
+            ->label(__('Edit budget'))
+            ->modalHeading(__('Edit category budget'))
+            ->modalSubmitActionLabel(__('Save budget'))
             ->visible(fn (): bool => ! auth()->user()?->isCustomer())
             ->fillForm(function (array $arguments): array {
                 $budget = $this->findBudget((int) ($arguments['budget'] ?? 0));
@@ -132,26 +132,26 @@ class ViewProjectBudget extends Page
             })
             ->form([
                 TextInput::make('initial_estimated_amount')
-                    ->label('Estimated budget')
+                    ->label(__('Estimated budget'))
                     ->prefix('EUR')
                     ->numeric()
                     ->minValue(0)
                     ->step('0.01'),
                 TextInput::make('comparison_amount')
-                    ->label('Working budget')
+                    ->label(__('Working budget'))
                     ->prefix('EUR')
                     ->numeric()
                     ->minValue(0)
                     ->step('0.01'),
                 TextInput::make('final_amount')
-                    ->label('Final budget')
+                    ->label(__('Final budget'))
                     ->prefix('EUR')
                     ->numeric()
                     ->minValue(0)
                     ->step('0.01'),
                 Select::make('budget_status')
-                    ->label('Status')
-                    ->options(CategoryBudget::STATUS_OPTIONS)
+                    ->label(__('Status'))
+                    ->options(array_map('__', CategoryBudget::STATUS_OPTIONS))
                     ->required(),
                 Textarea::make('notes')
                     ->rows(3),
@@ -173,7 +173,7 @@ class ViewProjectBudget extends Page
                 $this->record = $this->getRecord()->fresh();
 
                 Notification::make()
-                    ->title('Budget updated')
+                    ->title(__('Budget updated'))
                     ->success()
                     ->send();
             });
@@ -182,14 +182,14 @@ class ViewProjectBudget extends Page
     public function deleteBudgetCategoryAction(): Action
     {
         return Action::make('deleteBudgetCategory')
-            ->label('Delete budget item')
+            ->label(__('Delete budget item'))
             ->color('danger')
             ->icon('heroicon-o-trash')
             ->visible(fn (): bool => ! auth()->user()?->isCustomer())
             ->requiresConfirmation()
             ->modalHeading(fn (array $arguments): string => 'Delete '.$this->findBudget((int) ($arguments['budget'] ?? 0))->displayLabel().' from this budget?')
-            ->modalDescription('This removes the budget item from this project only. The service category and existing checklist tasks are kept. Items with supplier requests or quotes cannot be deleted.')
-            ->modalSubmitActionLabel('Delete budget item')
+            ->modalDescription(__('This removes the budget item from this project only. The service category and existing checklist tasks are kept. Items with supplier requests or quotes cannot be deleted.'))
+            ->modalSubmitActionLabel(__('Delete budget item'))
             ->action(function (array $arguments): void {
                 abort_if(auth()->user()?->isCustomer(), 403);
                 $budgetId = (int) ($arguments['budget'] ?? 0);
@@ -208,8 +208,8 @@ class ViewProjectBudget extends Page
 
                 if (! $deleted) {
                     Notification::make()
-                        ->title('Budget item cannot be deleted')
-                        ->body('This item has supplier requests or quotes. Remove or reassign those links before deleting it.')
+                        ->title(__('Budget item cannot be deleted'))
+                        ->body(__('This item has supplier requests or quotes. Remove or reassign those links before deleting it.'))
                         ->warning()
                         ->send();
 
@@ -222,7 +222,7 @@ class ViewProjectBudget extends Page
                 $this->record = $this->getRecord()->fresh();
 
                 Notification::make()
-                    ->title('Budget item deleted')
+                    ->title(__('Budget item deleted'))
                     ->success()
                     ->send();
             });
@@ -231,26 +231,26 @@ class ViewProjectBudget extends Page
     public function addServiceCategoryAction(): Action
     {
         return Action::make('addServiceCategory')
-            ->label('Add Service Category')
-            ->modalHeading('Add Service Category')
-            ->modalSubmitActionLabel('Add category')
+            ->label(__('Add Service Category'))
+            ->modalHeading(__('Add Service Category'))
+            ->modalSubmitActionLabel(__('Add category'))
             ->visible(fn (): bool => ! auth()->user()?->isCustomer())
             ->disabled(fn (): bool => ! $this->hasAvailableServiceCategories())
             ->form([
                 Select::make('category_id')
-                    ->label('Service Category')
+                    ->label(__('Service Category'))
                     ->options(fn (): array => $this->availableServiceCategoryOptions())
                     ->searchable()
                     ->preload()
                     ->required(),
                 TextInput::make('initial_estimated_amount')
-                    ->label('Estimated budget')
+                    ->label(__('Estimated budget'))
                     ->prefix('EUR')
                     ->numeric()
                     ->minValue(0)
                     ->step('0.01'),
                 Textarea::make('notes')
-                    ->label('Notes')
+                    ->label(__('Notes'))
                     ->rows(3),
             ])
             ->action(function (array $data): void {
@@ -267,7 +267,7 @@ class ViewProjectBudget extends Page
 
                 if ($alreadyExists) {
                     Notification::make()
-                        ->title('Service Category already exists in this budget')
+                        ->title(__('Service Category already exists in this budget'))
                         ->warning()
                         ->send();
 
@@ -290,7 +290,7 @@ class ViewProjectBudget extends Page
                 $this->record = $project->fresh();
 
                 Notification::make()
-                    ->title('Service Category added')
+                    ->title(__('Service Category added'))
                     ->success()
                     ->send();
             });

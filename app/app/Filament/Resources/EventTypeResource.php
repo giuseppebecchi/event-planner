@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\EventTypeResource\Pages;
 use App\Models\EventType;
+use App\Support\CompanyProfile;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class EventTypeResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = EventType::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-tag';
@@ -33,6 +36,8 @@ class EventTypeResource extends Resource
     protected static ?string $modelLabel = 'Event type';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Setup';
+
+    protected static ?string $navigationParentItem = 'Config';
 
     protected static ?int $navigationSort = 83;
 
@@ -73,22 +78,22 @@ class EventTypeResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Event type')
+            Section::make(__('Event type'))
                 ->columns(2)
                 ->schema([
                     Components\TextInput::make('name')
-                        ->label('Name')
+                        ->label(__('Name'))
                         ->required()
                         ->maxLength(255),
                     Components\TextInput::make('slug')
-                        ->label('Slug')
-                        ->helperText('Stable internal identifier, for example private-event.')
+                        ->label(__('Slug'))
+                        ->helperText(__('Stable internal identifier, for example private-event.'))
                         ->required()
                         ->alphaDash()
-                        ->unique(ignoreRecord: true)
+                        ->unique(ignoreRecord: true, modifyRuleUsing: fn ($rule) => $rule->where('organization_id', app(CompanyProfile::class)->organization->id))
                         ->maxLength(255),
                     Components\TextInput::make('order')
-                        ->label('Order')
+                        ->label(__('Order'))
                         ->numeric()
                         ->required()
                         ->minValue(1)
@@ -106,10 +111,10 @@ class EventTypeResource extends Resource
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('slug')->searchable(),
                 TextColumn::make('leads_count')
-                    ->label('Leads')
+                    ->label(__('Leads'))
                     ->counts('leads'),
                 TextColumn::make('projects_count')
-                    ->label('Projects')
+                    ->label(__('Projects'))
                     ->counts('projects'),
             ])
             ->filters([

@@ -33,7 +33,7 @@ trait InteractsWithLeadPhaseContent
         ])->save();
 
         Notification::make()
-            ->title('Content updated')
+            ->title(__('Content updated'))
             ->success()
             ->send();
     }

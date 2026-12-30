@@ -7,6 +7,8 @@ use App\Filament\Resources\ProjectResource\Pages;
 use App\Models\EventType;
 use App\Models\Lead;
 use App\Models\Project;
+use App\Support\Language;
+use App\Support\ProjectCapacityExceeded;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -18,6 +20,7 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
@@ -35,6 +38,8 @@ use Illuminate\Support\Carbon;
 
 class ProjectResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     use HasVenueFormFields;
 
     protected static ?string $model = Project::class;
@@ -51,12 +56,25 @@ class ProjectResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    public static function getNavigationItems(): array
+    {
+        $items = parent::getNavigationItems();
+
+        if (! auth()->user()?->isCustomer()) {
+            foreach ($items as $item) {
+                $item->group('Projects')->label(__('Lists'));
+            }
+        }
+
+        return $items;
+    }
+
     public static function shouldRegisterNavigation(): bool
     {
         $user = auth()->user();
 
         if (! $user?->isCustomer()) {
-            return true;
+            return $user?->canAccessNavigationModule('projects') ?? true;
         }
 
         return $user->customerProjectsCount() !== 1;
@@ -131,62 +149,63 @@ class ProjectResource extends Resource
                             'xl' => 1,
                         ])
                         ->schema([
-                            Section::make('Event info')
+                            Section::make(__('Event info'))
                                 ->columns(4)
                                 ->schema([
                                     Components\TextInput::make('name')
-                                        ->label('Event name')
+                                        ->label(__('Event name'))
                                         ->required()
                                         ->maxLength(255),
                                     Components\Select::make('status')
-                                        ->label('Event status')
-                                        ->options(Project::STATUS_OPTIONS)
+                                        ->label(__('Event status'))
+                                        ->options(array_map('__', Project::STATUS_OPTIONS))
                                         ->default('proposal')
                                         ->required(),
                                     Components\Select::make('event_type_id')
-                                        ->label('Event type')
+                                        ->label(__('Event type'))
                                         ->relationship('eventType', 'name', fn (Builder $query): Builder => $query->orderBy('order'))
                                         ->default(fn (): ?int => EventType::weddingId())
                                         ->searchable()
                                         ->preload()
                                         ->required(),
                                     Components\Select::make('preferred_language')
-                                        ->label('Language')
-                                        ->options([
-                                            'English' => 'English',
-                                            'Italian' => 'Italian',
-                                            'French' => 'French',
-                                        ])
+                                        ->label(__('Couple communications and materials'))
+                                        ->options(fn (?Project $record): array => Language::options() + (
+                                            $record?->preferred_language === 'fr' ? ['fr' => __('French (English fallback)')] : []
+                                        ))
+                                        ->placeholder(__('Use lead language or English'))
+                                        ->selectablePlaceholder(fn (string $operation): bool => $operation === 'create')
                                         ->searchable(),
                                     Components\Select::make('lead_id')
-                                        ->label('Related lead')
+                                        ->label(__('Related lead'))
+                                        ->visible(fn (): bool => auth()->user()?->canAccessNavigationModule('leads') ?? true)
                                         ->relationship('lead', 'couple_name')
                                         ->searchable()
                                         ->preload(),
                                     Grid::make(4)
                                         ->schema([
                                             Components\DatePicker::make('event_date')
-                                                ->label('Event date')
+                                                ->label(__('Event date'))
                                                 ->native(false),
                                             Components\Select::make('time_format')
-                                                ->label('Time format')
-                                                ->options(Project::TIME_FORMAT_OPTIONS)
+                                                ->label(__('Time format'))
+                                                ->options(array_map('__', Project::TIME_FORMAT_OPTIONS))
                                                 ->default('12h')
                                                 ->required(),
                                             Components\TextInput::make('wedding_period')
-                                                ->label('Wedding period or month')
+                                                ->label(__('Wedding period or month'))
                                                 ->maxLength(255),
                                             Components\Checkbox::make('event_spans_multiple_days')
-                                                ->label('Event spans multiple days')
+                                                ->label(__('Event spans multiple days'))
                                                 ->live(),
                                             Components\DatePicker::make('event_start_date')
-                                                ->label('Start date')
+                                                ->label(__('Start date'))
                                                 ->visible(fn (callable $get): bool => (bool) $get('event_spans_multiple_days'))
                                                 ->required(fn (callable $get): bool => (bool) $get('event_spans_multiple_days'))
                                                 ->live()
                                                 ->native(false),
                                             Components\DatePicker::make('event_end_date')
-                                                ->label('End date')
+                                                ->label(__('End date'))
                                                 ->visible(fn (callable $get): bool => (bool) $get('event_spans_multiple_days'))
                                                 ->required(fn (callable $get): bool => (bool) $get('event_spans_multiple_days'))
                                                 ->afterOrEqual('event_start_date')
@@ -196,53 +215,58 @@ class ProjectResource extends Resource
                                         ])
                                         ->columnSpanFull(),
                                     Components\TextInput::make('region')
-                                        ->label('Region')
+                                        ->label(__('Region'))
                                         ->maxLength(255),
                                     Components\TextInput::make('locality')
-                                        ->label('Locality')
+                                        ->label(__('Locality'))
                                         ->maxLength(255),
                                     Components\TextInput::make('estimated_guest_count')
-                                        ->label('Estimated guests')
+                                        ->label(__('Estimated guests'))
+                                        ->visible(fn (): bool => auth()->user()?->canAccessProjectModule('guests') ?? true)
                                         ->numeric()
                                         ->minValue(0),
                                     Components\TextInput::make('final_guest_count')
-                                        ->label('Final guest count')
+                                        ->label(__('Final guest count'))
+                                        ->visible(fn (): bool => auth()->user()?->canAccessProjectModule('guests') ?? true)
                                         ->numeric()
                                         ->minValue(0),
                                     Components\TextInput::make('budget_amount')
-                                        ->label('Couple budget')
+                                        ->label(__('Couple budget'))
+                                        ->visible(fn (): bool => (auth()->user()?->canAccessProjectModule('budget') ?? true)
+                                            && (auth()->user()?->canViewAmounts() ?? true))
                                         ->numeric()
                                         ->prefix('EUR')
                                         ->step('0.01')
                                         ->minValue(0),
                                     Components\Toggle::make('venue_included_in_budget')
-                                        ->label('Venue included in budget'),
+                                        ->label(__('Venue included in budget'))
+                                        ->visible(fn (): bool => auth()->user()?->canAccessProjectModule('budget') ?? true),
                                     Components\TextInput::make('logistics_notes')
-                                        ->label('Logistics notes')
+                                        ->label(__('Logistics notes'))
                                         ->columnSpan(2),
                                 ]),
 
                             static::venueSection(
                                 leadingFields: [
                                     Components\Select::make('ceremony_type')
-                                        ->label('Ceremony type')
-                                        ->options(Lead::CEREMONY_TYPE_OPTIONS),
+                                        ->label(__('Ceremony type'))
+                                        ->options(array_map('__', Lead::CEREMONY_TYPE_OPTIONS)),
                                     Components\Select::make('location_request_type')
-                                        ->label('Venue request')
-                                        ->options(Lead::LOCATION_REQUEST_TYPE_OPTIONS),
+                                        ->label(__('Venue request'))
+                                        ->options(array_map('__', Lead::LOCATION_REQUEST_TYPE_OPTIONS)),
                                 ],
                                 trailingFields: [
                                     Components\TextInput::make('estimated_timings')
-                                        ->label('Estimated timings')
+                                        ->label(__('Estimated timings'))
                                         ->maxLength(255),
                                     Components\TextInput::make('ceremony_location')
-                                        ->label('Ceremony location')
+                                        ->label(__('Ceremony location'))
                                         ->maxLength(255),
                                     Components\TextInput::make('ceremony_details')
-                                        ->label('Religious ceremony details / notes')
+                                        ->label(__('Religious ceremony details / notes'))
                                         ->maxLength(255),
                                     Components\TextInput::make('additional_events')
-                                        ->label('Events before / after the wedding')
+                                        ->label(__('Events before / after the wedding'))
                                         ->maxLength(255),
                                 ],
                             ),
@@ -254,75 +278,75 @@ class ProjectResource extends Resource
                             'xl' => 1,
                         ])
                         ->schema([
-                            Section::make('Main Contact')
-                                ->description('Primary communication details for the couple.')
+                            Section::make(__('Main Contact'))
+                                ->description(__('Primary communication details for the couple.'))
                                 ->icon('heroicon-o-envelope')
                                 ->columns(3)
                                 ->schema([
                                     Components\TextInput::make('first_name')
-                                        ->label('First name')
+                                        ->label(__('First name'))
                                         ->maxLength(255),
                                     Components\TextInput::make('last_name')
-                                        ->label('Last name')
+                                        ->label(__('Last name'))
                                         ->required()
                                         ->maxLength(255),
                                     Components\TextInput::make('email')
-                                        ->label('Email')
+                                        ->label(__('Email'))
                                         ->email()
                                         ->maxLength(255),
                                     Components\TextInput::make('phone')
-                                        ->label('Phone')
+                                        ->label(__('Phone'))
                                         ->tel()
                                         ->maxLength(50),
                                     Components\TextInput::make('nationality')
-                                        ->label('Nationality')
+                                        ->label(__('Nationality'))
                                         ->maxLength(100),
                                     Components\Placeholder::make('main_contact_spacer')
                                         ->hiddenLabel()
                                         ->content(''),
                                     Components\TextInput::make('address')
-                                        ->label('Address'),
+                                        ->label(__('Address')),
                                     Components\TextInput::make('city')
-                                        ->label('City')
+                                        ->label(__('City'))
                                         ->maxLength(255),
                                     Components\TextInput::make('country')
-                                        ->label('Country')
+                                        ->label(__('Country'))
                                         ->maxLength(255),
                                 ]),
-                            Section::make('Partner Contact')
-                                ->description('Secondary communication details for the partner.')
+                            Section::make(__('Partner Contact'))
+                                ->description(__('Secondary communication details for the partner.'))
                                 ->icon('heroicon-o-user-plus')
                                 ->columns(3)
                                 ->schema([
                                     Components\TextInput::make('secondary_first_name')
-                                        ->label('First name')
+                                        ->label(__('First name'))
                                         ->maxLength(255),
                                     Components\TextInput::make('secondary_last_name')
-                                        ->label('Last name')
+                                        ->label(__('Last name'))
                                         ->maxLength(255),
                                     Components\TextInput::make('secondary_email')
-                                        ->label('Email')
+                                        ->label(__('Email'))
                                         ->email()
                                         ->maxLength(255),
                                     Components\TextInput::make('secondary_phone')
-                                        ->label('Phone')
+                                        ->label(__('Phone'))
                                         ->tel()
                                         ->maxLength(50),
                                     Components\TextInput::make('secondary_nationality')
-                                        ->label('Nationality')
+                                        ->label(__('Nationality'))
                                         ->maxLength(100),
                                 ]),
-                            Section::make('Style and internal notes')
-                                ->description('Moodboard direction, planner notes and internal context.')
+                            Section::make(__('Style and internal notes'))
+                                ->description(__('Moodboard direction, planner notes and internal context.'))
                                 ->icon('heroicon-o-swatch')
                                 ->columns(2)
                                 ->schema([
                                     Components\TextInput::make('style_description')
-                                        ->label('Wedding style')
+                                        ->label(__('Wedding style'))
                                         ->maxLength(255)
                                         ->columnSpanFull(),
                                     Components\Textarea::make('internal_notes')
-                                        ->label('Internal notes')
+                                        ->label(__('Internal notes'))
                                         ->rows(4)
                                         ->columnSpanFull(),
                                 ]),
@@ -341,48 +365,51 @@ class ProjectResource extends Resource
                     ->label('ID')
                     ->sortable(),
                 TextColumn::make('name')
-                    ->label('Event')
+                    ->label(__('Event'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('eventType.name')
-                    ->label('Event type')
+                    ->label(__('Event type'))
                     ->badge()
                     ->sortable(),
                 TextColumn::make('lead.couple_name')
-                    ->label('Lead')
+                    ->label(__('Lead'))
+                    ->visible(fn (): bool => auth()->user()?->canAccessNavigationModule('leads') ?? true)
                     ->searchable(),
                 TextColumn::make('last_name')
-                    ->label('Partner 1')
+                    ->label(__('Partner 1'))
                     ->state(fn (Project $record): string => $record->mainContactName())
                     ->searchable(),
                 TextColumn::make('secondary_last_name')
-                    ->label('Partner 2')
+                    ->label(__('Partner 2'))
                     ->state(fn (Project $record): string => $record->secondaryContactName())
                     ->searchable(),
                 TextColumn::make('region')
-                    ->label('Region')
+                    ->label(__('Region'))
                     ->searchable(),
                 TextColumn::make('event_date')
-                    ->label('Date')
+                    ->label(__('Date'))
                     ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('estimated_guest_count')
-                    ->label('Estimated guests')
+                    ->label(__('Estimated guests'))
+                    ->visible(fn (): bool => auth()->user()?->canAccessProjectModule('guests') ?? true)
                     ->numeric(),
                 TextColumn::make('status')
-                    ->label('Status')
+                    ->label(__('Status'))
                     ->badge(),
             ])
             ->filters([
                 TrashedFilter::make(),
                 SelectFilter::make('status')
-                    ->label('Status')
-                    ->options(Project::STATUS_OPTIONS),
+                    ->label(__('Status'))
+                    ->options(array_map('__', Project::STATUS_OPTIONS)),
                 SelectFilter::make('event_type_id')
-                    ->label('Event type')
+                    ->label(__('Event type'))
                     ->relationship('eventType', 'name'),
                 SelectFilter::make('lead_id')
-                    ->label('Lead')
+                    ->label(__('Lead'))
+                    ->visible(fn (): bool => auth()->user()?->canAccessNavigationModule('leads') ?? true)
                     ->options(fn (): array => Lead::query()->orderBy('couple_name')->pluck('couple_name', 'id')->all()),
             ])
             ->recordActions([
@@ -390,7 +417,15 @@ class ProjectResource extends Resource
                 EditAction::make(),
                 DeleteAction::make()
                     ->visible(fn (): bool => ! auth()->user()?->isCustomer()),
-                RestoreAction::make(),
+                RestoreAction::make()->using(function (Project $record): bool {
+                    try {
+                        return $record->restore();
+                    } catch (ProjectCapacityExceeded $exception) {
+                        Notification::make()->title(__('Project could not be restored'))->body($exception->getMessage())->warning()->send();
+
+                        return false;
+                    }
+                })->failureNotification(null),
                 ForceDeleteAction::make(),
             ])
             ->toolbarActions([
@@ -445,6 +480,7 @@ class ProjectResource extends Resource
             'layout-edit' => Pages\EditProjectLayout::route('/{record}/layouts/{seatingPlan}'),
             'layout-assign' => Pages\AssignProjectLayout::route('/{record}/layouts/{seatingPlan}/assign'),
             'moodboard' => Pages\ViewProjectMoodboard::route('/{record}/moodboard'),
+            'moodboard-studio' => Pages\ProjectMoodboardStudio::route('/{record}/moodboard-studio'),
             'guests' => Pages\ViewProjectGuests::route('/{record}/guests'),
             'guests-rsvp-configuration' => Pages\ManageProjectRsvpConfiguration::route('/{record}/guests/rsvp-configuration'),
             'guests-rsvp-responses' => Pages\ViewProjectRsvpResponses::route('/{record}/guests/rsvp-responses'),

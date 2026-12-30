@@ -29,7 +29,7 @@ class EditLocation extends EditRecord
         $this->otherCategoryIds = $data['other_category_ids'] ?? [];
         unset($data['other_category_ids']);
 
-        $data['category_id'] = Supplier::LOCATION_CATEGORY_ID;
+        $data['category_id'] = Supplier::locationCategoryId();
 
         return $data;
     }

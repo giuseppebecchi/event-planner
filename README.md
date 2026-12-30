@@ -28,11 +28,37 @@ Servizi definiti:
 
 - `app`: container PHP-FPM, buildato da `docker/php/Dockerfile`, monta `./app` in `/var/www/html`.
 - `webserver`: Nginx su porta host configurabile con `WEB_PORT`, default `8080`, serve Laravel da `app/public`.
+- `moodboard-worker`: elabora le richieste di generazione e modifica dei visual.
 - `db`: MySQL con volume persistente `db-store`.
 - `adminer`: interfaccia database su porta configurabile `ADMINER_PORT`, default consigliato `8081`.
 - `node`: Node 20 per sviluppo Vite, espone `5173` e avvia `npm run dev`.
 
 La porta HTTP pubblica si configura in `.env` con `WEB_PORT`. Se non viene valorizzata, Docker Compose usa `8080`.
+
+## Moodboard AI in locale
+
+Apri **Moodboard AI** dalla scheda evento o dalla pagina **Proposal** di un lead.
+La funzione è sperimentale ed è abilitata di default in ambiente `local`.
+Imposta `MOODBOARD_STUDIO_ENABLED` in `app/.env` per forzarne lo stato.
+
+```sh
+docker compose exec -T app php artisan migrate
+```
+
+Puoi caricare foto, comporre collage con la palette, salvare una mise en place
+ed esportare la selezione in PDF anche senza un provider di immagini. Per
+generazione e modifiche tramite chat, configura `OPENAI_API_KEY` in `app/.env`.
+Il servizio `moodboard-worker` si avvia con `docker compose up -d` e con
+`make up-prod`. Per aggiungerlo a un ambiente già in esecuzione, usa
+
+```sh
+docker compose up -d --build moodboard-worker
+```
+
+Le richieste di generazione inviano a OpenAI il brief, i riferimenti e le foto
+prodotto selezionate per il visual. Le richieste di modifica inviano l'immagine
+di partenza e le istruzioni. Le immagini dello studio sono accessibili all'azienda
+che le ha create e il PDF è scaricabile dal planner.
 
 ## Installazione Da Zero Su Ubuntu
 
@@ -92,7 +118,7 @@ Questo comando esegue:
 
 - creazione degli `.env` mancanti senza sovrascrivere quelli esistenti;
 - build delle immagini Docker;
-- avvio di PHP, Nginx, MySQL e Adminer;
+- avvio di PHP, del worker Moodboard, di Nginx, MySQL e Adminer;
 - `composer install --no-dev --no-interaction --optimize-autoloader`;
 - `npm ci` e `npm run build`;
 - generazione `APP_KEY`;
@@ -250,6 +276,47 @@ separatamente la migrazione a una serie supportata.
 
 ### Aggiornamento Applicativo
 
+#### Rilascio multiazienda sul gestionale operativo
+
+Provare prima il passaggio su una copia isolata del database e degli allegati.
+Verificare il login del planner, un progetto assegnato a un cliente, i link
+già inviati per sito degli sposi, RSVP e questionario, e il download dei PDF.
+Concordare la finestra con chi usa il gestionale.
+
+La modalità di manutenzione usa il driver Laravel `file`. La configurazione
+Nginx controlla lo stesso stato e mostra una pagina bilingue con risposta
+HTTP 503 anche per i file serviti direttamente. Per il primo rilascio
+predisporre la vista `app/resources/views/errors/503.blade.php` e la regola
+in `docker/nginx/default.conf` prima di attivare lo stato. Validare la
+configurazione con `docker compose exec -T webserver nginx -t` e ricaricare
+Nginx con `docker compose exec -T webserver nginx -s reload`.
+
+```sh
+make maintenance-on DOCKER_COMPOSE="docker compose"
+```
+
+Controllare dal dominio pubblico che il login e un file statico rispondano
+503. Attendere la fine dei processi già in corso e acquisire un backup
+verificato del database, degli allegati pubblici e dei file privati in
+`storage/app/private`. Conservare separatamente il commit in uso e la
+configurazione, inclusa la chiave applicativa.
+
+Con la manutenzione attiva, aggiornare il checkout alla revisione verificata
+ed eseguire `make deploy-update DOCKER_COMPOSE="docker compose"`. Dopo il
+riavvio dei servizi controllare lo stato delle migrazioni e la risposta 503
+dal dominio pubblico. Riattivare gli accessi a controlli conclusi e
+verificare di nuovo il login, il portale clienti e i link pubblici.
+
+```sh
+make maintenance-off DOCKER_COMPOSE="docker compose"
+```
+
+In caso di errore durante la migrazione, mantenere la manutenzione attiva.
+Per tornare alla versione precedente ripristinare insieme commit, database
+e file del backup della finestra, quindi ricostruire cache e asset della
+versione ripristinata. Le migrazioni multiazienda aggiungono aziende e
+vincoli, quindi il ripristino di riferimento è il backup verificato.
+
 Per aggiornare il server dopo modifiche al codice puoi usare un comando unico.
 
 Se hai già fatto `git pull`:
@@ -276,7 +343,7 @@ make deploy-pull
 - permessi su `storage` e `bootstrap/cache`;
 - rimozione di `app/public/hot` per evitare Vite dev server in produzione;
 - pulizia e rigenerazione cache Laravel;
-- restart di `app` e `webserver`.
+- riavvio di `app`, `webserver` e `moodboard-worker`.
 
 La generazione delle cache in `make optimize` usa `www-data`, lo stesso utente
 dei processi PHP-FPM, e ripristina prima la proprietà di `storage` e
@@ -350,6 +417,26 @@ make restore-db file=backup-YYYYMMDD-HHMMSS.sql
 ```
 
 ## Note Operative
+
+### Prima organizzazione SaaS
+
+Le migrazioni creano l’organizzazione Fairytale Italy Weddings e le assegnano le
+configurazioni, i template, i lead e i progetti esistenti. Il profilo aziendale si
+modifica da **Setup → Configs → Company information**. Le altre impostazioni
+importate, inclusi i valori predefiniti delle proposte legacy, sono nell’elenco
+**Configs**. La firma predefinita viene salvata nello storage privato.
+
+Il SuperAdmin può creare le schede azienda e modificare nome, sito, dati legali
+e contatti da **Setup → Organizations**. La creazione della scheda non abilita
+gli accessi all’azienda.
+
+Ogni utente ha un’azienda di appartenenza. Il pannello la attiva al login e la
+mostra nel footer. Il SuperAdmin può cambiare azienda per la durata della
+sessione e il cambio viene registrato nei log. **Setup → Users** elenca gli
+utenti dell’azienda attiva e assegna automaticamente a quell’azienda i nuovi
+utenti. I record storici e gli account esistenti sono assegnati a Fairytale.
+L’attivazione degli account su invito e la protezione dei file già pubblici
+richiedono ancora interventi dedicati.
 
 ### Proposal Templates e proposte visuali
 

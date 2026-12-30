@@ -1,6 +1,6 @@
 <article class="wm-recap-checklist-item">
     <p class="wm-recap-item-title">{{ $info->title }}</p>
-    <p class="wm-recap-meta">{{ collect([$info->category?->label ?: 'Event information', $info->info->supplier?->name, $info->dateLabel()])->filter()->implode(' · ') }}</p>
+    <p class="wm-recap-meta">{{ collect([$info->category?->label ?: __('Event information'), $info->info->supplier?->name, $info->dateLabel()])->filter()->implode(' · ') }}</p>
     @if ($info->content)
         <div class="wm-recap-html">{!! $info->content !!}</div>
     @endif

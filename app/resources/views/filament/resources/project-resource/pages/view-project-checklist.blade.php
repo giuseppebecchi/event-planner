@@ -915,32 +915,32 @@
         <section class="wm-checklist-summary">
             @if (! $isCustomer)
                 <article class="wm-event-card wm-checklist-stat">
-                    <p class="wm-checklist-stat-label">Sections</p>
+                    <p class="wm-checklist-stat-label">{{ __('Sections') }}</p>
                     <p class="wm-checklist-stat-value">{{ $summary['sections'] }}</p>
-                    <p class="wm-checklist-stat-meta">Admin, client and supplier task boards.</p>
+                    <p class="wm-checklist-stat-meta">{{ __('Admin, client and supplier task boards.') }}</p>
                 </article>
             @endif
             <article class="wm-event-card wm-checklist-stat">
-                <p class="wm-checklist-stat-label">Total tasks</p>
+                <p class="wm-checklist-stat-label">{{ __('Total tasks') }}</p>
                 <p class="wm-checklist-stat-value">{{ $summary['total'] }}</p>
-                <p class="wm-checklist-stat-meta">Enabled checklist activities in the project.</p>
+                <p class="wm-checklist-stat-meta">{{ __('Enabled checklist activities in the project.') }}</p>
             </article>
             <article class="wm-event-card wm-checklist-stat">
-                <p class="wm-checklist-stat-label">Completed</p>
+                <p class="wm-checklist-stat-label">{{ __('Completed') }}</p>
                 <p class="wm-checklist-stat-value">{{ $summary['completed'] }}</p>
-                <p class="wm-checklist-stat-meta">{{ $summary['open'] }} still open.</p>
+                <p class="wm-checklist-stat-meta">{{ trans_choice(':count item still open|:count items still open', (int) ($summary['open'])) }}</p>
             </article>
             <article class="wm-event-card wm-checklist-stat">
-                <p class="wm-checklist-stat-label">Due soon</p>
+                <p class="wm-checklist-stat-label">{{ __('Due soon') }}</p>
                 <p class="wm-checklist-stat-value">{{ $summary['due_soon'] }}</p>
-                <p class="wm-checklist-stat-meta">Open tasks due in the next 30 days.</p>
+                <p class="wm-checklist-stat-meta">{{ __('Open tasks due in the next 30 days.') }}</p>
             </article>
         </section>
 
         <div class="wm-checklist-toolbar">
             <label class="wm-checklist-filter">
                 <input type="checkbox" wire:model.live="hideCompleted">
-                <span>Hide completed</span>
+                <span>{{ __('Hide completed') }}</span>
             </label>
         </div>
 
@@ -984,7 +984,7 @@
 
                     @if ($section['items']->isEmpty())
                         <div class="wm-checklist-empty">
-                            {{ $hideCompleted && ($section['total_count'] ?? 0) > 0 ? 'All tasks in this section are completed.' : 'No tasks currently assigned.' }}
+                            {{ $hideCompleted && ($section['total_count'] ?? 0) > 0 ? __('All tasks in this section are completed.') : 'No tasks currently assigned.' }}
                         </div>
                     @else
                         <div class="wm-checklist-items">
@@ -998,7 +998,7 @@
                                         ? $item->due_date->copy()->startOfDay()->diffInDays(now()->startOfDay())
                                         : 0;
                                     $timeLabel = $item->due_date
-                                        ? $item->due_date->format('M j, Y')
+                                        ? \App\Support\Language::current()->date($item->due_date, 'M j, Y', 'j M Y')
                                         : ($item->anticipation ?: 'No timeframe');
                                     $titleLabel = trim(strip_tags((string) ($checklistForms[$item->id]['title'] ?? $item->title ?? '')));
                                     $detailsLabel = trim(strip_tags((string) ($checklistForms[$item->id]['details'] ?? $item->details ?? '')));
@@ -1062,7 +1062,7 @@
                                                     <input
                                                         type="text"
                                                         class="wm-checklist-title-input"
-                                                        placeholder="Enter a task description"
+                                                        placeholder="{{ __('Enter a task description') }}"
                                                         wire:model.live.debounce.400ms="checklistForms.{{ $item->id }}.title"
                                                     >
                                                 @endif
@@ -1075,7 +1075,7 @@
                                                     <textarea
                                                         class="wm-checklist-details-input"
                                                         rows="3"
-                                                        placeholder="details"
+                                                        placeholder="{{ __('details') }}"
                                                         wire:model.live.debounce.400ms="checklistForms.{{ $item->id }}.details"
                                                     ></textarea>
                                                 @endif
@@ -1086,25 +1086,25 @@
                                                             type="checkbox"
                                                             wire:model.live="checklistForms.{{ $item->id }}.to_be_filled"
                                                         >
-                                                        <span>Requires response</span>
+                                                        <span>{{ __('Requires response') }}</span>
                                                     </label>
                                                     <label class="wm-checklist-fill-toggle">
                                                         <input
                                                             type="checkbox"
                                                             wire:model.live="checklistForms.{{ $item->id }}.insert_into_recap"
                                                         >
-                                                        <span>Insert into recap</span>
+                                                        <span>{{ __('Insert into recap') }}</span>
                                                     </label>
                                                 @endif
 
                                                 @if (! $isCustomer)
                                                     <label class="wm-checklist-supplier-field">
-                                                        <span class="wm-checklist-supplier-label">Supplier</span>
+                                                        <span class="wm-checklist-supplier-label">{{ __('Supplier') }}</span>
                                                         <select
                                                             class="wm-checklist-supplier-select"
                                                             wire:model.live="checklistForms.{{ $item->id }}.supplier_id"
                                                         >
-                                                            <option value="">No supplier</option>
+                                                            <option value="">{{ __('No supplier') }}</option>
                                                             @foreach ($supplierOptions as $supplierId => $supplierName)
                                                                 <option value="{{ $supplierId }}">{{ $supplierName }}</option>
                                                             @endforeach
@@ -1122,7 +1122,7 @@
                                                             x-on:mousedown.stop.prevent="mode = 'relative'; $wire.set('checklistForms.{{ $item->id }}.due_date_mode', 'relative')"
                                                             x-on:click.stop.prevent
                                                         >
-                                                            Relative
+                                                            {{ __('Relative') }}
                                                         </button>
                                                         <button
                                                             type="button"
@@ -1131,7 +1131,7 @@
                                                             x-on:mousedown.stop.prevent="mode = 'exact'; $wire.set('checklistForms.{{ $item->id }}.due_date_mode', 'exact')"
                                                             x-on:click.stop.prevent
                                                         >
-                                                            Exact date
+                                                            {{ __('Exact date') }}
                                                         </button>
                                                     </div>
 
@@ -1155,14 +1155,14 @@
                                                             class="wm-checklist-schedule-select"
                                                             wire:model.live.debounce.400ms="checklistForms.{{ $item->id }}.anticipation_unit"
                                                         >
-                                                            <option value="days">Days</option>
-                                                            <option value="weeks">Weeks</option>
-                                                            <option value="months">Months</option>
+                                                            <option value="days">{{ __('Days') }}</option>
+                                                            <option value="weeks">{{ __('Weeks') }}</option>
+                                                            <option value="months">{{ __('Months') }}</option>
                                                         </select>
-                                                        <select class="wm-checklist-schedule-select wm-checklist-schedule-direction" aria-label="Before or after the wedding"
+                                                        <select class="wm-checklist-schedule-select wm-checklist-schedule-direction" aria-label="{{ __('Before or after the wedding') }}"
                                                             wire:model.live="checklistForms.{{ $item->id }}.anticipation_direction">
-                                                            <option value="before">Before the wedding</option>
-                                                            <option value="after">After the event ends</option>
+                                                            <option value="before">{{ __('Before the wedding') }}</option>
+                                                            <option value="after">{{ __('After the event ends') }}</option>
                                                         </select>
                                                     </div>
                                                 </div>
@@ -1170,12 +1170,12 @@
 
 
                                                 <div class="wm-checklist-meta">
-                                                    <span class="wm-checklist-pill">{{ $item->checklist?->title ?? 'Checklist' }}</span>
+                                                    <span class="wm-checklist-pill">{{ $item->checklist?->title ?? __('Checklist') }}</span>
                                                     @if ($item->supplier)
                                                         <span class="wm-checklist-pill">{{ $item->supplier->name }}</span>
                                                     @endif
                                                     @if ($item->completed_at)
-                                                        <span class="wm-checklist-pill">Completed {{ $item->completed_at->format('d/m H:i') }}</span>
+                                                        <span class="wm-checklist-pill">{{ __('Completed :date', ['date' => $item->completed_at->format('d/m H:i')]) }}</span>
                                                     @endif
                                                 </div>
                                             </div>
@@ -1191,7 +1191,7 @@
                                                     x-on:mousedown.stop
                                                 >
                                                     <x-heroicon-o-pencil-square />
-                                                    <span>Fill info</span>
+                                                    <span>{{ __('Fill info') }}</span>
                                                 </button>
                                             </div>
                                         @endif
@@ -1207,8 +1207,8 @@
                                                     wire:click.stop="saveChecklistItem({{ $item->id }}, true)"
                                                     wire:loading.attr="disabled"
                                                     wire:target="saveChecklistItem({{ $item->id }}, true)"
-                                                    aria-label="Save task"
-                                                    title="Save task"
+                                                    aria-label="{{ __('Save task') }}"
+                                                    title="{{ __('Save task') }}"
                                                 >
                                                     <x-heroicon-o-check width="16" height="16" />
                                                 </button>
@@ -1217,7 +1217,7 @@
                                                     class="wm-checklist-action is-delete"
                                                     x-on:mousedown.stop
                                                     wire:click.stop="promptDeleteChecklistItem({{ $item->id }})"
-                                                    title="Delete task"
+                                                    title="{{ __('Delete task') }}"
                                                 >
                                                     <x-heroicon-o-trash />
                                                 </button>
@@ -1248,15 +1248,15 @@
                 x-on:click.stop
             >
                 <p id="checklist-delete-title" class="wm-checklist-modal-copy">
-                    Deleting this item will permanently remove it from the project's checklist.
+                    {{ __('Deleting this item will permanently remove it from the project\'s checklist.') }}
                 </p>
 
                 <div class="wm-checklist-modal-actions">
                     <button type="button" class="wm-checklist-modal-button" wire:click.stop="cancelDeleteChecklistItem">
-                        Cancel
+                        {{ __('Cancel') }}
                     </button>
                     <button type="button" class="wm-checklist-modal-button is-danger" wire:click.stop="confirmDeleteChecklistItem">
-                        Delete item
+                        {{ __('Delete item') }}
                     </button>
                 </div>
             </div>

@@ -7,12 +7,15 @@ use App\Filament\Resources\ProjectResource\Pages\Concerns\InteractsWithProjectDa
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\CustomerCredentialsNotification;
+use App\Support\ProjectCapacityExceeded;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Enums\Width;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class EditProject extends EditRecord
 {
@@ -49,17 +52,17 @@ class EditProject extends EditRecord
     public function sendCustomerCredentialsAction(): Action
     {
         return Action::make('sendCustomerCredentials')
-            ->label('Send credentials')
+            ->label(__('Send credentials'))
             ->icon('heroicon-o-key')
             ->color('success')
             ->requiresConfirmation()
-            ->modalHeading('Send customer portal credentials?')
+            ->modalHeading(__('Send customer portal credentials?'))
             ->modalDescription(fn (array $arguments): string => sprintf(
                 'Confirm creating or linking a Customer user and sending the portal credentials to %s at %s.',
                 $this->customerCredentialsRecipientLabel((string) ($arguments['field'] ?? 'email')),
                 $this->customerCredentialsEmailForField((string) ($arguments['field'] ?? 'email')) ?: 'the saved email address'
             ))
-            ->modalSubmitActionLabel('Send credentials')
+            ->modalSubmitActionLabel(__('Send credentials'))
             ->action(function (array $arguments): void {
                 $this->sendCustomerCredentials((string) ($arguments['field'] ?? 'email'));
             });
@@ -67,12 +70,25 @@ class EditProject extends EditRecord
 
     protected function getRedirectUrl(): string
     {
+        if (auth()->user()?->canAccessNavigationModule('projects') === false) {
+            return ProjectResource::getUrl('view', ['record' => $this->getRecord()]);
+        }
+
         return static::getResource()::getUrl('index');
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
         return ProjectResource::normalizeEventDateFormData($data);
+    }
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        try {
+            return parent::handleRecordUpdate($record, $data);
+        } catch (ProjectCapacityExceeded $exception) {
+            throw ValidationException::withMessages(['data.status' => $exception->getMessage()]);
+        }
     }
 
     protected function mutateFormDataBeforeFill(array $data): array
@@ -93,8 +109,8 @@ class EditProject extends EditRecord
 
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             Notification::make()
-                ->title('Missing valid email')
-                ->body('Save a valid email before sending credentials.')
+                ->title(__('Missing valid email'))
+                ->body(__('Save a valid email before sending credentials.'))
                 ->danger()
                 ->send();
 
@@ -106,6 +122,12 @@ class EditProject extends EditRecord
         $customerName = $this->customerCredentialsNameForField($field) ?: ($project->name . ' Customer');
 
         $user = User::query()->firstOrNew(['email' => $email]);
+        if ($user->exists && ((int) $user->organization_id !== (int) $project->organization_id || ! $user->isCustomer())) {
+            Notification::make()->title(__('This email is already in use'))->danger()->send();
+
+            return;
+        }
+        $user->organization_id = $project->organization_id;
         $user->fill([
             'name' => $customerName,
             'role_id' => $user->role_id ?: $customerRole->id,
@@ -116,8 +138,8 @@ class EditProject extends EditRecord
         $user->notify(new CustomerCredentialsNotification($project, $email, $password));
 
         Notification::make()
-            ->title('Credentials sent')
-            ->body($email . ' is linked to this event.')
+            ->title(__('Credentials sent'))
+            ->body(__(':email is linked to this event.', ['email' => $email]))
             ->success()
             ->send();
     }

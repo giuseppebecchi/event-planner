@@ -1,10 +1,10 @@
 <x-filament-panels::page>
     @php
         $record = $this->getRecord();
-        $budgetSummary = $this->getBudgetSummary();
-        $supplierSummary = $this->getSupplierSummary();
-        $supplierScoutingSummary = $this->getSupplierScoutingSummary();
-        $checklistSummary = $this->getChecklistSummary();
+        $budgetSummary = $this->showsModule('budget') ? $this->getBudgetSummary() : null;
+        $supplierSummary = $this->showsModule('suppliers') ? $this->getSupplierSummary() : null;
+        $supplierScoutingSummary = $supplierSummary === null ? null : $this->getSupplierScoutingSummary();
+        $checklistSummary = $this->showsModule('checklist') ? $this->getChecklistSummary() : null;
     @endphp
 
     <style>
@@ -401,7 +401,7 @@
             place-items: center;
             background:
                 radial-gradient(closest-side, #fff 67%, transparent 68% 100%),
-                conic-gradient(#ff7f6a {{ $budgetSummary['completion'] }}%, rgba(255, 127, 106, 0.15) 0);
+                conic-gradient(#ff7f6a {{ $budgetSummary['completion'] ?? 0 }}%, rgba(255, 127, 106, 0.15) 0);
             margin: 0 auto;
         }
 
@@ -659,38 +659,39 @@
 
         <section class="wm-event-grid">
             <div class="wm-event-stack">
+                @if ($supplierSummary !== null)
                 <article class="wm-event-card wm-event-panel" id="timeline">
                     <div class="wm-event-panel-header">
-                        <h3 class="wm-event-panel-title">Supplier scouting</h3>
-                        <span class="wm-event-panel-note">{{ $supplierScoutingSummary['confirmed_count'] }} / {{ $supplierScoutingSummary['categories_count'] }} covered items</span>
+                        <h3 class="wm-event-panel-title">{{ __('Supplier scouting') }}</h3>
+                        <span class="wm-event-panel-note">{{ __(':confirmed / :total covered items', ['confirmed' => $supplierScoutingSummary['confirmed_count'], 'total' => $supplierScoutingSummary['categories_count']]) }}</span>
                     </div>
 
                     <div class="wm-event-scout-grid">
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Confirmed items</p>
+                            <p class="wm-event-mini-label">{{ __('Confirmed items') }}</p>
                             <p class="wm-event-mini-value">{{ $supplierScoutingSummary['confirmed_count'] }}</p>
                         </div>
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Items with responses</p>
+                            <p class="wm-event-mini-label">{{ __('Items with responses') }}</p>
                             <p class="wm-event-mini-value">{{ $supplierScoutingSummary['responded_count'] }}</p>
                         </div>
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Needs work</p>
+                            <p class="wm-event-mini-label">{{ __('Needs work') }}</p>
                             <p class="wm-event-mini-value">{{ $supplierScoutingSummary['pending_count'] }}</p>
                         </div>
                     </div>
 
                     <div class="wm-event-scout-grid">
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Awaiting</p>
+                            <p class="wm-event-mini-label">{{ __('Awaiting') }}</p>
                             <p class="wm-event-mini-value">{{ $supplierSummary['awaiting'] }}</p>
                         </div>
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Responses received</p>
+                            <p class="wm-event-mini-label">{{ __('Responses received') }}</p>
                             <p class="wm-event-mini-value">{{ $supplierSummary['received'] }}</p>
                         </div>
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Confirmed proposals</p>
+                            <p class="wm-event-mini-label">{{ __('Confirmed proposals') }}</p>
                             <p class="wm-event-mini-value">{{ $supplierSummary['confirmed'] }}</p>
                         </div>
                     </div>
@@ -707,28 +708,30 @@
                         @endforeach
                     </div>
                 </article>
+                @endif
 
+                @if ($checklistSummary !== null)
                 <article class="wm-event-card wm-event-panel" id="checklist">
                     <div class="wm-event-panel-header">
-                        <h3 class="wm-event-panel-title">Checklist overview</h3>
-                        <a href="{{ \App\Filament\Resources\ProjectResource::getUrl('checklist', ['record' => $record]) }}" class="wm-event-panel-link">Open checklist</a>
+                        <h3 class="wm-event-panel-title">{{ __('Checklist overview') }}</h3>
+                        <a href="{{ \App\Filament\Resources\ProjectResource::getUrl('checklist', ['record' => $record]) }}" class="wm-event-panel-link">{{ __('Open checklist') }}</a>
                     </div>
 
                     <div class="wm-event-budget-grid">
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Checklist groups</p>
+                            <p class="wm-event-mini-label">{{ __('Checklist groups') }}</p>
                             <p class="wm-event-mini-value">{{ $checklistSummary['groups'] }}</p>
-                            <p class="wm-event-mini-caption">{{ $checklistSummary['total'] }} total items</p>
+                            <p class="wm-event-mini-caption">{{ trans_choice(':count total item|:count total items', (int) ($checklistSummary['total'])) }}</p>
                         </div>
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Enabled by default</p>
+                            <p class="wm-event-mini-label">{{ __('Enabled by default') }}</p>
                             <p class="wm-event-mini-value">{{ $checklistSummary['enabled'] }}</p>
-                            <p class="wm-event-mini-caption">{{ $checklistSummary['optional'] }} optional items</p>
+                            <p class="wm-event-mini-caption">{{ trans_choice(':count optional item|:count optional items', (int) ($checklistSummary['optional'])) }}</p>
                         </div>
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Scheduled items</p>
+                            <p class="wm-event-mini-label">{{ __('Scheduled items') }}</p>
                             <p class="wm-event-mini-value">{{ $checklistSummary['dated'] }}</p>
-                            <p class="wm-event-mini-caption">{{ $checklistSummary['due_soon'] }} due in the next 30 days</p>
+                            <p class="wm-event-mini-caption">{{ trans_choice(':count item due in the next 30 days|:count items due in the next 30 days', (int) ($checklistSummary['due_soon'])) }}</p>
                         </div>
                     </div>
 
@@ -737,12 +740,13 @@
                             <div class="wm-event-check">
                                 <span>{{ $item['label'] }}</span>
                                 <span class="{{ $item['done'] ? 'wm-event-check-mark' : 'wm-event-check-pending' }}">
-                                    {{ $item['done'] ? 'Done' : 'Pending' }}
+                                    {{ $item['done'] ? __('Done') : __('Pending') }}
                                 </span>
                             </div>
                         @endforeach
                     </div>
                 </article>
+                @endif
 
             </div>
 
@@ -763,8 +767,8 @@
                     >
                         <div class="wm-event-panel-header">
                             <div>
-                                <h3 class="wm-event-panel-title">Internal notes</h3>
-                                <span class="wm-event-panel-note">Not visible to clients</span>
+                                <h3 class="wm-event-panel-title">{{ __('Internal notes') }}</h3>
+                                <span class="wm-event-panel-note">{{ __('Not visible to clients') }}</span>
                             </div>
                         </div>
 
@@ -776,7 +780,7 @@
                                 {!! $internalNotesHtml !!}
                             </div>
                         @else
-                            <div class="wm-event-empty">No internal notes yet.</div>
+                            <div class="wm-event-empty">{{ __('No internal notes yet.') }}</div>
                         @endif
 
                         <div class="wm-event-internal-notes-actions">
@@ -788,16 +792,17 @@
                                 <span></span>
                             @endif
                             <button type="button" class="wm-event-notes-manage" wire:click="mountAction('manageInternalNotes')">
-                                Manage notes
+                                {{ __('Manage notes') }}
                             </button>
                         </div>
                     </article>
                 @endif
 
+                @if ($budgetSummary !== null)
                 <article class="wm-event-card wm-event-panel" id="budget">
                     <div class="wm-event-panel-header">
-                        <h3 class="wm-event-panel-title">Budget progress</h3>
-                        <span class="wm-event-panel-note">{{ $budgetSummary['confirmed_count'] }} / {{ $budgetSummary['categories_count'] }} confirmed</span>
+                        <h3 class="wm-event-panel-title">{{ __('Budget progress') }}</h3>
+                        <span class="wm-event-panel-note">{{ __(':confirmed / :total confirmed', ['confirmed' => $budgetSummary['confirmed_count'], 'total' => $budgetSummary['categories_count']]) }}</span>
                     </div>
 
                     <div class="wm-event-progress-ring">
@@ -806,32 +811,33 @@
 
                     <div class="wm-event-budget-grid is-detailed">
                         <div class="wm-event-mini is-highlighted">
-                            <p class="wm-event-mini-label">Updated total budget</p>
+                            <p class="wm-event-mini-label">{{ __('Updated total budget') }}</p>
                             <p class="wm-event-mini-value">EUR {{ number_format($budgetSummary['comparison_total'], 2, ',', '.') }}</p>
-                            <p class="wm-event-mini-caption">Vs hypothetical total: EUR {{ number_format($budgetSummary['estimated_total'], 2, ',', '.') }}</p>
+                            <p class="wm-event-mini-caption">{{ __('Vs hypothetical total: :amount', ['amount' => 'EUR '.number_format($budgetSummary['estimated_total'], 2, ',', '.')]) }}</p>
                         </div>
                         <div class="wm-event-mini is-highlighted">
-                            <p class="wm-event-mini-label">Confirmed items</p>
+                            <p class="wm-event-mini-label">{{ __('Confirmed items') }}</p>
                             <p class="wm-event-mini-value">EUR {{ number_format($budgetSummary['final_total'], 2, ',', '.') }}</p>
-                            <p class="wm-event-mini-caption">Vs hypothetical confirmed total: EUR {{ number_format($budgetSummary['confirmed_hypothetical_total'], 2, ',', '.') }}</p>
+                            <p class="wm-event-mini-caption">{{ __('Vs hypothetical confirmed total: :amount', ['amount' => 'EUR '.number_format($budgetSummary['confirmed_hypothetical_total'], 2, ',', '.')]) }}</p>
                         </div>
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Confirmed items count</p>
+                            <p class="wm-event-mini-label">{{ __('Confirmed items count') }}</p>
                             <p class="wm-event-mini-value">{{ $budgetSummary['confirmed_count'] }}</p>
-                            <p class="wm-event-mini-caption">Out of {{ $budgetSummary['categories_count'] }} wedding items</p>
+                            <p class="wm-event-mini-caption">{{ __('Out of :count wedding items', ['count' => $budgetSummary['categories_count']]) }}</p>
                         </div>
                         <div class="wm-event-mini">
-                            <p class="wm-event-mini-label">Items in evaluation</p>
+                            <p class="wm-event-mini-label">{{ __('Items in evaluation') }}</p>
                             <p class="wm-event-mini-value">{{ $budgetSummary['in_evaluation_count'] }}</p>
-                            <p class="wm-event-mini-caption">{{ $budgetSummary['categories_count'] - $budgetSummary['confirmed_count'] - $budgetSummary['in_evaluation_count'] }} still hypothetical</p>
+                            <p class="wm-event-mini-caption">{{ trans_choice(':count item still hypothetical|:count items still hypothetical', (int) ($budgetSummary['categories_count'] - $budgetSummary['confirmed_count'] - $budgetSummary['in_evaluation_count'])) }}</p>
                         </div>
                     </div>
                 </article>
+                @endif
 
                 <article class="wm-event-card wm-event-panel" id="notes">
                     <div class="wm-event-panel-header">
-                        <h3 class="wm-event-panel-title">My to-dos</h3>
-                        <span class="wm-event-panel-note">Next actions</span>
+                        <h3 class="wm-event-panel-title">{{ __('My to-dos') }}</h3>
+                        <span class="wm-event-panel-note">{{ __('Next actions') }}</span>
                     </div>
 
                     <ol class="wm-event-list">
@@ -843,8 +849,8 @@
 
                 <article class="wm-event-card wm-event-panel" id="contacts">
                     <div class="wm-event-panel-header">
-                        <h3 class="wm-event-panel-title">Important items</h3>
-                        <span class="wm-event-panel-note">Watchlist</span>
+                        <h3 class="wm-event-panel-title">{{ __('Important items') }}</h3>
+                        <span class="wm-event-panel-note">{{ __('Watchlist') }}</span>
                     </div>
 
                     @if (count($this->getImportantItems()))
@@ -854,7 +860,7 @@
                             @endforeach
                         </ul>
                     @else
-                        <div class="wm-event-empty">No important items detected.</div>
+                        <div class="wm-event-empty">{{ __('No important items detected.') }}</div>
                     @endif
                 </article>
             </div>

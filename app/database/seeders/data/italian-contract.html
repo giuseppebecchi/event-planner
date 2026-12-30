@@ -1,0 +1,116 @@
+<h1>Contratto di wedding planning di {{ company-display-name }}</h1>
+
+<p>Il presente contratto di wedding planning (il “Contratto”) è concluso in data <strong>{{ contract_sent_at }}</strong> (la “Data di efficacia”) tra <strong>{{ partner_one_name }} {{ partner_two_name }}</strong>, con indirizzo <strong>{{ address }}</strong> (il “Cliente”), e <strong>{{ company-legal-name }}</strong>, con indirizzo {{ company-address }} e partita IVA {{ company-vat-number }} (il “Planner”), denominati singolarmente “Parte” e congiuntamente “Parti”.</p>
+
+<h2>1. Dettagli del matrimonio</h2>
+<p><strong>Date:</strong> dal {{ event_start_date }} al {{ event_end_date }}</p>
+<p><strong>Data del matrimonio:</strong> {{ wedding_date }}</p>
+<p><strong>Luogo della cerimonia:</strong> {{ ceremony_location }}</p>
+<p><strong>Luogo del ricevimento:</strong> {{ reception_location }}</p>
+<p><strong>Orari indicativi:</strong> {{ estimated_timings }}</p>
+<p><strong>Numero previsto di ospiti:</strong> circa {{ estimated_guest_count }}</p>
+
+<h2>2. Obblighi del Planner</h2>
+<p>Il Cliente incarica il Planner delle seguenti attività relative all’evento:</p>
+<ol>
+    <li>Incontri e consulenze illimitati con la coppia via email, telefono o videochiamata.</li>
+    <li>Telefono del Planner: {{ company-phone }}</li>
+    <li>Email del Planner: {{ company-email }}</li>
+    <li>Telefono del Cliente: {{ primary_phone }} {{ secondary_phone }}</li>
+    <li>Email del Cliente: {{ reference_email }}</li>
+</ol>
+<p>Il Planner è disponibile per le chiamate e normalmente risponde alle email dal lunedì al venerdì, dalle 9:00 alle 12:00 e dalle 14:00 alle 19:00, ora italiana. Nei fine settimana la disponibilità è a sua discrezione. Il Planner garantisce una risposta via email entro 24–48 ore al massimo. Nei giorni in cui segue matrimoni, una risposta rapida potrebbe non essere possibile. Il Planner risponderà appena possibile.</p>
+<p>Durante la pianificazione, il Planner si rapporterà con il Cliente indicato nel Contratto. Parenti e amici non sono invitati a contattare il Planner per intervenire su quanto concordato o da concordare direttamente con la coppia.</p>
+<ol start="2">
+    <li>Assistenza nella stima del budget e nella ripartizione delle spese.</li>
+    <li>Incontri con la coppia prima del matrimonio per prove, incontri con i fornitori e degustazioni.</li>
+    <li>Assistenza per il pernottamento degli ospiti presso la location e presenza al loro arrivo il {{ event_start_date }} e il giorno seguente.</li>
+    <li>Assistenza per la cerimonia simbolica in location.</li>
+    <li>Ricerca di tutti i fornitori o prestatori di servizi per l’evento.</li>
+    <li>Gestione e coordinamento del personale della location e dei fornitori coinvolti negli eventi.</li>
+    <li>Suggerimenti estetici per cerimonia e ricevimento, inclusi illuminazione, tavoli e materiali stampati.</li>
+    <li>Consegna di un programma dettagliato ai fornitori, ai prestatori di servizi e al seguito degli sposi.</li>
+    <li>Conferma e verifica con fornitori e prestatori di servizi una o due settimane prima del matrimonio.</li>
+    <li>Promemoria per i pagamenti ai fornitori.</li>
+    <li>Condivisione con il Cliente di un foglio Google Drive, aggiornato con costi stimati e scadenze man mano che i fornitori vengono prenotati.</li>
+    <li>Coordinamento e supervisione sul posto da parte di un wedding planner e un assistente, dai preparativi della sposa fino al massimo all’una di notte del giorno del matrimonio. Le ore extra possono comportare costi aggiuntivi.</li>
+    <li>Pianificazione e coordinamento delle attività prima e dopo il matrimonio indicate in {{ additional_events }}.</li>
+</ol>
+
+<h2>3. Corrispettivo e pagamenti</h2>
+<p>Le Parti concordano il seguente corrispettivo e le relative scadenze:</p>
+<ul>
+    <li><strong>Compenso totale per i servizi:</strong> {{ contract_total_fee }}</li>
+    <li><strong>Primo acconto non rimborsabile alla conferma:</strong> {{ contract_first_deposit }}</li>
+    <li><strong>Secondo acconto entro:</strong> {{ contract_second_deposit_due_at }} - {{ contract_second_deposit }}</li>
+    <li><strong>Saldo entro:</strong> {{ contract_balance_due_at }} - {{ contract_balance }}</li>
+    <li>Operazione senza applicazione dell’IVA ai sensi dell’articolo 1, commi da 54 a 89, della legge 190/2014, come modificata dalle leggi 208/2015 e 145/2018. Il contributo aggiuntivo INPS del 4% è incluso negli importi sopra indicati.</li>
+</ul>
+<p>Il Contratto acquista efficacia al ricevimento, entro 10 giorni, della copia PDF controfirmata e dopo il versamento del primo acconto da parte del Cliente.</p>
+<p>In caso di pagamenti tardivi il Planner può annullare il servizio prenotato. Le modalità di pagamento possono essere concordate con il Planner (Wise, contanti o bonifico bancario).</p>
+
+<h2>4. Annullamento</h2>
+<p><strong>Da parte del Cliente.</strong> Il Cliente può recedere in qualsiasi momento.</p>
+<p>In caso di annullamento fino a 366 giorni prima del matrimonio, il Cliente ha diritto al rimborso integrale del secondo acconto eventualmente già versato. Il primo acconto resta non rimborsabile.</p>
+<p>In caso di annullamento tra 180 e 120 giorni prima del matrimonio, il Cliente ha diritto al rimborso del 50% del secondo acconto eventualmente versato.</p>
+<p>In caso di annullamento a meno di 120 giorni dal matrimonio, il Cliente non ha diritto ad alcun rimborso. Per annullamenti comunicati negli ultimi 60 giorni è dovuto l’intero corrispettivo.</p>
+<p><strong>Forza maggiore.</strong> In caso di rinvio per Covid-19 o forza maggiore gli acconti versati possono essere utilizzati come credito per riprogrammare l’evento entro il {{ force_majeure_credit_until }}.</p>
+<p><strong>Da parte del Planner.</strong> Il Planner può recedere in qualsiasi momento. In tale caso deve proporre un sostituto idoneo, soggetto all’approvazione del Cliente, oppure rimborsare le somme già pagate, esclusi gli acconti non rimborsabili. Se individua un sostituto idoneo, il Planner gli trasferirà le somme già versate dal Cliente, dedotti gli eventuali importi che il sostituto riconosce al Planner per i servizi già svolti entro la data di annullamento.</p>
+<p><strong>Venir meno della fiducia.</strong> Se divergenze sostanziali sulla gestione del matrimonio o controversie durante la pianificazione determinano una perdita irreparabile di fiducia e sintonia, ciascuna Parte può recedere in qualsiasi momento con comunicazione scritta. Il primo acconto non è rimborsabile. Se il secondo acconto non è stato pagato, il Cliente versa al Planner il 10% del compenso concordato per ciascun fornitore già prenotato, a copertura del tempo impiegato. Se il secondo acconto è stato pagato, non sarà rimborsato. Per annullamenti comunicati negli ultimi 60 giorni prima del matrimonio è dovuto l’intero corrispettivo.</p>
+
+<h2>5. Budget</h2>
+<p>Il Planner indica i budget minimi per i servizi e i fornitori necessari. Se durante la pianificazione il Cliente riduce il budget, il Planner può interrompere l’assistenza qualora ritenga che le nuove condizioni non consentano di soddisfare le aspettative e le richieste del Cliente. Le Parti possono concordare la risoluzione del Contratto secondo le condizioni di pagamento e rimborso sopra previste.</p>
+
+<h2>6. Piano alternativo</h2>
+<p>In caso di maltempo, il Planner richiede spazi coperti o interni adeguati ai diversi momenti del matrimonio. Se la location non dispone di spazi sufficienti, il Cliente dovrà noleggiare tende o tensostrutture. Se il Cliente decide di non noleggiarle, il Planner non risponde degli eventuali problemi o inconvenienti.</p>
+<p>Prima del matrimonio il Planner concorda con il Cliente gli spazi da usare in caso di pioggia o vento forte. La decisione definitiva spetta al Planner la mattina del matrimonio, in base alle previsioni meteo.</p>
+
+<h2>7. Obblighi del Cliente</h2>
+<ul>
+    <li>Rispondere alle email del Planner entro un termine ragionevole, preferibilmente entro 7 giorni.</li>
+    <li>Non contattare direttamente i fornitori, salvo diverso accordo con il Planner.</li>
+    <li>Fornire pasti e acqua al Planner e ai suoi assistenti durante gli eventi.</li>
+</ul>
+
+<h2>8. Limitazione di responsabilità del Planner</h2>
+<p>Il Planner si impegna a individuare fornitori e prestatori di servizi affidabili, ma non ne garantisce le prestazioni o i prodotti e non ne risponde. In caso di problemi o inconvenienti si adopererà per trovare una soluzione. Il Planner non ha accordi di esclusiva con singoli fornitori. Il Cliente può proporne altri, la cui conferma è soggetta alla valutazione del Planner.</p>
+<p>Se il Cliente cambia la data del matrimonio, il Planner farà il possibile per adattarsi alla nuova data, ma ne può garantire la disponibilità soltanto per la data indicata nel Contratto.</p>
+
+<h2>9. Impedimento del Planner</h2>
+<p>Se per grave malattia, lutto o altra ragione grave il Planner non può essere presente il giorno del matrimonio, deve fornire un sostituto idoneo. In caso di temporanea impossibilità a rispondere alle email, partecipare a incontri o proseguire l’organizzazione, uno degli assistenti lo sostituirà per il tempo necessario.</p>
+
+<h2>10. Controversie e spese legali</h2>
+<p>In caso di controversia relativa al Contratto che le Parti non riescano a risolvere amichevolmente, le Parti concordano di ricorrere alla mediazione di un terzo. È competente il Tribunale di Firenze, Italia.</p>
+
+<h2>11. Efficacia vincolante</h2>
+<p>Il Contratto è vincolante tra le Parti e può essere concluso ed è vincolante sia negli Stati Uniti sia in Europa. Ciascuna Parte dichiara di avere il potere di sottoscriverlo.</p>
+
+<h2>12. Legge applicabile e giurisdizione</h2>
+<p>Le Parti convengono che il Contratto sia regolato dalla legge italiana, essendo l’Italia il Paese in cui si svolgerà il matrimonio.</p>
+
+<h2>13. Accordo integrale</h2>
+<p>Il Contratto costituisce l’intero accordo tra le Parti. Eventuali modifiche, aggiunte o altre variazioni devono risultare da un atto scritto sottoscritto da entrambe le Parti.</p>
+
+<h2>Firme</h2>
+<p>Le Parti accettano i termini del Contratto sottoscrivendolo come segue.</p>
+<p><strong>Cliente</strong><br>Firma: _________________________________<br>Nome: {{ couple_name }}<br>Data: {{ contract_sent_at }}</p>
+<p><strong>Planner</strong><br>Firma: _________________________________<br>Nome: {{ company-representative }}<br>Data: {{ contract_sent_at }}</p>
+<p>Ai sensi degli articoli 1341 e 1342 del Codice civile italiano, il Cliente approva espressamente le clausole 2.2, 3, 4, 5, 6, 7, 9 e 10. Il Contratto non è valido senza la seguente approvazione scritta del Cliente.</p>
+<p><strong>Cliente</strong><br>Firma: _________________________________<br>Nome: {{ couple_name }}<br>Data: {{ contract_sent_at }}</p>
+
+<h2>Privacy</h2>
+<p>Il Planner informa il Cliente che il Regolamento europeo 2016/679 disciplina la protezione delle persone fisiche con riguardo al trattamento dei dati personali e la libera circolazione di tali dati. Il trattamento avverrà secondo i principi di correttezza, liceità e trasparenza e nel rispetto della riservatezza e dei diritti dell’interessato.</p>
+<p>Il Cliente acconsente al trattamento dei dati forniti secondo il decreto legislativo italiano 196 del 30 giugno 2003, che garantisce un elevato livello di protezione dei dati personali.</p>
+<ol>
+    <li><strong>Finalità e modalità del trattamento.</strong> I dati saranno trattati esclusivamente per adempiere agli obblighi del Contratto, inclusi contabilità, incassi, pagamenti e adempimenti civili, fiscali, normativi ed europei.</li>
+    <li><strong>Natura del conferimento e conseguenze del mancato conferimento.</strong> Il conferimento è necessario per adempiere agli obblighi del Contratto e di legge.</li>
+    <li><strong>Comunicazione e diffusione.</strong> I dati possono essere comunicati, quando necessario per l’esecuzione del Contratto, a professionisti legali, amministrativi, fiscali e contabili, a banche, società di factoring o recupero crediti, collaboratori e personale specificamente autorizzato. I dati non saranno diffusi.</li>
+    <li><strong>Conservazione dei dati.</strong> I dati saranno conservati per il tempo necessario a prestare i servizi, salvo tempi più lunghi previsti dalla legge o necessari per controversie o verifiche giudiziarie. Poi saranno distrutti in modo sicuro o resi permanentemente non identificabili.</li>
+</ol>
+<p><strong>Cliente</strong><br>Firma: _________________________________<br>Nome: {{ couple_name }}<br>Data: {{ contract_sent_at }}</p>
+
+<h2>Liberatoria per foto e video</h2>
+<p>Autorizzo {{ company-display-name }} a utilizzare pubblicamente le fotografie e i video professionali del mio matrimonio per promuovere la sua attività. Saranno principalmente utilizzate immagini degli allestimenti della cerimonia e del ricevimento, dei tavoli e dei dettagli, e soltanto alcune immagini della coppia, del seguito degli sposi e degli ospiti.</p>
+<p>Comprendo che tali immagini possono comparire in pubblicazioni a stampa, brochure, presentazioni e materiali online, su siti web e social media. Non sono dovuti diritti o altri compensi per tale utilizzo.</p>
+<p>Le immagini saranno conservate in un luogo sicuro e consultabili soltanto da personale autorizzato. Saranno tenute finché pertinenti e successivamente distrutte o archiviate.</p>
+<p>Firma: _________________________________<br>Nome: {{ couple_name }}<br>Data: {{ contract_sent_at }}</p>

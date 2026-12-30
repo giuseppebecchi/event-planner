@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\LeadResource\Pages;
 
 use App\Filament\Resources\LeadResource;
+use App\Filament\Resources\LeadResource\Pages\Concerns\TranslatesLeadBreadcrumb;
 use App\Models\LeadFollowUp;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class ManageLeadFollowUps extends ManageRelatedRecords
 {
+    use TranslatesLeadBreadcrumb;
+
     protected static string $resource = LeadResource::class;
 
     protected static string $relationship = 'followUps';
@@ -32,26 +35,26 @@ class ManageLeadFollowUps extends ManageRelatedRecords
                 ->required()
                 ->maxLength(255),
             Components\Select::make('follow_up_type')
-                ->label('Type')
-                ->options(LeadFollowUp::TYPE_OPTIONS)
+                ->label(__('Type'))
+                ->options(array_map('__', LeadFollowUp::TYPE_OPTIONS))
                 ->default('generic')
                 ->required(),
             Components\Select::make('status')
-                ->options(LeadFollowUp::STATUS_OPTIONS)
+                ->options(array_map('__', LeadFollowUp::STATUS_OPTIONS))
                 ->default('pending')
                 ->required(),
             Components\Select::make('priority')
-                ->options(LeadFollowUp::PRIORITY_OPTIONS)
+                ->options(array_map('__', LeadFollowUp::PRIORITY_OPTIONS))
                 ->default('normal')
                 ->required(),
             Components\DateTimePicker::make('due_at')
-                ->label('Due at'),
+                ->label(__('Due at')),
             Components\DateTimePicker::make('remind_at')
-                ->label('Remind at'),
+                ->label(__('Remind at')),
             Components\DateTimePicker::make('completed_at')
-                ->label('Completed at'),
+                ->label(__('Completed at')),
             Components\Select::make('outcome')
-                ->options(LeadFollowUp::OUTCOME_OPTIONS),
+                ->options(array_map('__', LeadFollowUp::OUTCOME_OPTIONS)),
             Components\Textarea::make('notes')
                 ->rows(5)
                 ->columnSpanFull(),
@@ -69,14 +72,14 @@ class ManageLeadFollowUps extends ManageRelatedRecords
                     ->searchable()
                     ->wrap(),
                 TextColumn::make('follow_up_type')
-                    ->label('Type')
+                    ->label(__('Type'))
                     ->badge(),
                 TextColumn::make('status')
                     ->badge(),
                 TextColumn::make('priority')
                     ->badge(),
                 TextColumn::make('due_at')
-                    ->label('Due')
+                    ->label(__('Due'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
                 TextColumn::make('outcome')

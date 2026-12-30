@@ -2,9 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\HidesAmountsFromCollaborators;
+use App\Support\ActiveOrganization;
 use App\Support\ChecklistTiming;
+use App\Support\CompanyProfile;
+use App\Support\Language;
+use App\Support\ProjectCapacityExceeded;
 use App\Support\SideEventBudget;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,15 +24,23 @@ use Illuminate\Support\Str;
 
 class Project extends Model
 {
+    use HidesAmountsFromCollaborators;
+    use BelongsToOrganization {
+        newQueryForRestoration as private organizationRestorationQuery;
+    }
     use SoftDeletes;
 
     protected bool $shouldInitializeDefaultTimeline = false;
+
+    private ?OrganizationSubscription $trialToAssign = null;
 
     public const STATUS_OPTIONS = [
         'proposal' => 'Proposal',
         'confirmed' => 'Confirmed',
         'completed' => 'Completed',
     ];
+
+    public const ACTIVE_STATUSES = ['proposal', 'confirmed'];
 
     public const TIME_FORMAT_OPTIONS = [
         '12h' => '12h',
@@ -49,6 +64,10 @@ class Project extends Model
         'Cake cutting',
         'First dance',
         'Party',
+    ];
+
+    private const RESTRICTED_AMOUNT_FIELDS = [
+        'budget_amount',
     ];
 
     protected $fillable = [
@@ -128,11 +147,32 @@ class Project extends Model
         return array_key_exists((string) $value, self::TIME_FORMAT_OPTIONS) ? (string) $value : '12h';
     }
 
+    public function save(array $options = [])
+    {
+        return ! $this->exists || $this->needsProjectSlot()
+            ? $this->getConnection()->transaction(fn () => parent::save($options))
+            : parent::save($options);
+    }
+
     protected static function booted(): void
     {
+        static::addGlobalScope('trialProject', function (Builder $query): void {
+            $organization = app(ActiveOrganization::class)->organization;
+            if ($organization === null || auth()->user()?->isSuperAdmin()) {
+                return;
+            }
+
+            $trial = $organization->governingTrial();
+            if ($trial !== null) {
+                $query->whereKey($trial->status() === 'Active' ? ($trial->trial_project_id ?? 0) : 0);
+            }
+        });
+
         static::creating(function (Project $project): void {
+            $project->preferred_language ??= $project->lead?->materialLanguage()->value ?? Language::English->value;
+
             if (! $project->event_type_id) {
-                $project->event_type_id = EventType::weddingId();
+                $project->event_type_id = EventType::weddingId($project->organization_id);
             }
 
             if (blank($project->alias)) {
@@ -151,11 +191,20 @@ class Project extends Model
         });
 
         static::saving(function (Project $project): void {
+            if (! $project->exists || $project->needsProjectSlot()) {
+                $project->ensureProjectSlot();
+            }
+
             $project->normalizeEventDates();
             $project->shouldInitializeDefaultTimeline = blank($project->getOriginal('event_date')) && filled($project->event_date);
         });
 
         static::created(function (Project $project): void {
+            if ($project->trialToAssign !== null) {
+                $project->trialToAssign->update(['trial_project_id' => $project->getKey()]);
+                $project->trialToAssign = null;
+                app(ActiveOrganization::class)->organization?->unsetRelation('activeSubscription');
+            }
             $project->syncChecklistOptionsFromTemplates();
             $project->syncStrategicInfosFromTemplates();
         });
@@ -173,6 +222,85 @@ class Project extends Model
                 $project->initializeDefaultTimelineForEventDate();
             }
         });
+    }
+
+    public function materialLanguage(): Language
+    {
+        return Language::resolve($this->preferred_language);
+    }
+
+    public function newQueryForRestoration($ids)
+    {
+        return $this->organizationRestorationQuery($ids)->withGlobalScope('trialProject', static::getGlobalScope('trialProject'));
+    }
+
+    public function hasLocalizedRsvpInvitation(): bool
+    {
+        return Language::resolve($this->rsvp_invitation_language) === $this->materialLanguage();
+    }
+
+    private function needsProjectSlot(): bool
+    {
+        return ! $this->trashed()
+            && in_array($this->status ?? 'proposal', self::ACTIVE_STATUSES, true)
+            && (! $this->exists
+                || $this->getRawOriginal('deleted_at') !== null
+                || ! in_array($this->getRawOriginal('status') ?? 'proposal', self::ACTIVE_STATUSES, true));
+    }
+
+    private function ensureProjectSlot(): void
+    {
+        $this->trialToAssign = null;
+        $organization = Organization::query()->lockForUpdate()->findOrFail($this->organization_id);
+        $today = today()->toDateString();
+        $subscriptions = $organization->subscriptions();
+        $subscription = (clone $subscriptions)
+            ->active($today)
+            ->with('plan')
+            ->lockForUpdate()->first();
+
+        if (! $subscription) {
+            if ($subscriptions->where('starts_on', '<=', $today)
+                ->when(! $this->needsProjectSlot(), fn ($query) => $query->where('billing_cycle', OrganizationSubscription::TRIAL))
+                ->lockForUpdate()->first(['id'])) {
+                throw new ProjectCapacityExceeded('An active paid or waived subscription is required to open a project.');
+            }
+
+            return;
+        }
+
+        if ($subscription->isTrial()) {
+            if ($subscription->trial_project_id === null && ! $this->exists) {
+                $this->trialToAssign = $subscription;
+            } elseif ($subscription->trial_project_id === null || (int) $subscription->trial_project_id !== (int) $this->getKey()) {
+                throw new ProjectCapacityExceeded(__('The trial is limited to one project.'));
+            }
+
+            return;
+        }
+
+        if (! $this->needsProjectSlot()) {
+            return;
+        }
+
+        $limit = $subscription->plan->max_active_projects;
+        if ($limit === null) {
+            return;
+        }
+
+        $activeProjects = static::withoutGlobalScopes(['organization', 'trialProject'])
+            ->where('organization_id', $organization->id)
+            ->whereIn('status', self::ACTIVE_STATUSES)
+            ->limit($limit)
+            ->lockForUpdate()->pluck('id')->count();
+
+        if ($activeProjects >= $limit) {
+            $message = $limit === 1
+                ? __('This company’s plan allows up to :limit active project.', ['limit' => $limit])
+                : __('This company’s plan allows up to :limit active projects.', ['limit' => $limit]);
+
+            throw new ProjectCapacityExceeded($message);
+        }
     }
 
     public function normalizeEventDates(): void
@@ -364,7 +492,7 @@ class Project extends Model
             ])->saveQuietly();
         }
 
-        $categories = Category::query()->get()->keyBy('id');
+        $categories = Category::query()->where('organization_id', $this->organization_id)->get()->keyBy('id');
 
         $stats = [
             'project_id' => $this->id,
@@ -569,25 +697,27 @@ class Project extends Model
 
     protected function venueBudgetCategory(): ?Category
     {
-        return Category::query()->find(Supplier::LOCATION_CATEGORY_ID)
-            ?: Category::query()
+        $categories = Category::query()->where('organization_id', $this->organization_id);
+
+        return (clone $categories)->find(Supplier::locationCategoryId())
+            ?: $categories
                 ->where(function ($query): void {
                     $query
                         ->where('label', 'Venue')
-                        ->orWhere('label_it', 'Venue');
+                        ->orWhereIn('label_it', ['Venue', 'Location']);
                 })
                 ->first();
     }
 
     protected function defaultWeddingSupplier(): ?Supplier
     {
-        $supplierId = (int) config('services.default_wedding_id');
+        $supplierId = (int) CompanyProfile::forRecord($this)->text('company-default-wedding-supplier');
 
         if ($supplierId <= 0) {
             return null;
         }
 
-        return Supplier::query()->find($supplierId);
+        return Supplier::query()->where('organization_id', $this->organization_id)->find($supplierId);
     }
 
     protected function weddingPlannerCategoryId(Collection $categories): ?int
@@ -670,7 +800,7 @@ class Project extends Model
             ->where('proposal_status', CategoryBudgetSupplier::STATUS_CONFIRMED)
             ->where(function ($query): void {
                 $query
-                    ->where('category_id', Supplier::LOCATION_CATEGORY_ID)
+                    ->where('category_id', Supplier::locationCategoryId())
                     ->orWhereHas('category', function ($categoryQuery): void {
                         $categoryQuery
                             ->where('label_it', 'Location')
@@ -757,6 +887,7 @@ class Project extends Model
         }
 
         StrategicInfo::query()
+            ->where('organization_id', $this->organization_id)
             ->orderBy('order')
             ->orderBy('title')
             ->each(function (StrategicInfo $definition): void {
@@ -968,7 +1099,8 @@ class Project extends Model
 
         $categoryBudgets = $this->categoryBudgets->keyBy('category_id');
 
-        foreach (Checklist::query()->with('category')->orderBy('title')->get() as $checklist) {
+        $checklists = Checklist::query()->where('organization_id', $this->organization_id)->with('category')->orderBy('title')->get();
+        foreach ($checklists as $checklist) {
             foreach (array_values($checklist->options ?? []) as $index => $option) {
                 $order = max(1, (int) ($option['order'] ?? ($index + 1)));
                 $isDefault = (bool) ($option['default'] ?? false);

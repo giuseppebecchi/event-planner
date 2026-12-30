@@ -291,33 +291,33 @@
     <div class="lead-budget-layout">
         <div>
             <div>
-                <p class="lead-budget-eyebrow">Lead budget</p>
+                <p class="lead-budget-eyebrow">{{ __('Lead budget') }}</p>
                 <div class="lead-budget-copy">
-                    On the left you can manage the estimated supplier budget by category. On the right you can define the planning fee, extra services, and custom special packages for the wedding planner.
+                    {{ __('On the left you can manage the estimated supplier budget by category. On the right you can define the planning fee, extra services, and custom special packages for the wedding planner.') }}
                 </div>
             </div>
         </div>
 
         <section class="lead-budget-recap">
             <div class="lead-budget-recap-intro">
-                <p class="lead-budget-eyebrow">Total recap</p>
-                <h3 class="lead-budget-recap-title">Budget total summary</h3>
+                <p class="lead-budget-eyebrow">{{ __('Total recap') }}</p>
+                <h3 class="lead-budget-recap-title">{{ __('Budget total summary') }}</h3>
                 <p class="lead-budget-recap-copy">
-                    Includes vendor budget, wedding planner fee, and extra services or special packages selected with Add to budget.
+                    {{ __('Includes vendor budget, wedding planner fee, and extra services or special packages selected with Add to budget.') }}
                 </p>
             </div>
             <div class="lead-budget-recap-card">
-                <p class="lead-budget-recap-label">{{ $sideEvents !== [] ? 'Total estimated cost' : 'Total budget' }}</p>
+                <p class="lead-budget-recap-label">{{ $sideEvents !== [] ? __('Total estimated cost') : 'Total budget' }}</p>
                 <p class="lead-budget-recap-value">EUR {{ number_format($budgetTotals['grand_total'], 2, ',', '.') }}</p>
             </div>
             <div class="lead-budget-recap-card">
-                <p class="lead-budget-recap-label">Client budget</p>
+                <p class="lead-budget-recap-label">{{ __('Client budget') }}</p>
                 <p class="lead-budget-recap-value">
                     {{ $budgetTotals['client_budget'] !== null ? 'EUR ' . number_format($budgetTotals['client_budget'], 2, ',', '.') : '-' }}
                 </p>
             </div>
             <div class="lead-budget-recap-card">
-                <p class="lead-budget-recap-label">{{ $sideEvents !== [] ? 'Difference on included budget' : 'Difference' }}</p>
+                <p class="lead-budget-recap-label">{{ $sideEvents !== [] ? __('Difference on included budget') : __('Difference') }}</p>
                 <p class="lead-budget-recap-value {{ $budgetDifference !== null ? ($budgetDifference > 0 ? 'is-negative' : ($budgetDifference < 0 ? 'is-positive' : '')) : '' }}">
                     @if ($budgetDifference === null)
                         -
@@ -329,28 +329,28 @@
             <div class="lead-budget-breakdown">
                 @if ($sideEvents !== [])
                     <div class="lead-budget-breakdown-item">
-                        <p class="lead-budget-breakdown-label">Included in budget</p>
+                        <p class="lead-budget-breakdown-label">{{ __('Included in budget') }}</p>
                         <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['included_total'], 2, ',', '.') }}</p>
                     </div>
                     <div class="lead-budget-breakdown-item">
-                        <p class="lead-budget-breakdown-label">Outside budget</p>
+                        <p class="lead-budget-breakdown-label">{{ __('Outside budget') }}</p>
                         <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['outside_total'], 2, ',', '.') }}</p>
                     </div>
                 @endif
                 <div class="lead-budget-breakdown-item">
-                    <p class="lead-budget-breakdown-label">Vendor budget</p>
+                    <p class="lead-budget-breakdown-label">{{ __('Vendor budget') }}</p>
                     <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['vendors_total'], 2, ',', '.') }}</p>
                 </div>
                 <div class="lead-budget-breakdown-item">
-                    <p class="lead-budget-breakdown-label">Wedding planner</p>
+                    <p class="lead-budget-breakdown-label">{{ __('Wedding planner') }}</p>
                     <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['wedding_planner_total'], 2, ',', '.') }}</p>
                 </div>
                 <div class="lead-budget-breakdown-item">
-                    <p class="lead-budget-breakdown-label">Extra services</p>
+                    <p class="lead-budget-breakdown-label">{{ __('Extra services') }}</p>
                     <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['extra_services_total'], 2, ',', '.') }}</p>
                 </div>
                 <div class="lead-budget-breakdown-item">
-                    <p class="lead-budget-breakdown-label">Special packages</p>
+                    <p class="lead-budget-breakdown-label">{{ __('Special packages') }}</p>
                     <p class="lead-budget-breakdown-value">EUR {{ number_format($budgetTotals['special_packages_total'], 2, ',', '.') }}</p>
                 </div>
             </div>
@@ -358,18 +358,18 @@
 
         <form wire:submit="save">
             <div class="lead-budget-panel" style="margin-bottom: 16px;">
-                <h3 class="lead-budget-panel-title">Welcome and farewell estimates</h3>
-                <p class="lead-budget-copy">Add one estimate per event for costs that are not already included in the vendor budget or planning fees below. Budget inclusion is set on the lead.</p>
+                <h3 class="lead-budget-panel-title">{{ __('Welcome and farewell estimates') }}</h3>
+                <p class="lead-budget-copy">{{ __('Add one estimate per event for costs that are not already included in the vendor budget or planning fees below. Budget inclusion is set on the lead.') }}</p>
                 <table class="lead-budget-table">
-                    <thead><tr><th>Event</th><th>Budget treatment</th><th>Estimate (EUR)</th></tr></thead>
+                    <thead><tr><th>{{ __('Event') }}</th><th>{{ __('Budget treatment') }}</th><th>Estimate (EUR)</th></tr></thead>
                     <tbody>
                         @foreach ($sideEventLabels as $field => $label)
                             <tr>
                                 <td><label for="{{ $field }}">{{ $label }}</label></td>
-                                <td>{{ ($sideEvents[$field]['included'] ?? false) ? 'Included in budget' : (isset($sideEvents[$field]) ? 'Outside budget' : 'Outside budget if estimated') }}</td>
+                                <td>{{ ($sideEvents[$field]['included'] ?? false) ? __('Included in budget') : (isset($sideEvents[$field]) ? __('Outside budget') : 'Outside budget if estimated') }}</td>
                                 <td>
                                     <input id="{{ $field }}" class="lead-budget-input" type="number" min="0" max="9999999999.99" step="0.01"
-                                        placeholder="Optional" wire:model.live.debounce.500ms="data.{{ $field }}">
+                                        placeholder="{{ __('Optional') }}" wire:model.live.debounce.500ms="data.{{ $field }}">
                                     @error('data.' . $field)<p class="text-sm text-danger-600" role="alert">{{ $message }}</p>@enderror
                                 </td>
                             </tr>
@@ -379,7 +379,7 @@
             </div>
             <div class="lead-budget-columns">
                 <div class="lead-budget-panel">
-                    <h3 class="lead-budget-panel-title">Vendor budget</h3>
+                    <h3 class="lead-budget-panel-title">{{ __('Vendor budget') }}</h3>
 
                     <table class="lead-budget-table">
                         <colgroup>
@@ -389,9 +389,9 @@
                         </colgroup>
                         <thead>
                             <tr>
-                                <th>Label</th>
-                                <th>Notes</th>
-                                <th>Amount</th>
+                                <th>{{ __('Label') }}</th>
+                                <th>{{ __('Notes') }}</th>
+                                <th>{{ __('Amount') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -402,7 +402,7 @@
                                         <input class="lead-budget-input" type="text" wire:model="data.budget_vendors.{{ $index }}.label">
                                     </td>
                                     <td>
-                                        <input class="lead-budget-input" type="text" placeholder="notes" wire:model="data.budget_vendors.{{ $index }}.notes">
+                                        <input class="lead-budget-input" type="text" placeholder="{{ __('notes') }}" wire:model="data.budget_vendors.{{ $index }}.notes">
                                     </td>
                                     <td>
                                         <input class="lead-budget-input" type="text" wire:model.live.debounce.500ms="data.budget_vendors.{{ $index }}.amount">
@@ -415,7 +415,7 @@
 
                 <div>
                     <div class="lead-budget-panel">
-                        <h3 class="lead-budget-panel-title">Wedding planner</h3>
+                        <h3 class="lead-budget-panel-title">{{ __('Wedding planner') }}</h3>
                         <table class="lead-budget-table">
                             <colgroup>
                                 <col style="width: 76%">
@@ -423,8 +423,8 @@
                             </colgroup>
                             <thead>
                                 <tr>
-                                    <th>Label</th>
-                                    <th>Amount</th>
+                                    <th>{{ __('Label') }}</th>
+                                    <th>{{ __('Amount') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -439,7 +439,7 @@
                     </div>
 
                     <div class="lead-budget-panel">
-                        <h3 class="lead-budget-panel-title">Wedding planner extra services</h3>
+                        <h3 class="lead-budget-panel-title">{{ __('Wedding planner extra services') }}</h3>
                         <table class="lead-budget-table">
                             <colgroup>
                                 <col style="width: 58%">
@@ -448,9 +448,9 @@
                             </colgroup>
                             <thead>
                                 <tr>
-                                    <th>Label</th>
-                                    <th>Add to budget</th>
-                                    <th>Amount</th>
+                                    <th>{{ __('Label') }}</th>
+                                    <th>{{ __('Add to budget') }}</th>
+                                    <th>{{ __('Amount') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -460,7 +460,7 @@
                                         <td class="lead-budget-checkbox-cell">
                                             <label class="lead-budget-checkbox-label">
                                                 <input class="lead-budget-checkbox" type="checkbox" wire:model.live="data.budget_wedding_planner_extra_services.{{ $index }}.add_to_budget">
-                                                <span>Selected</span>
+                                                <span>{{ __('Selected') }}</span>
                                             </label>
                                         </td>
                                         <td><input class="lead-budget-input" type="text" wire:model.live.debounce.500ms="data.budget_wedding_planner_extra_services.{{ $index }}.amount"></td>
@@ -471,7 +471,7 @@
                     </div>
 
                     <div class="lead-budget-panel">
-                        <h3 class="lead-budget-panel-title">Wedding planner special packages</h3>
+                        <h3 class="lead-budget-panel-title">{{ __('Wedding planner special packages') }}</h3>
                         <table class="lead-budget-table">
                             <colgroup>
                                 <col style="width: 58%">
@@ -480,9 +480,9 @@
                             </colgroup>
                             <thead>
                                 <tr>
-                                    <th>Label</th>
-                                    <th>Add to budget</th>
-                                    <th>Amount</th>
+                                    <th>{{ __('Label') }}</th>
+                                    <th>{{ __('Add to budget') }}</th>
+                                    <th>{{ __('Amount') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -490,12 +490,12 @@
                                     <tr>
                                         <td>
                                             <textarea class="lead-budget-textarea" wire:model="data.budget_wedding_planner_special_packages.{{ $index }}.label"></textarea>
-                                            <button class="lead-budget-remove" type="button" wire:click="removeSpecialPackage({{ $index }})">Remove row</button>
+                                            <button class="lead-budget-remove" type="button" wire:click="removeSpecialPackage({{ $index }})">{{ __('Remove row') }}</button>
                                         </td>
                                         <td class="lead-budget-checkbox-cell">
                                             <label class="lead-budget-checkbox-label">
                                                 <input class="lead-budget-checkbox" type="checkbox" wire:model.live="data.budget_wedding_planner_special_packages.{{ $index }}.add_to_budget">
-                                                <span>Selected</span>
+                                                <span>{{ __('Selected') }}</span>
                                             </label>
                                         </td>
                                         <td><input class="lead-budget-input" type="text" wire:model.live.debounce.500ms="data.budget_wedding_planner_special_packages.{{ $index }}.amount"></td>
@@ -505,7 +505,7 @@
                         </table>
 
                         <div class="lead-budget-actions">
-                            <button class="lead-budget-add-row" type="button" wire:click="addSpecialPackage">Add row</button>
+                            <button class="lead-budget-add-row" type="button" wire:click="addSpecialPackage">{{ __('Add row') }}</button>
                         </div>
                     </div>
                 </div>
@@ -513,7 +513,7 @@
 
             <div class="lead-budget-submit">
                 <x-filament::button type="submit" size="lg">
-                    Save budget
+                    {{ __('Save budget') }}
                 </x-filament::button>
             </div>
         </form>

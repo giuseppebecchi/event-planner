@@ -754,24 +754,23 @@
 
         <section class="wm-budget-summary">
             <article class="wm-event-card wm-budget-hero">
-                <p class="wm-budget-kicker">Budget recap</p>
+                <p class="wm-budget-kicker">{{ __('Budget recap') }}</p>
                 <h3 class="wm-budget-total">EUR {{ number_format($budgetSummary['estimated_total'], 2, ',', '.') }}</h3>
                 <p class="wm-budget-hero-text">
-                    Track each service category from the initial estimate to the working comparison and the final accepted quote.
-                    Categories with an accepted proposal are highlighted in green.
+                    {{ __('Track each service category from the initial estimate to the working comparison and the final accepted quote. Categories with an accepted proposal are highlighted in green.') }}
                 </p>
 
                 <div class="wm-budget-hero-grid">
                     <div class="wm-budget-mini">
-                        <p class="wm-budget-mini-label">Confirmed categories</p>
+                        <p class="wm-budget-mini-label">{{ __('Confirmed categories') }}</p>
                         <p class="wm-budget-mini-value">{{ $budgetSummary['confirmed_count'] }} / {{ $budgetSummary['categories_count'] }}</p>
                     </div>
                     <div class="wm-budget-mini">
-                        <p class="wm-budget-mini-label">Under evaluation</p>
+                        <p class="wm-budget-mini-label">{{ __('Under evaluation') }}</p>
                         <p class="wm-budget-mini-value">{{ $budgetSummary['in_evaluation_count'] }}</p>
                     </div>
                     <div class="wm-budget-mini">
-                        <p class="wm-budget-mini-label">Completion</p>
+                        <p class="wm-budget-mini-label">{{ __('Completion') }}</p>
                         <p class="wm-budget-mini-value">{{ $budgetSummary['completion'] }}%</p>
                     </div>
                 </div>
@@ -779,27 +778,27 @@
 
             <aside class="wm-event-card wm-budget-sidebar-card">
                 <div class="wm-budget-sidebar-title">
-                    <h3 class="wm-budget-sidebar-heading">Totals</h3>
-                    <span class="wm-budget-table-note">Live recap</span>
+                    <h3 class="wm-budget-sidebar-heading">{{ __('Totals') }}</h3>
+                    <span class="wm-budget-table-note">{{ __('Live recap') }}</span>
                 </div>
 
                 <div class="wm-budget-sidebar-grid">
                     <div class="wm-budget-mini">
-                        <p class="wm-budget-mini-label">Couple Budget</p>
+                        <p class="wm-budget-mini-label">{{ __('Couple Budget') }}</p>
                         <p class="wm-budget-mini-value">
                             {{ $budgetSummary['couple_budget'] !== null ? 'EUR ' . number_format($budgetSummary['couple_budget'], 2, ',', '.') : '—' }}
                         </p>
                     </div>
                     <div class="wm-budget-mini">
-                        <p class="wm-budget-mini-label">Estimated Budget</p>
+                        <p class="wm-budget-mini-label">{{ __('Estimated Budget') }}</p>
                         <p class="wm-budget-mini-value">EUR {{ number_format($budgetSummary['estimated_total'], 2, ',', '.') }}</p>
                     </div>
                     <div class="wm-budget-mini">
-                        <p class="wm-budget-mini-label">Confirmed Budget</p>
+                        <p class="wm-budget-mini-label">{{ __('Confirmed Budget') }}</p>
                         <p class="wm-budget-mini-value">EUR {{ number_format($budgetSummary['final_total'], 2, ',', '.') }}</p>
                     </div>
                     <div class="wm-budget-mini">
-                        <p class="wm-budget-mini-label">Working Budget</p>
+                        <p class="wm-budget-mini-label">{{ __('Working Budget') }}</p>
                         <p class="wm-budget-mini-value">EUR {{ number_format($budgetSummary['comparison_total'], 2, ',', '.') }}</p>
                     </div>
                 </div>
@@ -814,12 +813,12 @@
                 @if ($sideEvents !== [])
                     <div class="wm-budget-days">
                         <div class="wm-budget-days-heading">
-                            <h4 class="wm-budget-days-title">Welcome and farewell</h4>
-                            <span class="wm-budget-table-note">Estimates from the lead</span>
+                            <h4 class="wm-budget-days-title">{{ __('Welcome and farewell') }}</h4>
+                            <span class="wm-budget-table-note">{{ __('Estimates from the lead') }}</span>
                         </div>
                         @foreach ($sideEvents as $event)
                             <article class="wm-budget-day">
-                                <p class="wm-budget-day-label">{{ $event['label'] }}<br><small>{{ $event['included'] ? 'Included in budget' : 'Outside budget' }}</small></p>
+                                <p class="wm-budget-day-label">{{ $event['label'] }}<br><small>{{ $event['included'] ? __('Included in budget') : __('Outside budget') }}</small></p>
                                 <p class="wm-budget-day-total">{{ $event['amount'] !== null ? 'EUR ' . number_format($event['amount'], 2, ',', '.') : 'To be estimated' }}</p>
                             </article>
                         @endforeach
@@ -829,8 +828,8 @@
                 @if ($isMultiDayEvent && ($budgetDayBreakdown->isNotEmpty() || $wholeEventCost > 0))
                     <div class="wm-budget-days">
                         <div class="wm-budget-days-heading">
-                            <h4 class="wm-budget-days-title">Budget by event day</h4>
-                            <span class="wm-budget-table-note">Allocated quotes</span>
+                            <h4 class="wm-budget-days-title">{{ __('Budget by event day') }}</h4>
+                            <span class="wm-budget-table-note">{{ __('Allocated quotes') }}</span>
                         </div>
 
                         @foreach ($budgetDayBreakdown as $day)
@@ -849,8 +848,8 @@
 
                 @if ($budgetSummary['venue_excluded'])
                     <div class="wm-budget-venue-note">
-                        <strong>Venue extra budget</strong>
-                        <span>The summary calculations exclude the venue: the location cost is not included in the couple budget.</span>
+                        <strong>{{ __('Venue extra budget') }}</strong>
+                        <span>{{ __('The summary calculations exclude the venue: the location cost is not included in the couple budget.') }}</span>
                     </div>
                 @endif
             </aside>
@@ -860,30 +859,30 @@
             <article class="wm-event-card wm-budget-table-card">
                 <div class="wm-budget-table-header">
                     <div class="wm-budget-table-heading">
-                        <h3 class="wm-budget-table-title">Service categories</h3>
-                        <span class="wm-budget-table-note">{{ $budgetSummary['all_categories_count'] }} categories</span>
+                        <h3 class="wm-budget-table-title">{{ __('Service categories') }}</h3>
+                        <span class="wm-budget-table-note">{{ trans_choice(':count category|:count categories', (int) ($budgetSummary['all_categories_count'])) }}</span>
                     </div>
 
                     @if (! $isCustomer && $this->hasAvailableServiceCategories())
                         <button type="button" class="wm-budget-action wm-budget-add-category" wire:click="mountAction('addServiceCategory')">
-                            Add Service Category
+                            {{ __('Add Service Category') }}
                         </button>
                     @endif
                 </div>
 
                 @if ($budgetRows->isEmpty())
-                    <div class="wm-budget-empty">No category budgets found for this event yet.</div>
+                    <div class="wm-budget-empty">{{ __('No category budgets found for this event yet.') }}</div>
                 @else
                     <div class="wm-budget-table-wrap">
                         <table class="wm-budget-table">
                             <thead>
                                 <tr>
-                                    <th>Category</th>
-                                    <th>Estimate Budget</th>
-                                    <th>Confirmed Quote</th>
-                                    <th>Difference</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
+                                    <th>{{ __('Category') }}</th>
+                                    <th>{{ __('Estimate Budget') }}</th>
+                                    <th>{{ __('Confirmed Quote') }}</th>
+                                    <th>{{ __('Difference') }}</th>
+                                    <th>{{ __('Status') }}</th>
+                                    <th>{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -911,14 +910,14 @@
                                                             wire:model="editingCategoryLabel"
                                                             wire:keydown.enter.prevent="saveCategoryLabel({{ $budget->id }})"
                                                             wire:keydown.escape.prevent="cancelEditingCategoryLabel"
-                                                            aria-label="Category label"
+                                                            aria-label="{{ __('Category label') }}"
                                                             maxlength="255"
                                                             autofocus
                                                         >
-                                                        <button type="button" wire:click="saveCategoryLabel({{ $budget->id }})" title="Save label" aria-label="Save label">
+                                                        <button type="button" wire:click="saveCategoryLabel({{ $budget->id }})" title="{{ __('Save label') }}" aria-label="{{ __('Save label') }}">
                                                             <x-heroicon-o-check />
                                                         </button>
-                                                        <button type="button" wire:click="cancelEditingCategoryLabel" title="Cancel" aria-label="Cancel">
+                                                        <button type="button" wire:click="cancelEditingCategoryLabel" title="{{ __('Cancel') }}" aria-label="{{ __('Cancel') }}">
                                                             <x-heroicon-o-x-mark />
                                                         </button>
                                                     </div>
@@ -931,8 +930,8 @@
                                                             type="button"
                                                             class="wm-budget-category-label-trigger"
                                                             wire:click="startEditingCategoryLabel({{ $budget->id }})"
-                                                            title="Edit category label"
-                                                            aria-label="Edit {{ $budget->displayLabel() }} category label"
+                                                            title="{{ __('Edit category label') }}"
+                                                            aria-label="{{ __('Edit :category category label', ['category' => $budget->displayLabel()]) }}"
                                                         >
                                                             <span>{{ $budget->displayLabel() }}</span>
                                                             <x-heroicon-o-pencil-square />
@@ -943,7 +942,7 @@
                                                 @endif
                                                 @if ($isVenueExtraBudget)
                                                     <span class="wm-budget-category-meta">
-                                                        Extra budget: the venue cost is not included in the couple budget.
+                                                        {{ __('Extra budget: the venue cost is not included in the couple budget.') }}
                                                     </span>
                                                 @endif
                                                 <span class="wm-budget-category-meta">
@@ -961,8 +960,8 @@
                                                     type="button"
                                                     class="wm-budget-action-icon"
                                                     wire:click="mountAction('editBudgetCategory', { budget: {{ $budget->id }} })"
-                                                    title="Edit budget"
-                                                    aria-label="Edit budget"
+                                                    title="{{ __('Edit budget') }}"
+                                                    aria-label="{{ __('Edit budget') }}"
                                                 >
                                                     <x-heroicon-o-pencil-square />
                                                 </button>
@@ -980,7 +979,7 @@
                                         </td>
                                         <td>
                                             <span class="wm-budget-status {{ $statusClass }}">
-                                                {{ \App\Models\CategoryBudget::STATUS_OPTIONS[$budget->budget_status] ?? $budget->budget_status }}
+                                                {{ __(\App\Models\CategoryBudget::STATUS_OPTIONS[$budget->budget_status] ?? $budget->budget_status) }}
                                             </span>
                                         </td>
                                         <td>
@@ -989,7 +988,7 @@
                                                     href="{{ \App\Filament\Resources\ProjectResource::getUrl('budget-scouting', ['record' => $record, 'categoryBudget' => $budget]) }}"
                                                     class="wm-budget-action"
                                                 >
-                                                    Open details
+                                                    {{ __('Open details') }}
                                                     <x-heroicon-o-arrow-right class="wm-budget-action-inline-icon" />
                                                 </a>
                                                 @if (! $isCustomer)
@@ -997,8 +996,8 @@
                                                         type="button"
                                                         class="wm-budget-action-icon is-delete"
                                                         wire:click="mountAction('deleteBudgetCategory', { budget: {{ $budget->id }} })"
-                                                        title="{{ $budget->supplierProposals->isNotEmpty() ? 'Cannot delete an item with supplier requests or quotes' : 'Delete budget item' }}"
-                                                        aria-label="Delete {{ $budget->displayLabel() }} budget item"
+                                                        title="{{ $budget->supplierProposals->isNotEmpty() ? __('Cannot delete an item with supplier requests or quotes') : __('Delete budget item') }}"
+                                                        aria-label="{{ __('Delete :category budget item', ['category' => $budget->displayLabel()]) }}"
                                                         @disabled($budget->supplierProposals->isNotEmpty())
                                                     >
                                                         <x-heroicon-o-trash />
@@ -1014,7 +1013,7 @@
                                     $totalDifference = $budgetSummary['final_total'] - $budgetSummary['confirmed_hypothetical_total'];
                                 @endphp
                                 <tr>
-                                    <th>Totals</th>
+                                    <th>{{ __('Totals') }}</th>
                                     <th class="wm-budget-number">EUR {{ number_format($budgetSummary['confirmed_hypothetical_total'], 2, ',', '.') }}</th>
                                     <th class="wm-budget-number">EUR {{ number_format($budgetSummary['final_total'], 2, ',', '.') }}</th>
                                     <th class="wm-budget-number {{ $totalDifference > 0 ? 'is-negative' : ($totalDifference < 0 ? 'is-positive' : '') }}">

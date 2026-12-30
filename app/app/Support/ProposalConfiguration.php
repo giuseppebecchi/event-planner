@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Lead;
+use App\Models\Organization;
 use App\Models\ProposalTemplate;
 use App\Models\Template;
 use Illuminate\Support\Carbon;
@@ -51,29 +52,32 @@ class ProposalConfiguration
         ];
     }
 
-    public static function defaults(string $variant = 'tuscany'): array
+    public static function defaults(string $variant = 'tuscany', ?Organization $organization = null, Language $language = Language::English): array
     {
-        $images = [];
-        foreach (self::imageFields() as $key => [$page, $label, $filename]) {
-            $lakePath = 'images/proposal/lake-como/'.$filename;
-            $images[$key] = $variant === 'lake_como' && is_file(public_path($lakePath))
-                ? $lakePath : 'images/proposal/'.$filename;
-        }
+        $profile = new CompanyProfile($organization);
+        $company = $profile->settings();
+        $images = $profile->proposalImages($variant);
+        $images['logo'] = $company['logo'];
+        $images['social_block'] = $company['proposal_social_block'];
+        $contact = array_filter([$company['proposal_locality'], $company['phone'], $company['email'], $company['website']]);
+        $service = Template::localized($profile->organization->id, 'proposal-wedding-planning-service', $language)->value('content');
+        $conditions = Template::localized($profile->organization->id, 'proposal', $language)->value('content');
+        $locale = $language->value;
 
         return [
             'source_variant' => $variant,
-            'cover_title' => '<p>Fairytale<br>Italy<br>Weddings</p>',
-            'cover_subtitle' => '<p>Where dreams come true</p>',
-            'contact' => '<p>Florence, Italy<br>+39 353 4171643<br>hello@fairytaleitalyweddings.com<br>www.fairytaleitalyweddings.com</p>',
-            'prices_heading' => '<p>Our prices</p>',
-            'service_heading' => '<p>Wedding planning service</p>',
-            ...self::splitPlanningService((string) Template::where('slug', 'proposal-wedding-planning-service')->where('language', 'en')->value('content')),
-            'proposal_title' => $variant === 'lake_como' ? '<p>Wedding Lake Como</p>' : '<p>Wedding in [REGION]</p>',
+            'cover_title' => '<p>'.nl2br(e($company['proposal_cover_title'] ?: $company['display_name']), false).'</p>',
+            'cover_subtitle' => '<p>'.e(__((string) $company['proposal_tagline'], locale: $locale)).'</p>',
+            'contact' => '<p>'.implode('<br>', array_map('e', $contact)).'</p>',
+            'prices_heading' => '<p>'.__('Our prices', locale: $locale).'</p>',
+            'service_heading' => '<p>'.__('Wedding planning service', locale: $locale).'</p>',
+            ...self::splitPlanningService((string) $service),
+            'proposal_title' => '<p>'.__($variant === 'lake_como' ? 'Wedding Lake Como' : 'Wedding in [REGION]', locale: $locale).'</p>',
             'proposal_subtitle' => '<p>[DATE]</p>',
-            'extras_heading' => '<p>Extra services:</p>',
-            'vat_note' => '<p>All the prices include VAT</p>',
-            'confirmation_heading' => '<p>To proceed with the<br>confirmation</p>',
-            'conditions' => self::conditionsFromLegacy((string) Template::where('slug', 'proposal')->where('language', 'en')->value('content')),
+            'extras_heading' => '<p>'.__('Extra services:', locale: $locale).'</p>',
+            'vat_note' => '<p>'.__('All the prices include VAT', locale: $locale).'</p>',
+            'confirmation_heading' => '<p>'.__('To proceed with the<br>confirmation', locale: $locale).'</p>',
+            'conditions' => self::conditionsFromLegacy((string) $conditions),
             'conditions_format' => 'rich-text',
             'images' => $images,
         ];
@@ -93,8 +97,11 @@ class ProposalConfiguration
     /** Copy a template once. Existing drafts retain their independently saved text and photos. */
     public static function apply(Lead $lead, ProposalTemplate $template, bool $preserveDraft, ?callable $resolveText = null): void
     {
-        abort_if($lead->proposal_sent_at && ! $lead->proposal_layout, 403, 'Sent legacy proposals cannot be converted.');
+        abort_if($lead->proposal_sent_at, 403, __('This document has already been sent or received.'));
         abort_unless($template->is_active, 422, 'This proposal template is inactive.');
+        $language = Language::resolve($template->language);
+        abort_unless((int) $lead->organization_id === (int) $template->organization_id && $language === $lead->materialLanguage(), 422, __('Choose a proposal template in the couple’s language.'));
+        abort_if($preserveDraft && $lead->proposalLanguage() !== $language, 422, __('Create a new draft in the couple’s language before sending.'));
         $config = $template->configuration;
         if (! array_key_exists('planning_service_right', $config)) {
             $config = [...$config, ...self::splitPlanningService($config['planning_service'] ?? '')];
@@ -127,9 +134,10 @@ class ProposalConfiguration
         }
         $config['conditions_format'] = 'rich-text';
         // Match the current proposal generation: validity placeholders are resolved on creation.
-        $conditions = str_replace('{{ proposal_valid_until }}', now()->addDays(30)->format('F jS Y'), $conditions);
+        $conditions = str_replace('{{ proposal_valid_until }}', $language->date(now()->addDays(30), 'F jS Y'), $conditions);
         $lead->forceFill([
             'proposal_template_id' => $template->id,
+            'proposal_language' => $language->value,
             'proposal_layout' => $config,
             'proposal_wedding_planning_service' => RichEditorHtmlNormalizer::normalizeListItems($service),
             'proposal_content' => RichEditorHtmlNormalizer::normalizeListItems(str_replace('WEDDING PLANNING SERVICE', $service, $conditions)),
@@ -173,7 +181,7 @@ class ProposalConfiguration
         return ['planning_service' => $html($rows->take($midpoint)), 'planning_service_right' => $html($rows->slice($midpoint))];
     }
 
-    public static function imagePath(?string $path): ?string
+    public static function imagePath(?string $path, ?Organization $organization = null): ?string
     {
         if (! $path || str_contains($path, '..') || str_contains($path, '\\')) {
             return null;
@@ -181,7 +189,12 @@ class ProposalConfiguration
         if (str_starts_with($path, 'images/proposal/')) {
             return is_file(public_path($path)) ? public_path($path) : null;
         }
-        if (! Str::startsWith($path, ['proposal-templates/', 'leads/proposal-images/'])) {
+        $organization ??= Organization::firstWorkspace();
+        $allowed = ['proposal-templates/', 'leads/proposal-images/', 'organizations/'.$organization->id.'/configs/'];
+        if ($organization->slug === Organization::FIRST_SLUG) {
+            $allowed[] = 'configs/';
+        }
+        if (! Str::startsWith($path, $allowed)) {
             return null;
         }
 
@@ -190,6 +203,7 @@ class ProposalConfiguration
 
     public static function replaceVariables(string $text, Lead $lead): string
     {
+        $language = $lead->proposalLanguage();
         $date = $lead->wedding_date ?: $lead->project?->event_start_date;
         $year = '[YYYY]';
         $month = '[MONTH]';
@@ -200,8 +214,8 @@ class ProposalConfiguration
             }
         }
         if ($date) {
-            $date = Carbon::parse($date)->locale('en');
-            $month = strtoupper($date->translatedFormat('F'));
+            $date = Carbon::parse($date);
+            $month = strtoupper($language->date($date, 'F', 'F'));
             $year = $date->format('Y');
         }
 
@@ -209,13 +223,13 @@ class ProposalConfiguration
         $period = trim((string) $lead->wedding_period) ?: trim((string) $lead->project?->wedding_period);
 
         return strtr($text, [
-            '[DATE]' => $weddingDate ? Carbon::parse($weddingDate)->locale('en')->translatedFormat('j F Y') : e($period ?: 'Date to be confirmed'),
+            '[DATE]' => $weddingDate ? $language->date(Carbon::parse($weddingDate), 'j F Y') : e($period ?: __('Date to be confirmed', locale: $language->value)),
             '[MONTH]' => $month,
             '[YYYY]' => $year,
-            '[REGION]' => e($lead->project?->region ?: $lead->desired_region ?: 'Tuscany'),
+            '[REGION]' => e($lead->project?->region ?: $lead->desired_region ?: (str_contains($text, '[REGION]') ? (CompanyProfile::forRecord($lead)->legacyProposalDefaults()['region'] ?? '') : '')),
             '[VENUE]' => e($lead->venueDisplayName() ?: ''),
             '[COUPLE]' => e($lead->couple_name ?: ''),
-            '{{ proposal_valid_until }}' => now()->addDays(30)->format('F jS Y'),
+            '{{ proposal_valid_until }}' => $language->date(now()->addDays(30), 'F jS Y'),
         ]);
     }
 }

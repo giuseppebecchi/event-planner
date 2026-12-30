@@ -533,26 +533,26 @@
         <div class="wm-rsvp-shell">
             <section class="wm-event-card wm-rsvp-head">
                 <div>
-                    <h3 class="wm-rsvp-title">RSVP Form Configuration</h3>
-                    <p class="wm-rsvp-copy">Enable, label, type and reorder the fields guests will see when completing their RSVP.</p>
+                    <h3 class="wm-rsvp-title">{{ __('RSVP Form Configuration') }}</h3>
+                    <p class="wm-rsvp-copy">{{ __('Enable, label, type and reorder the fields guests will see when completing their RSVP.') }}</p>
                 </div>
 
                 <div class="wm-rsvp-actions">
                     <a href="{{ \App\Filament\Resources\ProjectResource::getUrl('guests', ['record' => $record]) }}" class="wm-rsvp-button is-secondary">
                         <x-heroicon-o-arrow-left />
-                        <span>Back to guests</span>
+                        <span>{{ __('Back to guests') }}</span>
                     </a>
                     <button type="button" class="wm-rsvp-button is-secondary" wire:click="addField">
                         <x-heroicon-o-plus />
-                        <span>Add field</span>
+                        <span>{{ __('Add field') }}</span>
                     </button>
                     <button type="button" class="wm-rsvp-button is-secondary" wire:click="resetDefaults">
                         <x-heroicon-o-arrow-path />
-                        <span>Reset defaults</span>
+                        <span>{{ __('Reset defaults') }}</span>
                     </button>
                     <button type="button" class="wm-rsvp-button" wire:click="saveRsvpConfiguration">
                         <x-heroicon-o-check />
-                        <span>Save</span>
+                        <span>{{ __('Save') }}</span>
                     </button>
                 </div>
             </section>
@@ -564,14 +564,14 @@
                     @elseif ($record->cover_image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($record->cover_image_path))
                         <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($record->cover_image_path) }}" alt="">
                     @else
-                        <span>No RSVP cover image</span>
+                        <span>{{ __('No RSVP cover image') }}</span>
                     @endif
                 </div>
 
                 <div class="wm-rsvp-cover-tools">
                     <div>
-                        <h3 class="wm-rsvp-cover-title">RSVP cover image</h3>
-                        <p class="wm-rsvp-cover-help">Used as the hero image on the RSVP page. Recommended ratio: 16:9 or 4:3, at least 1600px wide.</p>
+                        <h3 class="wm-rsvp-cover-title">{{ __('RSVP cover image') }}</h3>
+                        <p class="wm-rsvp-cover-help">{{ __('Used as the hero image on the RSVP page. Recommended ratio: 16:9 or 4:3, at least 1600px wide.') }}</p>
                     </div>
 
                     <input type="file" class="wm-rsvp-file-input" wire:model="rsvpCoverImage" accept="image/*">
@@ -583,17 +583,17 @@
                     <div class="wm-rsvp-actions" wire:loading.remove wire:target="rsvpCoverImage,saveRsvpCoverImage,removeRsvpCoverImage">
                         <button type="button" class="wm-rsvp-button" wire:click="saveRsvpCoverImage" @disabled(! $rsvpCoverImage)>
                             <x-heroicon-o-check />
-                            <span>Save image</span>
+                            <span>{{ __('Save image') }}</span>
                         </button>
                         @if ($record->cover_image_path)
                             <button type="button" class="wm-rsvp-button is-secondary" wire:click="removeRsvpCoverImage">
                                 <x-heroicon-o-trash />
-                                <span>Remove image</span>
+                                <span>{{ __('Remove image') }}</span>
                             </button>
                         @endif
                     </div>
 
-                    <p class="wm-rsvp-cover-help" wire:loading wire:target="rsvpCoverImage,saveRsvpCoverImage,removeRsvpCoverImage">Uploading image...</p>
+                    <p class="wm-rsvp-cover-help" wire:loading wire:target="rsvpCoverImage,saveRsvpCoverImage,removeRsvpCoverImage">{{ __('Uploading image...') }}</p>
                 </div>
             </section>
 
@@ -607,36 +607,36 @@
                         x-on:drop.prevent="$wire.moveRsvpField(dragged, {{ $index }}); dragged = null"
                         wire:key="rsvp-field-{{ $field['key'] }}"
                     >
-                        <div class="wm-rsvp-drag" title="Drag to reorder">
+                        <div class="wm-rsvp-drag" title="{{ __('Drag to reorder') }}">
                             <x-heroicon-o-bars-3 />
                         </div>
 
                         <div>
                             <div class="wm-rsvp-grid">
                                 <label>
-                                    Label
+                                    {{ __('Label') }}
                                     <input type="text" class="wm-rsvp-input" wire:model="fields.{{ $index }}.label">
                                 </label>
 
                                 <label>
-                                    Help text
+                                    {{ __('Help text') }}
                                     <input type="text" class="wm-rsvp-input" wire:model="fields.{{ $index }}.help_text">
                                 </label>
 
                                 <label>
-                                    Type
+                                    {{ __('Type') }}
                                     <select class="wm-rsvp-select" wire:model.live="fields.{{ $index }}.type">
-                                        <option value="text">Text</option>
-                                        <option value="select">Select</option>
-                                        <option value="checkbox">Checkbox</option>
+                                        <option value="text">{{ __('Text') }}</option>
+                                        <option value="select">{{ __('Select') }}</option>
+                                        <option value="checkbox">{{ __('Checkbox') }}</option>
                                     </select>
                                 </label>
 
                                 <label>
-                                    Response
+                                    {{ __('Response') }}
                                     <select class="wm-rsvp-select" wire:model="fields.{{ $index }}.response_scope">
-                                        <option value="aggregate">Aggregated</option>
-                                        <option value="per_guest">For each guest</option>
+                                        <option value="aggregate">{{ __('Aggregated') }}</option>
+                                        <option value="per_guest">{{ __('For each guest') }}</option>
                                     </select>
                                 </label>
                             </div>
@@ -644,8 +644,8 @@
                             <div class="wm-rsvp-options-row">
                                 @if (($fields[$index]['type'] ?? 'text') === 'select')
                                     <label>
-                                        Select values
-                                        <textarea class="wm-rsvp-textarea" wire:model="fields.{{ $index }}.options_text" placeholder="One option per line"></textarea>
+                                        {{ __('Select values') }}
+                                        <textarea class="wm-rsvp-textarea" wire:model="fields.{{ $index }}.options_text" placeholder="{{ __('One option per line') }}"></textarea>
                                     </label>
                                 @else
                                     <div></div>
@@ -653,10 +653,10 @@
 
                                 <div class="wm-rsvp-actions">
                                     <label class="wm-rsvp-toggle">
-                                        <span>Enabled</span>
+                                        <span>{{ __('Enabled') }}</span>
                                         <input type="checkbox" wire:model="fields.{{ $index }}.enabled">
                                     </label>
-                                    <button type="button" class="wm-rsvp-remove" wire:click="removeField({{ $index }})" title="Remove field">
+                                    <button type="button" class="wm-rsvp-remove" wire:click="removeField({{ $index }})" title="{{ __('Remove field') }}">
                                         <x-heroicon-o-trash />
                                     </button>
                                 </div>

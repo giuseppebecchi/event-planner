@@ -14,9 +14,12 @@ class DocumentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'documents';
 
-    protected static ?string $title = 'Documents';
-
     protected static string|\BackedEnum|null $icon = 'heroicon-o-paper-clip';
+
+    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    {
+        return __('Documents');
+    }
 
     public function isReadOnly(): bool
     {
@@ -30,11 +33,11 @@ class DocumentsRelationManager extends RelationManager
                 ->required()
                 ->maxLength(255),
             Components\Select::make('document_type')
-                ->options(LeadDocument::TYPE_OPTIONS)
+                ->options(array_map('__', LeadDocument::TYPE_OPTIONS))
                 ->default('brochure')
                 ->required(),
             Components\FileUpload::make('file_path')
-                ->label('File')
+                ->label(__('File'))
                 ->disk('public')
                 ->directory('leads/documents')
                 ->downloadable()
@@ -43,7 +46,7 @@ class DocumentsRelationManager extends RelationManager
             Components\DateTimePicker::make('uploaded_at')
                 ->default(now()),
             Components\Toggle::make('is_shared_with_client')
-                ->label('Shared with client'),
+                ->label(__('Shared with client')),
             Components\Textarea::make('description')
                 ->rows(4)
                 ->columnSpanFull(),
@@ -58,13 +61,13 @@ class DocumentsRelationManager extends RelationManager
                 TextColumn::make('title')
                     ->searchable(),
                 TextColumn::make('document_type')
-                    ->label('Type')
+                    ->label(__('Type'))
                     ->badge(),
                 IconColumn::make('is_shared_with_client')
-                    ->label('Shared')
+                    ->label(__('Shared'))
                     ->boolean(),
                 TextColumn::make('uploaded_at')
-                    ->label('Uploaded')
+                    ->label(__('Uploaded'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])

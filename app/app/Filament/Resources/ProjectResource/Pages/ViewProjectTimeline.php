@@ -102,6 +102,11 @@ class ViewProjectTimeline extends Page
 
     public function exportTimelinePdf(): StreamedResponse
     {
+        return $this->getRecord()->materialLanguage()->run(fn () => $this->timelinePdf());
+    }
+
+    private function timelinePdf(): StreamedResponse
+    {
         $project = $this->getRecord()->loadMissing(
             'projectTimelineItems.supplier',
             'categoryBudgetSuppliers.supplier.category',
@@ -372,6 +377,7 @@ class ViewProjectTimeline extends Page
 
     public function saveDailyNotes(string $date): void
     {
+        abort_if(auth()->user() && ! auth()->user()->canAccessProjectModule('timeline'), 403);
         if (auth()->user()?->isCustomer()) {
             abort(403);
         }
@@ -389,7 +395,7 @@ class ViewProjectTimeline extends Page
 
         if (! $this->dateBelongsToProjectRange($data['date'])) {
             Notification::make()
-                ->title('Daily notes date is outside the project dates')
+                ->title(__('Daily notes date is outside the project dates'))
                 ->danger()
                 ->send();
 
@@ -429,7 +435,7 @@ class ViewProjectTimeline extends Page
         $this->getRecord()->unsetRelation('projectTimelineItems');
 
         Notification::make()
-            ->title('Daily notes saved')
+            ->title(__('Daily notes saved'))
             ->success()
             ->send();
     }
@@ -505,6 +511,7 @@ class ViewProjectTimeline extends Page
 
     public function saveTimelineItem(): void
     {
+        abort_if(auth()->user() && ! auth()->user()->canAccessProjectModule('timeline'), 403);
         if (auth()->user()?->isCustomer()) {
             abort(403);
         }
@@ -558,11 +565,10 @@ class ViewProjectTimeline extends Page
             $timelineDate = \Illuminate\Support\Carbon::parse($data['form']['timeline_date'])->startOfDay();
 
             if ($timelineDate->lt($projectStart) || $timelineDate->gt($projectEnd)) {
-                $this->addError('timelineForm.timeline_date', sprintf(
-                    'Timeline date must be between %s and %s.',
-                    $projectStart->format('Y-m-d'),
-                    $projectEnd->format('Y-m-d'),
-                ));
+                $this->addError('timelineForm.timeline_date', __('Timeline date must be between :start and :end.', [
+                    'start' => $projectStart->format(app()->isLocale('it') ? 'd/m/Y' : 'Y-m-d'),
+                    'end' => $projectEnd->format(app()->isLocale('it') ? 'd/m/Y' : 'Y-m-d'),
+                ]));
 
                 return;
             }
@@ -618,7 +624,7 @@ class ViewProjectTimeline extends Page
         $this->resetTimelineForm($payload['timeline_date']);
 
         Notification::make()
-            ->title($wasEditing ? 'Timeline item updated' : 'Timeline item created')
+            ->title($wasEditing ? __('Timeline item updated') : __('Timeline item created'))
             ->success()
             ->send();
     }
@@ -639,6 +645,7 @@ class ViewProjectTimeline extends Page
 
     public function confirmDeleteTimelineItem(): void
     {
+        abort_if(auth()->user() && ! auth()->user()->canAccessProjectModule('timeline'), 403);
         if (auth()->user()?->isCustomer()) {
             abort(403);
         }
@@ -665,7 +672,7 @@ class ViewProjectTimeline extends Page
         $this->getRecord()->unsetRelation('projectTimelineItems');
 
         Notification::make()
-            ->title('Timeline item deleted')
+            ->title(__('Timeline item deleted'))
             ->success()
             ->send();
     }

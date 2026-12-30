@@ -4,11 +4,23 @@ namespace App\Filament\Resources\ProjectResource\Pages;
 
 use App\Filament\Resources\ProjectResource;
 use App\Models\Lead;
+use App\Support\ProjectCapacityExceeded;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 class CreateProject extends CreateRecord
 {
     protected static string $resource = ProjectResource::class;
+
+    protected function handleRecordCreation(array $data): Model
+    {
+        try {
+            return parent::handleRecordCreation($data);
+        } catch (ProjectCapacityExceeded $exception) {
+            throw ValidationException::withMessages(['data.status' => $exception->getMessage()]);
+        }
+    }
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {

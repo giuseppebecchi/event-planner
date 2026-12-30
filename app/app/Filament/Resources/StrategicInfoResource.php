@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class StrategicInfoResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = StrategicInfo::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-information-circle';
@@ -37,6 +39,8 @@ class StrategicInfoResource extends Resource
     protected static ?string $modelLabel = 'Strategic info';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Setup';
+
+    protected static ?string $navigationParentItem = 'Config';
 
     protected static ?int $navigationSort = 82;
 
@@ -75,29 +79,29 @@ class StrategicInfoResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Strategic info')
-                ->description('Configure an important item that must be completed for suppliers in a specific event category.')
+            Section::make(__('Strategic info'))
+                ->description(__('Configure an important item that must be completed for suppliers in a specific event category.'))
                 ->columns(2)
                 ->schema([
                     Components\TextInput::make('title')
-                        ->label('Title')
+                        ->label(__('Title'))
                         ->required()
                         ->maxLength(255),
                     Components\Select::make('category_id')
-                        ->label('Event category')
+                        ->label(__('Event category'))
                         ->relationship('category', 'label')
                         ->searchable()
                         ->preload()
                         ->required(),
                     Components\TextInput::make('order')
-                        ->label('Order')
+                        ->label(__('Order'))
                         ->numeric()
                         ->required()
                         ->minValue(1)
                         ->default(1),
                     Components\RichEditor::make('default_value')
-                        ->label('Default value')
-                        ->helperText('This content pre-fills the strategic info for projects. Existing customized content is never overwritten.')
+                        ->label(__('Default value'))
+                        ->helperText(__('This content pre-fills the strategic info for projects. Existing customized content is never overwritten.'))
                         ->toolbarButtons([
                             'bold',
                             'italic',
@@ -125,11 +129,11 @@ class StrategicInfoResource extends Resource
                 TextColumn::make('order')->sortable(),
                 TextColumn::make('title')->searchable()->sortable(),
                 TextColumn::make('category.label')
-                    ->label('Event category')
+                    ->label(__('Event category'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('default_value')
-                    ->label('Default value')
+                    ->label(__('Default value'))
                     ->formatStateUsing(fn (?string $state): string => filled($state)
                         ? str($state)->stripTags()->squish()->toString()
                         : '—')

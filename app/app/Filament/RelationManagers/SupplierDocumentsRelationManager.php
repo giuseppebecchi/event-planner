@@ -13,9 +13,12 @@ class SupplierDocumentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'documents';
 
-    protected static ?string $title = 'Documents';
-
     protected static string|\BackedEnum|null $icon = 'heroicon-o-paper-clip';
+
+    public static function getTitle(\Illuminate\Database\Eloquent\Model $ownerRecord, string $pageClass): string
+    {
+        return __('Documents');
+    }
 
     public function isReadOnly(): bool
     {
@@ -29,12 +32,12 @@ class SupplierDocumentsRelationManager extends RelationManager
                 ->required()
                 ->maxLength(255),
             Components\Select::make('document_type')
-                ->label('Type')
-                ->options(SupplierDocument::TYPE_OPTIONS)
+                ->label(__('Type'))
+                ->options(array_map('__', SupplierDocument::TYPE_OPTIONS))
                 ->default('other')
                 ->required(),
             Components\FileUpload::make('file_path')
-                ->label('File')
+                ->label(__('File'))
                 ->disk('public')
                 ->directory('suppliers/documents')
                 ->downloadable()
@@ -54,10 +57,10 @@ class SupplierDocumentsRelationManager extends RelationManager
                 TextColumn::make('title')
                     ->searchable(),
                 TextColumn::make('document_type')
-                    ->label('Type')
+                    ->label(__('Type'))
                     ->badge(),
                 TextColumn::make('created_at')
-                    ->label('Created')
+                    ->label(__('Created'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
             ])

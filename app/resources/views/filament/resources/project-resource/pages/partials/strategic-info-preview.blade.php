@@ -63,9 +63,9 @@
 
     @foreach ($info->activeDetails() as $detail)
     @if ($info->separate_by_day)
-        <h3>{{ $detail->dateLabel() }} · {{ \App\Models\ProjectStrategicInfo::STATUS_OPTIONS[$detail->status] ?? 'In progress' }}</h3>
+        <h3>{{ $detail->dateLabel() }} · {{ \App\Models\ProjectStrategicInfo::STATUS_OPTIONS[$detail->status] ?? __('In progress') }}</h3>
         @if (! in_array($detail->day_key, $info->dayKeys(), true))
-            <p>This day is outside the current supplier dates. Its information has been retained.</p>
+            <p>{{ __('This day is outside the current supplier dates. Its information has been retained.') }}</p>
         @endif
     @endif
     @if (filled($detail->content))
@@ -90,7 +90,7 @@
     @endif
 
     @if (blank($detail->content) && collect($detail->image_paths ?? [])->filter()->isEmpty())
-        <p class="wm-strategic-preview-empty">No information has been added yet.</p>
+        <p class="wm-strategic-preview-empty">{{ __('No information has been added yet.') }}</p>
     @endif
     @endforeach
 </div>

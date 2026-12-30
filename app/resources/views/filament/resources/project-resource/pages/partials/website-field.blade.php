@@ -3,7 +3,7 @@
 @endphp
 
 <div class="wm-website-field {{ ($full ?? false) ? 'is-full' : '' }}">
-    <label for="{{ $inputId }}">{{ $label }}</label>
+    <label for="{{ $inputId }}">{{ __($label) }}</label>
     @if ($textarea ?? false)
         <textarea id="{{ $inputId }}" class="wm-website-textarea" wire:model="{{ $path }}"></textarea>
     @else

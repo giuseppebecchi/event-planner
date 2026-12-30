@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,8 @@ use Illuminate\Support\Collection;
 
 class ProjectStrategicInfo extends Model
 {
+    use BelongsToOrganization;
+
     public const STATUS_DRAFT = 'draft';
 
     public const STATUS_COMPLETED = 'completed';

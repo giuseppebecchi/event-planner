@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class SupplierResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = Supplier::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-briefcase';
@@ -36,11 +38,13 @@ class SupplierResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Setup';
 
+    protected static ?string $navigationParentItem = 'Directory';
+
     protected static ?int $navigationSort = 85;
 
     public static function canViewAny(): bool
     {
-        return ! auth()->user()?->isCustomer();
+        return ! auth()->user()?->isCustomer() && (auth()->user()?->canAccessNavigationModule('suppliers') ?? true);
     }
 
     public static function getEloquentQuery(): Builder
@@ -52,7 +56,7 @@ class SupplierResource extends Resource
             ->where(function (Builder $query): void {
                 $query
                     ->whereNull('category_id')
-                    ->orWhere('category_id', '!=', Supplier::LOCATION_CATEGORY_ID);
+                    ->orWhere('category_id', '!=', Supplier::locationCategoryId());
             });
     }
 
@@ -69,15 +73,15 @@ class SupplierResource extends Resource
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')
-                    ->label('Denomination')
+                    ->label(__('Denomination'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('category.label')
-                    ->label('Main category')
+                    ->label(__('Main category'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('other_categories')
-                    ->label('Other categories')
+                    ->label(__('Other categories'))
                     ->badge()
                     ->state(fn (Supplier $record): array => $record->categories
                         ->where('id', '!=', $record->category_id)
@@ -86,29 +90,30 @@ class SupplierResource extends Resource
                         ->all())
                     ->toggleable(),
                 TextColumn::make('service_area')
-                    ->label('Service area')
+                    ->label(__('Service area'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('city')
-                    ->label('City')
+                    ->label(__('City'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('contact_person')
-                    ->label('Contact')
+                    ->label(__('Contact'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('email')
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('lang_comunication')
-                    ->label('Lang')
+                    ->label(__('Lang'))
                     ->badge()
                     ->toggleable(),
                 TextColumn::make('phone')
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('price_range')
-                    ->label('Price range')
+                    ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
+                    ->label(__('Price range'))
                     ->badge(),
             ])
             ->filters([

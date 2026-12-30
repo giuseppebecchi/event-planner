@@ -132,6 +132,7 @@ class PublicProjectWebsiteRsvpLinkTest extends TestCase
             'project_id' => $project->id,
             'primary_first_name' => 'Guest',
             'rsvp_token' => $token,
+            'additional_guests' => [['first_name' => 'Child', 'type' => 'Child', 'age' => 2]],
         ]);
 
         $this->get('/event/'.$alias.'/rsvp/'.$token)
@@ -140,6 +141,8 @@ class PublicProjectWebsiteRsvpLinkTest extends TestCase
             ->assertDontSee('Please use the personal RSVP link you received with your invitation.')
             ->assertSee('Open RSVP form')
             ->assertSee($guest->publicRsvpUrl());
+
+        $this->get($guest->publicRsvpUrl())->assertOk()->assertSee('High chair needed');
     }
 
     public function test_project_rsvp_lookup_redirects_to_matching_guest_rsvp_by_email(): void

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Payment;
 use App\Models\Template;
+use App\Support\Language;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -16,6 +17,7 @@ class PaymentReminderNotification extends Notification
     public function __construct(
         protected Payment $payment,
     ) {
+        $this->locale($this->language()->value);
     }
 
     public function via(object $notifiable): array
@@ -49,9 +51,7 @@ class PaymentReminderNotification extends Notification
 
     protected function template(string $slug = 'mail-reminder-payment'): Template
     {
-        return Template::query()
-            ->where('slug', $slug)
-            ->firstOrFail();
+        return Template::localized($this->payment->organization_id, $slug, $this->language(), fallback: true)->firstOrFail();
     }
 
     protected function renderTemplate(string $content): string
@@ -59,8 +59,8 @@ class PaymentReminderNotification extends Notification
         $replacements = [
             'couple_names' => e($this->coupleNames()),
             'couples_name' => e($this->couplesName()),
-            'supplier_name' => e($this->payment->supplier?->name ?: 'the supplier'),
-            'date' => e($this->payment->due_date?->format('F j, Y') ?: 'the due date'),
+            'supplier_name' => e($this->payment->supplier?->name ?: __('the supplier', locale: $this->language()->value)),
+            'date' => e($this->language()->date($this->payment->due_date) ?: __('the due date', locale: $this->language()->value)),
         ];
 
         foreach ($replacements as $key => $value) {
@@ -76,6 +76,11 @@ class PaymentReminderNotification extends Notification
     protected function couplesName(): string
     {
         return $this->coupleNames();
+    }
+
+    private function language(): Language
+    {
+        return $this->payment->project?->materialLanguage() ?? Language::English;
     }
 
     protected function coupleNames(): string

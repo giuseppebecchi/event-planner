@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class CategoryResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = Category::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-squares-2x2';
@@ -39,11 +41,13 @@ class CategoryResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Setup';
 
+    protected static ?string $navigationParentItem = 'Config';
+
     protected static ?int $navigationSort = 80;
 
     public static function canViewAny(): bool
     {
-        return ! auth()->user()?->isCustomer();
+        return ! auth()->user()?->isCustomer() && (auth()->user()?->canAccessNavigationModule('config') ?? true);
     }
 
     public static function getEloquentQuery(): Builder
@@ -57,37 +61,37 @@ class CategoryResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Category')
+            Section::make(__('Category'))
                 ->columns(2)
                 ->schema([
                     Components\TextInput::make('label')
-                        ->label('Label')
+                        ->label(__('Label'))
                         ->required()
                         ->maxLength(255),
                     Components\TextInput::make('label_it')
-                        ->label('Italian label')
+                        ->label(__('Italian label'))
                         ->required()
                         ->maxLength(255),
                     Components\TextInput::make('order')
-                        ->label('Order')
+                        ->label(__('Order'))
                         ->numeric()
                         ->required()
                         ->minValue(1),
                     Components\Toggle::make('main')
-                        ->label('Main')
+                        ->label(__('Main'))
                         ->default(true),
                 ]),
-            Section::make('Default supplier')
-                ->description('Applies only when this category is added to a new project budget item. Existing budgets are not changed. No messages are sent automatically.')
+            Section::make(__('Default supplier'))
+                ->description(__('Applies only when this category is added to a new project budget item. Existing budgets are not changed. No messages are sent automatically.'))
                 ->schema([
                     Components\Select::make('default_supplier_id')
-                        ->label('Default supplier')
+                        ->label(__('Default supplier'))
                         ->relationship('defaultSupplier', 'name')
                         ->searchable()
                         ->preload(),
                     Components\Toggle::make('auto_confirm_default_supplier')
-                        ->label('Automatically confirm the default supplier')
-                        ->helperText('Lead imports confirm the amount entered in the lead budget. Items added directly to a project keep the amount to be defined.')
+                        ->label(__('Automatically confirm the default supplier'))
+                        ->helperText(__('Lead imports confirm the amount entered in the lead budget. Items added directly to a project keep the amount to be defined.'))
                         ->rules([fn (Get $get): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
                             if ($value && ! $get('default_supplier_id')) {
                                 $fail('Select a default supplier before enabling automatic confirmation.');
@@ -103,18 +107,18 @@ class CategoryResource extends Resource
             ->defaultSort('order')
             ->columns([
                 TextColumn::make('order')
-                    ->label('Order')
+                    ->label(__('Order'))
                     ->sortable(),
                 TextColumn::make('label')
-                    ->label('Label')
+                    ->label(__('Label'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('label_it')
-                    ->label('Italian label')
+                    ->label(__('Italian label'))
                     ->searchable()
                     ->sortable(),
                 IconColumn::make('main')
-                    ->label('Main')
+                    ->label(__('Main'))
                     ->boolean(),
             ])
             ->filters([

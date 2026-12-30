@@ -15,7 +15,7 @@ class ImportProposalTemplates extends Command
     public function handle(): int
     {
         foreach (['tuscany' => 'Tuscany', 'lake_como' => 'Lake Como'] as $slug => $name) {
-            ProposalTemplate::firstOrCreate(['slug' => $slug], ['name' => $name, 'is_active' => true, 'configuration' => ProposalConfiguration::defaults($slug)]);
+            ProposalTemplate::firstOrCreate(['slug' => $slug, 'language' => 'en'], ['name' => $name, 'is_active' => true, 'configuration' => ProposalConfiguration::defaults($slug)]);
         }
         $this->info('Proposal templates imported. Existing templates and leads were not modified.');
 

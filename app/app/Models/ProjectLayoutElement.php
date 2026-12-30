@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjectLayoutElement extends Model
 {
+    use BelongsToOrganization;
+
     public const ELEMENT_TYPE_OPTIONS = [
         'text' => 'Text',
         'space' => 'Space',

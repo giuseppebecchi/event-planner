@@ -3,12 +3,15 @@
 namespace App\Filament\Resources\LeadResource\Pages;
 
 use App\Filament\Resources\LeadResource;
+use App\Filament\Resources\LeadResource\Pages\Concerns\TranslatesLeadBreadcrumb;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ViewLead extends ViewRecord
 {
+    use TranslatesLeadBreadcrumb;
+
     protected static string $resource = LeadResource::class;
 
     protected static ?string $breadcrumb = 'Overview';

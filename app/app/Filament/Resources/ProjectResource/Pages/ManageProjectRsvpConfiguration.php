@@ -136,7 +136,7 @@ class ManageProjectRsvpConfiguration extends Page
         $this->record = $project->fresh();
 
         Notification::make()
-            ->title('RSVP cover image saved')
+            ->title(__('RSVP cover image saved'))
             ->success()
             ->send();
     }
@@ -158,7 +158,7 @@ class ManageProjectRsvpConfiguration extends Page
         $this->record = $project->fresh();
 
         Notification::make()
-            ->title('RSVP cover image removed')
+            ->title(__('RSVP cover image removed'))
             ->success()
             ->send();
     }
@@ -206,7 +206,7 @@ class ManageProjectRsvpConfiguration extends Page
         $this->fields = $this->normalizeFields($fields);
 
         Notification::make()
-            ->title('RSVP configuration saved')
+            ->title(__('RSVP configuration saved'))
             ->success()
             ->send();
     }

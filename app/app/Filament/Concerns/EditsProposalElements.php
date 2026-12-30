@@ -43,18 +43,18 @@ trait EditsProposalElements
 
                             return new HtmlString($path
                                 ? '<div style="position:relative;width:min(100%,300px);margin-inline:auto;aspect-ratio:1;background:#f7f5f1;border:1px solid #e8e3dc;border-radius:12px;overflow:hidden">'
-                                    .'<img alt="Current image" style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain" src="data:'.e(mime_content_type($path)).';base64,'.base64_encode(file_get_contents($path)).'">'
+                                    .'<img alt="'.e(__('Current image')).'" style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain" src="data:'.e(mime_content_type($path)).';base64,'.base64_encode(file_get_contents($path)).'">'
                                     .'</div>'
-                                : 'No image');
+                                : e(__('No image')));
                         }),
-                        FileUpload::make('image')->label('Replacement image')->disk('public')
+                        FileUpload::make('image')->label(__('Replacement image'))->disk('public')
                             ->directory('proposal-templates/images')->image()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(10240)->required(),
                     ];
                 }
 
-                return [RichEditor::make('content')->label('Text')->required()->maxLength(30000)
-                    ->helperText('[DATE] shows the wedding date (e.g. 18 September 2027) or the period if the date is unconfirmed. Other variables: [MONTH], [YYYY], [REGION], [VENUE], [COUPLE].')
+                return [RichEditor::make('content')->label(__('Text'))->required()->maxLength(30000)
+                    ->helperText(__('[DATE] shows the wedding date (e.g. 18 September 2027) or the period if the date is unconfirmed. Other variables: [MONTH], [YYYY], [REGION], [VENUE], [COUPLE].'))
                     ->toolbarButtons(['bold', 'italic', 'underline', 'h2', 'h3', 'bulletList', 'orderedList', 'undo', 'redo'])];
             })
             ->action(function (array $data, array $arguments): void {
@@ -72,7 +72,7 @@ trait EditsProposalElements
                 }
                 $this->saveProposalElement($key, $value);
                 $this->proposalPreviewRevision++;
-                Notification::make()->title('Proposal updated')->success()->send();
+                Notification::make()->title(__('Proposal updated'))->success()->send();
             });
     }
 
@@ -83,11 +83,11 @@ trait EditsProposalElements
             $definition = ProposalConfiguration::imageFields()[substr($key, 7)] ?? null;
             abort_unless($definition, 404);
 
-            return 'Page '.$definition[0].' — '.$definition[1];
+            return __('Page :number — :label', ['number' => $definition[0], 'label' => __($definition[1])]);
         }
         $label = ProposalConfiguration::textFields()[$key] ?? null;
         abort_unless($label, 404);
 
-        return $label;
+        return __($label);
     }
 }

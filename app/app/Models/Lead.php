@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\HidesAmountsFromCollaborators;
+use App\Support\Language;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,7 +15,8 @@ use Illuminate\Support\Str;
 
 class Lead extends Model
 {
-    use SoftDeletes;
+    use HidesAmountsFromCollaborators;
+    use BelongsToOrganization, SoftDeletes;
 
     public const SOURCE_OPTIONS = [
         'email' => 'Email',
@@ -62,11 +66,21 @@ class Lead extends Model
         'approved' => 'Approved',
     ];
 
+    private const RESTRICTED_AMOUNT_FIELDS = [
+        'budget_amount', 'welcome_event_estimate', 'farewell_event_estimate', 'form_payload', 'public_form_hash',
+        'budget_vendors', 'budget_wedding_planner', 'budget_wedding_planner_extra_services',
+        'budget_wedding_planner_special_packages', 'proposal_content', 'proposal_wedding_planning_service',
+        'proposal_layout', 'proposal_notes_log', 'contract_content',
+    ];
+
     protected $fillable = [
         'requested_at',
         'source',
         'event_type_id',
         'couple_name',
+        'preferred_language',
+        'proposal_language',
+        'contract_language',
         'first_name',
         'last_name',
         'email',
@@ -161,11 +175,19 @@ class Lead extends Model
     {
         static::saving(function (Lead $lead): void {
             if (! $lead->event_type_id) {
-                $lead->event_type_id = EventType::weddingId();
+                $lead->event_type_id = EventType::weddingId($lead->organization_id);
             }
 
             if (blank($lead->public_form_hash)) {
                 $lead->public_form_hash = Str::lower(Str::random(32));
+            }
+
+            if ($lead->proposal_sent_at || filled($lead->proposal_content) || filled($lead->proposal_layout) || filled($lead->proposal_wedding_planning_service)) {
+                $lead->proposal_language ??= $lead->materialLanguage()->value;
+            }
+
+            if ($lead->contract_sent_at || $lead->contract_received_at || filled($lead->contract_content)) {
+                $lead->contract_language ??= $lead->materialLanguage()->value;
             }
         });
     }
@@ -173,6 +195,21 @@ class Lead extends Model
     public function project(): HasOne
     {
         return $this->hasOne(Project::class);
+    }
+
+    public function materialLanguage(): Language
+    {
+        return Language::resolve($this->preferred_language);
+    }
+
+    public function proposalLanguage(): Language
+    {
+        return Language::resolve($this->proposal_language ?? $this->preferred_language);
+    }
+
+    public function contractLanguage(): Language
+    {
+        return Language::resolve($this->contract_language ?? $this->preferred_language);
     }
 
     public function eventType(): BelongsTo

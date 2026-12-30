@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <style>
@@ -268,7 +268,7 @@
             <div class="cover-meta">
                 <div><strong>{{ $partners ?: $project->name }}</strong></div>
                 <div>{{ collect([$project->locality, $project->region])->filter()->implode(', ') ?: 'Italy' }}</div>
-                <div>{{ $dateRange ?: $project->event_start_date?->format('F j, Y') }}</div>
+                <div>{{ $dateRange ?: $project->event_start_date?->locale(app()->getLocale())->translatedFormat(app()->isLocale('it') ? 'j F Y' : 'F j, Y') }}</div>
                 <div>{{ $project->final_guest_count ?: $project->estimated_guest_count ?: '-' }} guests</div>
             </div>
         </div>
@@ -335,21 +335,21 @@
                 </div>
 
                 @if (filled($proposal->proposal_summary))
-                    <p class="section-title">Proposal summary</p>
+                    <p class="section-title">{{ __('Proposal summary') }}</p>
                     <p class="summary">{{ $proposal->proposal_summary }}</p>
                 @endif
 
-                <p class="section-title">Main information</p>
+                <p class="section-title">{{ __('Main information') }}</p>
                 <table class="facts">
                     @if ($address)
                         <tr>
-                            <td>Address</td>
+                            <td>{{ __('Address') }}</td>
                             <td>{{ $address }}</td>
                         </tr>
                     @endif
                     @if ($website)
                         <tr>
-                            <td>Website</td>
+                            <td>{{ __('Website') }}</td>
                             <td>{{ $website }}</td>
                         </tr>
                     @endif
@@ -367,31 +367,31 @@
                     @endif
                     @if (! $isVenue && $supplier?->email)
                         <tr>
-                            <td>Email</td>
+                            <td>{{ __('Email') }}</td>
                             <td>{{ $supplier->email }}</td>
                         </tr>
                     @endif
                     @if (! $isVenue && $supplier?->phone)
                         <tr>
-                            <td>Phone</td>
+                            <td>{{ __('Phone') }}</td>
                             <td>{{ $supplier->phone }}</td>
                         </tr>
                     @endif
                     @if ($supplier?->loc_structure_type)
                         <tr>
-                            <td>Structure</td>
+                            <td>{{ __('Structure') }}</td>
                             <td>{{ \App\Models\Supplier::LOCATION_STRUCTURE_TYPES[$supplier->loc_structure_type] ?? $supplier->loc_structure_type }}</td>
                         </tr>
                     @endif
                     @if ($supplier?->loc_guest_max)
                         <tr>
-                            <td>Capacity</td>
+                            <td>{{ __('Capacity') }}</td>
                             <td>Up to {{ $supplier->loc_guest_max }} guests</td>
                         </tr>
                     @endif
                     @if ($hasRoomInfo)
                         <tr>
-                            <td>Rooms</td>
+                            <td>{{ __('Rooms') }}</td>
                             <td>
                                 @if (! $supplier->loc_has_rooms)
                                     Not available
@@ -417,17 +417,17 @@
                     @endif
                     @if ($supplier?->loc_overview)
                         <tr>
-                            <td>Overview</td>
+                            <td>{{ __('Overview') }}</td>
                             <td>{{ $supplier->loc_overview }}</td>
                         </tr>
                     @endif
                 </table>
 
-                <p class="section-title">Quote</p>
+                <p class="section-title">{{ __('Quote') }}</p>
                 <table class="facts">
                     @if ($availableDates->isNotEmpty())
                         <tr>
-                            <td>Venue availability dates</td>
+                            <td>{{ __('Venue availability dates') }}</td>
                             <td>{{ $availableDates->implode(', ') }}</td>
                         </tr>
                     @endif
@@ -439,12 +439,12 @@
                     @endforeach
                     @if ($proposal->costs_and_conditions)
                         <tr>
-                            <td>Costs and conditions</td>
+                            <td>{{ __('Costs and conditions') }}</td>
                             <td>{{ $proposal->costs_and_conditions }}</td>
                         </tr>
                     @endif
                     <tr class="total">
-                        <td>Total</td>
+                        <td>{{ __('Total') }}</td>
                         <td>{{ $money($proposal->proposed_amount) }}</td>
                     </tr>
                 </table>
@@ -465,7 +465,7 @@
                     @endforeach
                 @else
                     <div class="gallery-thumb">
-                        <div class="empty-image">No gallery images in supplier archive</div>
+                        <div class="empty-image">{{ __('No gallery images in supplier archive') }}</div>
                     </div>
                 @endif
             </div>
@@ -475,9 +475,9 @@
         @foreach ($isVenue && ! $previewOnly ? $venueConditions($supplier) : [] as $conditions)
             <section class="page conditions-page">
                 <div class="conditions-card">
-                    <p class="kicker">Venue conditions &amp; restrictions</p>
+                    <p class="kicker">{!! __('Venue conditions &amp; restrictions') !!}</p>
                     <h2 class="proposal-title">{{ $supplier?->name }}</h2>
-                    <div class="proposal-subtitle">Practical information for your event</div>
+                    <div class="proposal-subtitle">{{ __('Practical information for your event') }}</div>
                     @foreach ($conditions as $condition)
                         <div class="condition">
                             <p class="section-title">{{ $condition['label'] }}</p>

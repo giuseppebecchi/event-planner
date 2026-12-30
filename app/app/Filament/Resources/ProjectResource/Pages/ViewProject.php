@@ -7,6 +7,7 @@ use App\Filament\Resources\ProjectResource\Pages\Concerns\InteractsWithProjectDa
 use App\Models\CategoryBudget;
 use App\Models\CategoryBudgetSupplier;
 use App\Models\ProjectChecklistOption;
+use App\Support\Language;
 use App\Support\RichEditorHtmlNormalizer;
 use Filament\Actions\Action;
 use Filament\Forms\Components\RichEditor;
@@ -57,18 +58,18 @@ class ViewProject extends ViewRecord
     public function manageInternalNotesAction(): Action
     {
         return Action::make('manageInternalNotes')
-            ->label('Manage notes')
-            ->modalHeading('Internal notes')
-            ->modalDescription('These notes are private and are never visible to the client.')
+            ->label(__('Manage notes'))
+            ->modalHeading(__('Internal notes'))
+            ->modalDescription(__('These notes are private and are never visible to the client.'))
             ->modalWidth(Width::FiveExtraLarge)
-            ->modalSubmitActionLabel('Save notes')
+            ->modalSubmitActionLabel(__('Save notes'))
             ->visible(fn (): bool => ! auth()->user()?->isCustomer())
             ->fillForm(fn (): array => [
                 'internal_notes' => $this->getRecord()->internal_notes ?? '',
             ])
             ->form([
                 RichEditor::make('internal_notes')
-                    ->label('Notes')
+                    ->label(__('Notes'))
                     ->hiddenLabel()
                     ->toolbarButtons([
                         'bold',
@@ -96,7 +97,7 @@ class ViewProject extends ViewRecord
                 $this->record = $this->getRecord()->fresh();
 
                 Notification::make()
-                    ->title('Internal notes saved')
+                    ->title(__('Internal notes saved'))
                     ->success()
                     ->send();
             });
@@ -115,6 +116,7 @@ class ViewProject extends ViewRecord
 
     public function getBudgetSummary(): array
     {
+        abort_unless($this->showsModule('budget'), 403);
         $project = $this->getRecord()->loadMissing('categoryBudgets.category', 'categoryBudgets.supplierProposals');
         $budgets = (bool) $project->venue_included_in_budget
             ? $project->categoryBudgets
@@ -153,6 +155,7 @@ class ViewProject extends ViewRecord
 
     public function getSupplierSummary(): array
     {
+        abort_unless($this->showsModule('suppliers'), 403);
         $project = $this->getRecord()->loadMissing('categoryBudgetSuppliers.supplier');
         $proposals = $project->categoryBudgetSuppliers;
 
@@ -169,6 +172,7 @@ class ViewProject extends ViewRecord
 
     public function getSupplierScoutingSummary(): array
     {
+        abort_unless($this->showsModule('suppliers'), 403);
         $project = $this->getRecord()->loadMissing('categoryBudgets.category', 'categoryBudgets.supplierProposals');
         $budgets = $project->categoryBudgets
             ->sortBy(fn (CategoryBudget $budget) => mb_strtolower($budget->displayLabel()))
@@ -234,15 +238,16 @@ class ViewProject extends ViewRecord
         $summary = $this->getChecklistSummary();
 
         return [
-            ['label' => 'Checklist groups created', 'done' => $summary['groups'] > 0],
-            ['label' => 'Default checklist items enabled', 'done' => $summary['enabled'] > 0],
-            ['label' => 'Due dates calculated', 'done' => $summary['dated'] > 0 || blank($this->getRecord()->event_date)],
-            ['label' => 'Event date defined', 'done' => filled($this->getRecord()->event_date)],
+            ['label' => __('Checklist groups created'), 'done' => $summary['groups'] > 0],
+            ['label' => __('Default checklist items enabled'), 'done' => $summary['enabled'] > 0],
+            ['label' => __('Due dates calculated'), 'done' => $summary['dated'] > 0 || blank($this->getRecord()->event_date)],
+            ['label' => __('Event date defined'), 'done' => filled($this->getRecord()->event_date)],
         ];
     }
 
     public function getChecklistSummary(): array
     {
+        abort_unless($this->showsModule('checklist'), 403);
         if ($this->getRecord()->projectChecklistOptions()->doesntExist()) {
             $this->getRecord()->syncChecklistOptionsFromTemplates();
             $this->getRecord()->refresh();
@@ -266,38 +271,38 @@ class ViewProject extends ViewRecord
     public function getTodoItems(): array
     {
         $project = $this->getRecord();
-        $budgetSummary = $this->getBudgetSummary();
-        $supplierSummary = $this->getSupplierSummary();
+        $budgetSummary = $this->showsModule('budget') ? $this->getBudgetSummary() : null;
+        $supplierSummary = $this->showsModule('suppliers') ? $this->getSupplierSummary() : null;
 
         $items = collect([
-            blank($project->event_date) ? 'Set the event date to unlock countdown and planning milestones.' : null,
-            $budgetSummary['categories_count'] === 0 ? 'Create the first category budgets for venue, flowers, catering and key services.' : null,
-            $supplierSummary['awaiting'] > 0 ? sprintf('Review %d supplier proposals still awaiting a reply.', $supplierSummary['awaiting']) : null,
-            $budgetSummary['in_evaluation_count'] > 0 ? sprintf('Compare and confirm %d budget categories still under evaluation.', $budgetSummary['in_evaluation_count']) : null,
-            blank($project->final_guest_count) ? 'Confirm the working guest count to sharpen supplier comparisons.' : null,
+            blank($project->event_date) ? __('Set the event date to unlock countdown and planning milestones.') : null,
+            ($budgetSummary['categories_count'] ?? null) === 0 ? __('Create the first category budgets for venue, flowers, catering and key services.') : null,
+            ($supplierSummary['awaiting'] ?? 0) > 0 ? trans_choice('Review :count supplier proposals still awaiting a reply.', $supplierSummary['awaiting']) : null,
+            ($budgetSummary['in_evaluation_count'] ?? 0) > 0 ? trans_choice('Compare and confirm :count budget categories still under evaluation.', $budgetSummary['in_evaluation_count']) : null,
+            $this->showsModule('guests') && blank($project->final_guest_count) ? __('Confirm the working guest count to sharpen supplier comparisons.') : null,
         ])->filter()->values();
 
         return $items->isNotEmpty()
             ? $items->take(4)->all()
-            : ['No urgent to-dos right now. The event dashboard is aligned with the current data.'];
+            : [__('No urgent to-dos right now. The event dashboard is aligned with the current data.')];
     }
 
     public function getImportantItems(): array
     {
         $project = $this->getRecord();
-        $budgetSummary = $this->getBudgetSummary();
-        $supplierSummary = $this->getSupplierSummary();
+        $budgetSummary = $this->showsModule('budget') ? $this->getBudgetSummary() : null;
+        $supplierSummary = $this->showsModule('suppliers') ? $this->getSupplierSummary() : null;
 
         $items = collect([
-            blank($project->email) ? 'Main contact email is still missing.' : null,
-            blank($project->locality) && blank($project->region) ? 'Event area has not been defined yet.' : null,
-            $budgetSummary['categories_count'] > 0 && $budgetSummary['confirmed_count'] === 0 ? 'No category budget is confirmed yet.' : null,
-            $supplierSummary['total'] > 0 && $supplierSummary['confirmed'] === 0 ? 'No supplier proposal has been confirmed yet.' : null,
+            blank($project->email) ? __('Main contact email is still missing.') : null,
+            blank($project->locality) && blank($project->region) ? __('Event area has not been defined yet.') : null,
+            ($budgetSummary['categories_count'] ?? 0) > 0 && $budgetSummary['confirmed_count'] === 0 ? __('No category budget is confirmed yet.') : null,
+            ($supplierSummary['total'] ?? 0) > 0 && $supplierSummary['confirmed'] === 0 ? __('No supplier proposal has been confirmed yet.') : null,
         ])->filter()->values();
 
         return $items->isNotEmpty()
             ? $items->take(4)->all()
-            : ['No blocking items detected in the current event setup.'];
+            : [__('No blocking items detected in the current event setup.')];
     }
 
     public function getDaysToGo(): ?int
@@ -308,40 +313,46 @@ class ViewProject extends ViewRecord
             return null;
         }
 
-        return now()->startOfDay()->diffInDays($startDate->startOfDay(), false);
+        return (int) now()->startOfDay()->diffInDays($startDate->startOfDay(), false);
     }
 
     public function getPlanningHighlights(): Collection
     {
         $project = $this->getRecord();
-        $budgetSummary = $this->getBudgetSummary();
-        $supplierSummary = $this->getSupplierSummary();
+        $budgetSummary = $this->showsModule('budget') ? $this->getBudgetSummary() : null;
+        $supplierSummary = $this->showsModule('suppliers') ? $this->getSupplierSummary() : null;
 
         return collect([
-            [
-                'label' => 'Budget categories',
+            $budgetSummary === null ? null : [
+                'label' => __('Budget categories'),
                 'value' => $budgetSummary['categories_count'],
-                'caption' => $budgetSummary['confirmed_count'].' confirmed',
+                'caption' => __(':count confirmed', ['count' => $budgetSummary['confirmed_count']]),
                 'tone' => 'olive',
             ],
-            [
-                'label' => 'Supplier proposals',
+            $supplierSummary === null ? null : [
+                'label' => __('Supplier proposals'),
                 'value' => $supplierSummary['total'],
-                'caption' => $supplierSummary['awaiting'].' awaiting',
+                'caption' => __(':count awaiting', ['count' => $supplierSummary['awaiting']]),
                 'tone' => 'blue',
             ],
-            [
-                'label' => 'Estimated number of guests',
+            ! $this->showsModule('guests') ? null : [
+                'label' => __('Estimated number of guests'),
                 'value' => $project->final_guest_count ?: $project->estimated_guest_count ?: 0,
-                'caption' => $project->final_guest_count ? 'final headcount' : 'working estimate',
+                'caption' => $project->final_guest_count ? __('final headcount') : __('working estimate'),
                 'tone' => 'gold',
             ],
             [
-                'label' => 'Days to go',
+                'label' => __('Days to go'),
                 'value' => $this->getDaysToGo() ?? '—',
-                'caption' => $project->event_date?->format('d M Y') ?? 'date pending',
+                'caption' => Language::current()->date($project->event_date, 'd M Y', 'd M Y') ?? __('date pending'),
                 'tone' => 'rose',
             ],
-        ]);
+        ])->filter()->values();
+    }
+
+    public function showsModule(string $module): bool
+    {
+        return (auth()->user()?->canAccessProjectModule($module) ?? true)
+            && ($module !== 'budget' || (auth()->user()?->canViewAmounts() ?? true));
     }
 }

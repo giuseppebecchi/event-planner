@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CommissionResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = CategoryBudgetSupplier::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
@@ -26,13 +28,15 @@ class CommissionResource extends Resource
 
     protected static ?string $modelLabel = 'Commission';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Manage';
+    protected static string|\UnitEnum|null $navigationGroup = 'Projects';
 
     protected static ?int $navigationSort = 10;
 
     public static function canViewAny(): bool
     {
-        return ! auth()->user()?->isCustomer();
+        $user = auth()->user();
+
+        return ! $user?->isCustomer() && ($user?->canAccessNavigationModule('commissions') ?? true);
     }
 
     public static function canCreate(): bool
@@ -77,40 +81,43 @@ class CommissionResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('project.name')
-                    ->label('Event')
+                    ->label(__('Event'))
                     ->description(fn (CategoryBudgetSupplier $record): ?string => $record->project?->event_date?->format('d/m/Y'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('supplier.name')
-                    ->label('Supplier')
+                    ->label(__('Supplier'))
                     ->description(fn (CategoryBudgetSupplier $record): string => $record->categoryLabel())
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('commission_mode')
-                    ->label('Type')
+                    ->label(__('Type'))
                     ->badge()
-                    ->formatStateUsing(fn (?string $state): string => CategoryBudgetSupplier::COMMISSION_MODE_OPTIONS[$state] ?? (string) $state),
+                    ->formatStateUsing(fn (?string $state): string => __(CategoryBudgetSupplier::COMMISSION_MODE_OPTIONS[$state] ?? (string) $state)),
                 TextColumn::make('commission_amount')
-                    ->label('Commission')
+                    ->label(__('Commission'))
+                    ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                     ->money('EUR')
                     ->sortable(),
                 TextColumn::make('commission_total_amount_payed')
-                    ->label('Paid')
+                    ->label(__('Paid'))
+                    ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                     ->money('EUR')
                     ->sortable(),
                 TextColumn::make('outstanding_commission')
-                    ->label('Balance')
+                    ->label(__('Balance'))
                     ->state(fn (CategoryBudgetSupplier $record): float => $record->commissionOutstandingAmount())
+                    ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                     ->money('EUR'),
                 TextColumn::make('payment_status')
-                    ->label('Status')
+                    ->label(__('Status'))
                     ->state(fn (CategoryBudgetSupplier $record): string => $record->isCommissionPaid() ? 'Paid' : 'Unpaid')
                     ->badge()
                     ->color(fn (string $state): string => $state === 'Paid' ? 'success' : 'warning'),
             ])
             ->filters([
                 SelectFilter::make('payment_status')
-                    ->label('Payment status')
+                    ->label(__('Payment status'))
                     ->options([
                         'paid' => 'Paid',
                         'unpaid' => 'Unpaid',
@@ -125,26 +132,29 @@ class CommissionResource extends Resource
             ])
             ->recordActions([
                 Action::make('markPaid')
-                    ->label('Mark as paid')
+                    ->label(__('Mark as paid'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->modalHeading('Mark commission as paid')
+                    ->modalHeading(__('Mark commission as paid'))
                     ->modalDescription(fn (CategoryBudgetSupplier $record): string => sprintf(
                         'Register the outstanding balance of EUR %s as paid today?',
                         number_format($record->commissionOutstandingAmount(), 2, ',', '.'),
                     ))
-                    ->visible(fn (CategoryBudgetSupplier $record): bool => ! $record->isCommissionPaid())
+                    ->visible(fn (CategoryBudgetSupplier $record): bool => ! $record->isCommissionPaid()
+                        && (auth()->user()?->canViewAmounts() ?? true))
                     ->action(function (CategoryBudgetSupplier $record): void {
+                        abort_if(auth()->user()?->canViewAmounts() === false, 403);
                         $record->markCommissionAsPaid();
 
                         Notification::make()
-                            ->title('Commission marked as paid')
+                            ->title(__('Commission marked as paid'))
                             ->success()
                             ->send();
                     }),
                 Action::make('openSupplier')
-                    ->label('Open supplier')
+                    ->label(__('Open supplier'))
+                    ->visible(fn (): bool => auth()->user()?->canManageProjectSupplierDetails() ?? true)
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->url(fn (CategoryBudgetSupplier $record): string => ProjectResource::getUrl('supplier-manage', [
                         'record' => $record->project_id,
@@ -152,8 +162,8 @@ class CommissionResource extends Resource
                     ])),
             ])
             ->defaultSort('confirmed_at', 'desc')
-            ->emptyStateHeading('No commissions for past events')
-            ->emptyStateDescription('Commissions will appear here once an event date has passed.');
+            ->emptyStateHeading(__('No commissions for past events'))
+            ->emptyStateDescription(__('Commissions will appear here once an event date has passed.'));
     }
 
     public static function getPages(): array

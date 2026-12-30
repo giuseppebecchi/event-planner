@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <style>
@@ -223,25 +223,27 @@
     <div class="page-border"></div>
 
     <header class="doc-header">
-        <div class="brand">Fairytale Italy Weddings</div>
-        <div class="meta">Wedding Planner Agreement</div>
+        <div class="brand">{{ $companyName }}</div>
+        <div class="meta">{{ __('Wedding Planner Agreement') }}</div>
     </header>
 
     <footer class="doc-footer">
-        <div class="left">Wedding Planner Agreement</div>
+        <div class="left">{{ __('Wedding Planner Agreement') }}</div>
         <div class="right"></div>
     </footer>
 
     <section class="cover">
-        <img src="{{ $images['logo'] }}" alt="">
-        <h1 class="cover-title">Wedding Planner Contract</h1>
+        @if ($images['logo'])
+            <img src="{{ $images['logo'] }}" alt="">
+        @endif
+        <h1 class="cover-title">{{ __('Wedding Planner Contract') }}</h1>
 
         <table class="summary">
             <tr>
-                <td><span class="label">Client</span>{{ $summary['couple'] }}</td>
-                <td><span class="label">Wedding Date</span>{{ $summary['date'] }}</td>
-                <td><span class="label">Venue</span>{{ $summary['location'] }}</td>
-                <td><span class="label">Issued</span>{{ $summary['issued_at'] }}</td>
+                <td><span class="label">{{ __('Client') }}</span>{{ $summary['couple'] }}</td>
+                <td><span class="label">{{ __('Wedding Date') }}</span>{{ $summary['date'] }}</td>
+                <td><span class="label">{{ __('Venue') }}</span>{{ $summary['location'] }}</td>
+                <td><span class="label">{{ __('Issued') }}</span>{{ $summary['issued_at'] }}</td>
             </tr>
         </table>
     </section>

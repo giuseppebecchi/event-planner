@@ -4,7 +4,7 @@ namespace App\Support;
 
 class LeadQuestionnaire
 {
-    public static function definition(): array
+    public static function definition(?string $discoveryQuestion = null): array
     {
         return [
             [
@@ -240,7 +240,7 @@ class LeadQuestionnaire
             ],
             [
                 'key' => 'discovery_source',
-                'label' => 'Where did you find out about Irene and Fairytale Italy Weddings?',
+                'label' => $discoveryQuestion ?: 'How did you hear about us?',
                 'type' => 'radio',
                 'required' => true,
                 'options' => [

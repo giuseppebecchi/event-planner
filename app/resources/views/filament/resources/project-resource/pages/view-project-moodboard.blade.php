@@ -829,22 +829,22 @@
             <section class="wm-moodboard-hero">
                 <div class="wm-moodboard-hero-grid">
                     <div>
-                        <p class="wm-moodboard-kicker">Visual direction</p>
-                        <h1 class="wm-moodboard-title">Event Moodboard</h1>
-                        <p class="wm-moodboard-copy">Collect supplier references and build dedicated inspiration boards for beauty, florals, tablescape and every visual layer of the event. Everything stays grouped by board, so the creative direction is readable at a glance.</p>
+                        <p class="wm-moodboard-kicker">{{ __('Visual direction') }}</p>
+                        <h1 class="wm-moodboard-title">{{ __('Event Moodboard') }}</h1>
+                        <p class="wm-moodboard-copy">{{ __('Collect supplier references and build dedicated inspiration boards for beauty, florals, tablescape and every visual layer of the event. Everything stays grouped by board, so the creative direction is readable at a glance.') }}</p>
                     </div>
 
                     <div class="wm-moodboard-hero-stats">
                         <div class="wm-moodboard-stat">
-                            <p class="wm-moodboard-stat-label">Supplier boards</p>
+                            <p class="wm-moodboard-stat-label">{{ __('Supplier boards') }}</p>
                             <p class="wm-moodboard-stat-value">{{ $supplierBoards->count() }}</p>
                         </div>
                         <div class="wm-moodboard-stat">
-                            <p class="wm-moodboard-stat-label">Custom boards</p>
+                            <p class="wm-moodboard-stat-label">{{ __('Custom boards') }}</p>
                             <p class="wm-moodboard-stat-value">{{ $customBoards->count() }}</p>
                         </div>
                         <div class="wm-moodboard-stat">
-                            <p class="wm-moodboard-stat-label">Images</p>
+                            <p class="wm-moodboard-stat-label">{{ __('Images') }}</p>
                             <p class="wm-moodboard-stat-value">{{ $record->projectImages()->count() }}</p>
                         </div>
                     </div>
@@ -854,26 +854,26 @@
             <section class="wm-moodboard-panel">
                 <div class="wm-moodboard-panel-head">
                     <div>
-                        <h2 class="wm-moodboard-panel-title">Create A New Board</h2>
-                        <p class="wm-moodboard-panel-copy">Start from common wedding boards or create a fully custom one for styling, stationery, lighting or any other visual stream.</p>
+                        <h2 class="wm-moodboard-panel-title">{{ __('Create A New Board') }}</h2>
+                        <p class="wm-moodboard-panel-copy">{{ __('Start from common wedding boards or create a fully custom one for styling, stationery, lighting or any other visual stream.') }}</p>
                     </div>
 
                     <div class="wm-moodboard-actions">
                         <button type="button" class="wm-moodboard-pill" wire:click="openBoardModal('Makeup')">
                             <x-heroicon-o-sparkles />
-                            <span>Makeup</span>
+                            <span>{{ __('Makeup') }}</span>
                         </button>
                         <button type="button" class="wm-moodboard-pill" wire:click="openBoardModal('Florals')">
                             <x-heroicon-o-swatch />
-                            <span>Florals</span>
+                            <span>{{ __('Florals') }}</span>
                         </button>
                         <button type="button" class="wm-moodboard-pill" wire:click="openBoardModal('Tablescape')">
                             <x-heroicon-o-squares-2x2 />
-                            <span>Tablescape</span>
+                            <span>{{ __('Tablescape') }}</span>
                         </button>
                         <button type="button" class="wm-moodboard-pill" wire:click="openBoardModal">
                             <x-heroicon-o-plus />
-                            <span>Custom board</span>
+                            <span>{{ __('Custom board') }}</span>
                         </button>
                     </div>
                 </div>
@@ -882,13 +882,13 @@
             <section class="wm-moodboard-section">
                 <div class="wm-moodboard-panel-head">
                     <div>
-                        <h2 class="wm-moodboard-panel-title">Supplier Boards</h2>
-                        <p class="wm-moodboard-panel-copy">These references already come from supplier-related materials saved inside the project.</p>
+                        <h2 class="wm-moodboard-panel-title">{{ __('Supplier Boards') }}</h2>
+                        <p class="wm-moodboard-panel-copy">{{ __('These references already come from supplier-related materials saved inside the project.') }}</p>
                     </div>
                 </div>
 
                 @if ($supplierBoards->isEmpty())
-                    <div class="wm-moodboard-empty">No supplier moodboards yet. As soon as images are uploaded from supplier management, they will appear here automatically.</div>
+                    <div class="wm-moodboard-empty">{{ __('No supplier moodboards yet. As soon as images are uploaded from supplier management, they will appear here automatically.') }}</div>
                 @else
                     <div class="wm-moodboard-grid">
                         @foreach ($supplierBoards as $board)
@@ -898,15 +898,15 @@
                                         <h3 class="wm-moodboard-board-title">{{ $board['title'] }}</h3>
                                         <p class="wm-moodboard-board-subtitle">{{ $board['subtitle'] }}</p>
                                         <div class="wm-moodboard-board-meta">
-                                            <span class="wm-moodboard-tag">{{ $board['images']->count() }} images</span>
-                                            <span class="wm-moodboard-tag">Supplier linked</span>
+                                            <span class="wm-moodboard-tag">{{ trans_choice(':count image|:count images', (int) ($board['images']->count())) }}</span>
+                                            <span class="wm-moodboard-tag">{{ __('Supplier linked') }}</span>
                                         </div>
                                     </div>
 
                                     <div class="wm-moodboard-board-actions">
                                         <button type="button" class="wm-moodboard-link" wire:click="openImageModal('supplier', {{ $board['id'] }})">
                                             <x-heroicon-o-photo />
-                                            <span>Add image</span>
+                                            <span>{{ __('Add image') }}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -914,7 +914,7 @@
                                 <div class="wm-moodboard-masonry">
                                     @foreach ($board['images'] as $image)
                                         <article class="wm-moodboard-card">
-                                            <img class="wm-moodboard-card-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" alt="Moodboard image">
+                                            <img class="wm-moodboard-card-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" alt="{{ __('Moodboard image') }}">
                                             <div class="wm-moodboard-card-body">
                                                 <div class="wm-moodboard-card-copy">
                                                     @if ($image->description)
@@ -938,13 +938,13 @@
             <section class="wm-moodboard-section">
                 <div class="wm-moodboard-panel-head">
                     <div>
-                        <h2 class="wm-moodboard-panel-title">Custom Boards</h2>
-                        <p class="wm-moodboard-panel-copy">Curate visual territories that go beyond suppliers: makeup, florals, table styling, stationery and more.</p>
+                        <h2 class="wm-moodboard-panel-title">{{ __('Custom Boards') }}</h2>
+                        <p class="wm-moodboard-panel-copy">{{ __('Curate visual territories that go beyond suppliers: makeup, florals, table styling, stationery and more.') }}</p>
                     </div>
                 </div>
 
                 @if ($customBoards->isEmpty())
-                    <div class="wm-moodboard-empty">No custom moodboards yet. Create one from the buttons above to start curating the event aesthetic.</div>
+                    <div class="wm-moodboard-empty">{{ __('No custom moodboards yet. Create one from the buttons above to start curating the event aesthetic.') }}</div>
                 @else
                     <div class="wm-moodboard-grid">
                         @foreach ($customBoards as $board)
@@ -956,13 +956,13 @@
                                         <div class="wm-moodboard-board-meta">
                                             @if ($board['source_type'] === \App\Models\ProjectMoodboard::SOURCE_PINTEREST)
                                                 <span class="wm-moodboard-tag">Pinterest</span>
-                                                <span class="wm-moodboard-tag">Embedded board</span>
+                                                <span class="wm-moodboard-tag">{{ __('Embedded board') }}</span>
                                             @elseif ($board['source_type'] === \App\Models\ProjectMoodboard::SOURCE_PDF)
                                                 <span class="wm-moodboard-tag">PDF</span>
-                                                <span class="wm-moodboard-tag">Embedded document</span>
+                                                <span class="wm-moodboard-tag">{{ __('Embedded document') }}</span>
                                             @else
-                                                <span class="wm-moodboard-tag">{{ $board['images']->count() }} images</span>
-                                                <span class="wm-moodboard-tag">Upload board</span>
+                                                <span class="wm-moodboard-tag">{{ trans_choice(':count image|:count images', (int) ($board['images']->count())) }}</span>
+                                                <span class="wm-moodboard-tag">{{ __('Upload board') }}</span>
                                             @endif
                                         </div>
                                     </div>
@@ -971,7 +971,7 @@
                                         @if ($board['source_type'] === \App\Models\ProjectMoodboard::SOURCE_UPLOAD)
                                             <button type="button" class="wm-moodboard-link" wire:click="openImageModal('custom', {{ $board['id'] }})">
                                                 <x-heroicon-o-photo />
-                                                <span>Add image</span>
+                                                <span>{{ __('Add image') }}</span>
                                             </button>
                                         @endif
                                         <button type="button" class="wm-moodboard-icon-button is-danger" wire:click="promptDeleteBoard({{ $board['id'] }})">
@@ -996,22 +996,22 @@
                                             <p class="wm-moodboard-pdf-name">{{ $board['pdf_original_name'] ?: $board['title'] . '.pdf' }}</p>
                                             <a class="wm-moodboard-link" href="{{ $board['pdf_url'] }}" target="_blank" rel="noopener">
                                                 <x-heroicon-o-arrow-top-right-on-square />
-                                                <span>Open</span>
+                                                <span>{{ __('Open') }}</span>
                                             </a>
                                         </div>
                                         <iframe
                                             class="wm-moodboard-pdf-frame"
                                             src="{{ $board['pdf_url'] }}#view=FitH"
-                                            title="{{ $board['title'] }} PDF moodboard"
+                                            title="{{ __(':board PDF moodboard', ['board' => $board['title']]) }}"
                                         ></iframe>
                                     </div>
                                 @elseif ($board['images']->isEmpty())
-                                    <div class="wm-moodboard-empty">This board is ready. Add the first image to start shaping its direction.</div>
+                                    <div class="wm-moodboard-empty">{{ __('This board is ready. Add the first image to start shaping its direction.') }}</div>
                                 @else
                                     <div class="wm-moodboard-masonry">
                                         @foreach ($board['images'] as $image)
                                             <article class="wm-moodboard-card">
-                                                <img class="wm-moodboard-card-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" alt="Moodboard image">
+                                                <img class="wm-moodboard-card-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->image_path) }}" alt="{{ __('Moodboard image') }}">
                                                 <div class="wm-moodboard-card-body">
                                                     <div class="wm-moodboard-card-copy">
                                                         @if ($image->description)
@@ -1039,8 +1039,8 @@
             <div class="wm-moodboard-modal" role="dialog" aria-modal="true">
                 <div class="wm-moodboard-modal-head">
                     <div>
-                        <h3 class="wm-moodboard-modal-title">Create Moodboard</h3>
-                        <p class="wm-moodboard-modal-copy">Define a board title and an optional note so the visual direction is immediately clear.</p>
+                        <h3 class="wm-moodboard-modal-title">{{ __('Create Moodboard') }}</h3>
+                        <p class="wm-moodboard-modal-copy">{{ __('Define a board title and an optional note so the visual direction is immediately clear.') }}</p>
                     </div>
 
                     <button type="button" class="wm-moodboard-icon-button" wire:click="closeBoardModal">
@@ -1049,7 +1049,7 @@
                 </div>
 
                 <div class="wm-moodboard-field">
-                    <label for="moodboard-title">Board title</label>
+                    <label for="moodboard-title">{{ __('Board title') }}</label>
                     <input id="moodboard-title" type="text" class="wm-moodboard-input" wire:model="boardForm.title">
                     @error('boardForm.title')
                         <p class="wm-moodboard-error">{{ $message }}</p>
@@ -1057,11 +1057,11 @@
                 </div>
 
                 <div class="wm-moodboard-field">
-                    <label>Source</label>
+                    <label>{{ __('Source') }}</label>
                     <div class="wm-moodboard-source">
                         <label class="wm-moodboard-source-option">
                             <input type="radio" value="{{ \App\Models\ProjectMoodboard::SOURCE_UPLOAD }}" wire:model.live="boardForm.source_type">
-                            <span>Upload images</span>
+                            <span>{{ __('Upload images') }}</span>
                         </label>
                         <label class="wm-moodboard-source-option">
                             <input type="radio" value="{{ \App\Models\ProjectMoodboard::SOURCE_PINTEREST }}" wire:model.live="boardForm.source_type">
@@ -1076,7 +1076,7 @@
 
                 @if (($boardForm['source_type'] ?? \App\Models\ProjectMoodboard::SOURCE_UPLOAD) === \App\Models\ProjectMoodboard::SOURCE_PINTEREST)
                     <div class="wm-moodboard-field">
-                        <label for="moodboard-pinterest-url">Pinterest board URL</label>
+                        <label for="moodboard-pinterest-url">{{ __('Pinterest board URL') }}</label>
                         <input id="moodboard-pinterest-url" type="url" class="wm-moodboard-input" wire:model="boardForm.pinterest_board_url">
                         @error('boardForm.pinterest_board_url')
                             <p class="wm-moodboard-error">{{ $message }}</p>
@@ -1086,23 +1086,23 @@
 
                 @if (($boardForm['source_type'] ?? \App\Models\ProjectMoodboard::SOURCE_UPLOAD) === \App\Models\ProjectMoodboard::SOURCE_PDF)
                     <div class="wm-moodboard-field">
-                        <label for="moodboard-pdf-upload">PDF file</label>
+                        <label for="moodboard-pdf-upload">{{ __('PDF file') }}</label>
                         <input id="moodboard-pdf-upload" class="wm-moodboard-file-input" type="file" accept="application/pdf,.pdf" wire:model="boardPdfUpload">
                         @error('boardPdfUpload')
                             <p class="wm-moodboard-error">{{ $message }}</p>
                         @enderror
-                        <div wire:loading wire:target="boardPdfUpload" class="wm-moodboard-error">Uploading PDF...</div>
+                        <div wire:loading wire:target="boardPdfUpload" class="wm-moodboard-error">{{ __('Uploading PDF...') }}</div>
                     </div>
                 @endif
 
                 <div class="wm-moodboard-field">
-                    <label for="moodboard-notes">Notes</label>
+                    <label for="moodboard-notes">{{ __('Notes') }}</label>
                     <textarea id="moodboard-notes" class="wm-moodboard-textarea" wire:model="boardForm.notes"></textarea>
                 </div>
 
                 <div class="wm-moodboard-modal-actions">
-                    <x-filament::button color="gray" wire:click="closeBoardModal">Cancel</x-filament::button>
-                    <x-filament::button wire:click="saveBoard">Create board</x-filament::button>
+                    <x-filament::button color="gray" wire:click="closeBoardModal">{{ __('Cancel') }}</x-filament::button>
+                    <x-filament::button wire:click="saveBoard">{{ __('Create board') }}</x-filament::button>
                 </div>
             </div>
         @endif
@@ -1112,8 +1112,8 @@
             <div class="wm-moodboard-modal" role="dialog" aria-modal="true">
                 <div class="wm-moodboard-modal-head">
                     <div>
-                        <h3 class="wm-moodboard-modal-title">Add Image</h3>
-                        <p class="wm-moodboard-modal-copy">Upload a new reference to enrich this moodboard.</p>
+                        <h3 class="wm-moodboard-modal-title">{{ __('Add Image') }}</h3>
+                        <p class="wm-moodboard-modal-copy">{{ __('Upload a new reference to enrich this moodboard.') }}</p>
                     </div>
 
                     <button type="button" class="wm-moodboard-icon-button" wire:click="closeImageModal">
@@ -1122,14 +1122,14 @@
                 </div>
 
                 <div class="wm-moodboard-field">
-                    <label for="moodboard-image-upload">Image</label>
+                    <label for="moodboard-image-upload">{{ __('Image') }}</label>
                     <input id="moodboard-image-upload" type="file" multiple wire:model="imageUploads">
 
                     @if (! empty($imageUploads))
                         <div class="wm-moodboard-preview">
                             @foreach ($imageUploads as $upload)
                                 <div class="wm-moodboard-preview-item">
-                                    <img src="{{ $upload->temporaryUrl() }}" alt="Preview">
+                                    <img src="{{ $upload->temporaryUrl() }}" alt="{{ __('Preview') }}">
                                 </div>
                             @endforeach
                         </div>
@@ -1137,7 +1137,7 @@
                 </div>
 
                 <div class="wm-moodboard-field">
-                    <label for="moodboard-image-category">Category</label>
+                    <label for="moodboard-image-category">{{ __('Category') }}</label>
                     <select id="moodboard-image-category" class="wm-moodboard-select" wire:model="imageForm.image_category">
                         @foreach (\App\Models\ProjectImage::CATEGORY_OPTIONS as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
@@ -1146,18 +1146,18 @@
                 </div>
 
                 <div class="wm-moodboard-field">
-                    <label for="moodboard-image-description">Description</label>
+                    <label for="moodboard-image-description">{{ __('Description') }}</label>
                     <textarea id="moodboard-image-description" class="wm-moodboard-textarea" wire:model="imageForm.description"></textarea>
                 </div>
 
                 <label class="wm-moodboard-toggle">
                     <input type="checkbox" wire:model="imageForm.is_client_visible">
-                    <span>Visible to client</span>
+                    <span>{{ __('Visible to client') }}</span>
                 </label>
 
                 <div class="wm-moodboard-modal-actions">
-                    <x-filament::button color="gray" wire:click="closeImageModal">Cancel</x-filament::button>
-                    <x-filament::button wire:click="saveImage">Save image</x-filament::button>
+                    <x-filament::button color="gray" wire:click="closeImageModal">{{ __('Cancel') }}</x-filament::button>
+                    <x-filament::button wire:click="saveImage">{{ __('Save image') }}</x-filament::button>
                 </div>
             </div>
         @endif
@@ -1167,14 +1167,14 @@
             <div class="wm-moodboard-modal" role="dialog" aria-modal="true">
                 <div class="wm-moodboard-modal-head">
                     <div>
-                        <h3 class="wm-moodboard-modal-title">Delete Image</h3>
-                        <p class="wm-moodboard-modal-copy">This image will be permanently removed from the project moodboard.</p>
+                        <h3 class="wm-moodboard-modal-title">{{ __('Delete Image') }}</h3>
+                        <p class="wm-moodboard-modal-copy">{{ __('This image will be permanently removed from the project moodboard.') }}</p>
                     </div>
                 </div>
 
                 <div class="wm-moodboard-modal-actions">
-                    <x-filament::button color="gray" wire:click="cancelDeleteImage">Cancel</x-filament::button>
-                    <x-filament::button color="danger" wire:click="confirmDeleteImage">Delete image</x-filament::button>
+                    <x-filament::button color="gray" wire:click="cancelDeleteImage">{{ __('Cancel') }}</x-filament::button>
+                    <x-filament::button color="danger" wire:click="confirmDeleteImage">{{ __('Delete image') }}</x-filament::button>
                 </div>
             </div>
         @endif
@@ -1184,14 +1184,14 @@
             <div class="wm-moodboard-modal" role="dialog" aria-modal="true">
                 <div class="wm-moodboard-modal-head">
                     <div>
-                        <h3 class="wm-moodboard-modal-title">Delete Moodboard</h3>
-                        <p class="wm-moodboard-modal-copy">Deleting this board will also remove all images currently attached to it.</p>
+                        <h3 class="wm-moodboard-modal-title">{{ __('Delete Moodboard') }}</h3>
+                        <p class="wm-moodboard-modal-copy">{{ __('Deleting this board will also remove all images currently attached to it.') }}</p>
                     </div>
                 </div>
 
                 <div class="wm-moodboard-modal-actions">
-                    <x-filament::button color="gray" wire:click="cancelDeleteBoard">Cancel</x-filament::button>
-                    <x-filament::button color="danger" wire:click="confirmDeleteBoard">Delete board</x-filament::button>
+                    <x-filament::button color="gray" wire:click="cancelDeleteBoard">{{ __('Cancel') }}</x-filament::button>
+                    <x-filament::button color="danger" wire:click="confirmDeleteBoard">{{ __('Delete board') }}</x-filament::button>
                 </div>
             </div>
         @endif

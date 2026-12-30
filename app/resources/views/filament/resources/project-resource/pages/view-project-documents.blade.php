@@ -428,19 +428,19 @@
 
         <section class="wm-documents-summary">
             <article class="wm-event-card wm-doc-stat">
-                <p class="wm-doc-label">Total documents</p>
+                <p class="wm-doc-label">{{ __('Total documents') }}</p>
                 <p class="wm-doc-stat-value">{{ $summary['total_count'] }}</p>
             </article>
             <article class="wm-event-card wm-doc-stat">
-                <p class="wm-doc-label">Project documents</p>
+                <p class="wm-doc-label">{{ __('Project documents') }}</p>
                 <p class="wm-doc-stat-value">{{ $summary['project_documents_count'] }}</p>
             </article>
             <article class="wm-event-card wm-doc-stat">
-                <p class="wm-doc-label">Supplier documents</p>
+                <p class="wm-doc-label">{{ __('Supplier documents') }}</p>
                 <p class="wm-doc-stat-value">{{ $summary['supplier_documents_count'] }}</p>
             </article>
             <article class="wm-event-card wm-doc-stat">
-                <p class="wm-doc-label">Suppliers covered</p>
+                <p class="wm-doc-label">{{ __('Suppliers covered') }}</p>
                 <p class="wm-doc-stat-value">{{ $summary['suppliers_count'] }}</p>
             </article>
         </section>
@@ -449,13 +449,13 @@
             <article class="wm-event-card wm-doc-panel">
                 <div class="wm-doc-panel-head">
                     <div>
-                        <p class="wm-doc-label">Highlighted</p>
-                        <h3 class="wm-doc-panel-title">Project documents</h3>
-                        <p class="wm-doc-panel-copy">General files such as contracts, signed agreements and project-level paperwork.</p>
+                        <p class="wm-doc-label">{{ __('Highlighted') }}</p>
+                        <h3 class="wm-doc-panel-title">{{ __('Project documents') }}</h3>
+                        <p class="wm-doc-panel-copy">{{ __('General files such as contracts, signed agreements and project-level paperwork.') }}</p>
                     </div>
                     @if (! auth()->user()?->isCustomer())
                         <button type="button" class="wm-doc-action is-secondary" wire:click="mountAction('addProjectDocument')">
-                            Add document
+                            {{ __('Add document') }}
                         </button>
                     @endif
                 </div>
@@ -474,11 +474,11 @@
                             </div>
                             <div class="wm-doc-uploaded">{{ $document->created_at?->format('d/m/Y H:i') ?? '-' }}</div>
                             <a class="wm-doc-action" href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($document->file_path) }}" target="_blank" rel="noopener">
-                                Open document
+                                {{ __('Open document') }}
                             </a>
                         </div>
                     @empty
-                        <div class="wm-doc-empty">No general project documents yet.</div>
+                        <div class="wm-doc-empty">{{ __('No general project documents yet.') }}</div>
                     @endforelse
                 </div>
             </article>
@@ -486,9 +486,9 @@
             <article class="wm-event-card wm-doc-panel">
                 <div class="wm-doc-panel-head">
                     <div>
-                        <p class="wm-doc-label">Suppliers</p>
-                        <h3 class="wm-doc-panel-title">Supplier documents</h3>
-                        <p class="wm-doc-panel-copy">Quotes, contracts, invoices and payment receipts connected to confirmed suppliers.</p>
+                        <p class="wm-doc-label">{{ __('Suppliers') }}</p>
+                        <h3 class="wm-doc-panel-title">{{ __('Supplier documents') }}</h3>
+                        <p class="wm-doc-panel-copy">{{ __('Quotes, contracts, invoices and payment receipts connected to confirmed suppliers.') }}</p>
                     </div>
                 </div>
 
@@ -511,9 +511,9 @@
 
                             <div class="wm-doc-table">
                                 <div class="wm-doc-table-head">
-                                    <span>Type</span>
-                                    <span>Document</span>
-                                    <span>Uploaded</span>
+                                    <span>{{ __('Type') }}</span>
+                                    <span>{{ __('Document') }}</span>
+                                    <span>{{ __('Uploaded') }}</span>
                                     <span></span>
                                 </div>
                                 @foreach ($group['documents'] as $document)
@@ -529,14 +529,14 @@
                                         </div>
                                         <div class="wm-doc-uploaded">{{ $document->created_at?->format('d/m/Y H:i') ?? '-' }}</div>
                                         <a class="wm-doc-action" href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($document->file_path) }}" target="_blank" rel="noopener">
-                                            Open
+                                            {{ __('Open') }}
                                         </a>
                                     </div>
                                 @endforeach
                             </div>
                         </section>
                     @empty
-                        <div class="wm-doc-empty">No supplier documents yet.</div>
+                        <div class="wm-doc-empty">{{ __('No supplier documents yet.') }}</div>
                     @endforelse
                 </div>
             </article>

@@ -167,7 +167,7 @@ class EditProjectLayout extends Page
         $this->refreshPreviewImage();
         $this->dispatch('seating-background-updated', url: $this->getBackgroundImageUrl());
 
-        Notification::make()->title('Background image updated')->success()->send();
+        Notification::make()->title(__('Background image updated'))->success()->send();
     }
 
     public function updatedBackgroundUpload(): void
@@ -190,7 +190,7 @@ class EditProjectLayout extends Page
         $this->refreshPreviewImage();
         $this->dispatch('seating-background-updated', url: null);
 
-        Notification::make()->title('Background image removed')->success()->send();
+        Notification::make()->title(__('Background image removed'))->success()->send();
     }
 
     public function addTable(string $type): array
@@ -459,7 +459,7 @@ class EditProjectLayout extends Page
         $this->currentSeatingPlan->unsetRelation('layoutElements');
         $this->refreshPreviewImage();
 
-        Notification::make()->title('Layout element deleted')->success()->send();
+        Notification::make()->title(__('Layout element deleted'))->success()->send();
     }
 
     public function deleteTable(int $tableId): void
@@ -476,7 +476,7 @@ class EditProjectLayout extends Page
         $this->currentSeatingPlan->unsetRelation('tables');
         $this->refreshPreviewImage();
 
-        Notification::make()->title('Table deleted')->success()->send();
+        Notification::make()->title(__('Table deleted'))->success()->send();
     }
 
     public function duplicateTable(int $tableId): ?int
@@ -521,7 +521,7 @@ class EditProjectLayout extends Page
         $this->currentSeatingPlan->unsetRelation('tables');
         $this->refreshPreviewImage();
 
-        Notification::make()->title('Table duplicated')->success()->send();
+        Notification::make()->title(__('Table duplicated'))->success()->send();
 
         return $table->id;
     }

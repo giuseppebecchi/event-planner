@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjectStrategicInfoDetail extends Model
 {
+    use BelongsToOrganization;
+
     protected $fillable = ['day_key', 'content', 'image_paths', 'status', 'completed_at'];
 
     protected $casts = ['image_paths' => 'array', 'completed_at' => 'datetime'];

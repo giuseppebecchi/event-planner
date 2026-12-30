@@ -37,7 +37,7 @@ class PublicProjectRsvpLookupController extends Controller
         if (! $guest) {
             return back()
                 ->withInput()
-                ->with('lookup_error', 'We could not access your RSVP with these details. Please contact the couple.');
+                ->with('lookup_error', __('We could not access your RSVP with these details. Please contact the couple.'));
         }
 
         return redirect()->route('public.rsvp.show', ['token' => $guest->rsvp_token]);
@@ -52,6 +52,7 @@ class PublicProjectRsvpLookupController extends Controller
         }
 
         abort_if(! $project, 404);
+        app()->setLocale($project->materialLanguage()->value);
 
         $website = $project->websiteConfiguration();
 

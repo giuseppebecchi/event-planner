@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\LeadResource\Pages;
 
 use App\Filament\Resources\LeadResource;
+use App\Filament\Resources\LeadResource\Pages\Concerns\TranslatesLeadBreadcrumb;
 use App\Models\Category;
 use App\Support\SideEventBudget;
 use Filament\Actions\Action;
@@ -14,6 +15,8 @@ use Illuminate\Support\Collection;
 
 class ViewLeadBudgetComposition extends Page
 {
+    use TranslatesLeadBreadcrumb;
+
     use InteractsWithRecord;
 
     protected static string $resource = LeadResource::class;
@@ -35,20 +38,21 @@ class ViewLeadBudgetComposition extends Page
 
     public function getTitle(): string
     {
-        return sprintf('%s Budget composition', $this->getRecordTitle());
+        return __(':name Budget composition', ['name' => $this->getRecordTitle()]);
     }
 
     protected function getHeaderActions(): array
     {
         return [
             Action::make('downloadClientBudgetPdf')
-                ->label('Download client budget PDF')
+                ->label(__('Download client budget PDF'))
+                ->visible(fn (): bool => auth()->user()?->canSendLeadProposal() ?? true)
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('primary')
                 ->url(fn (): string => route('admin.leads.budget.pdf', ['lead' => $this->getRecord()]))
                 ->openUrlInNewTab(),
             Action::make('populateDefaults')
-                ->label('Populate defaults')
+                ->label(__('Populate defaults'))
                 ->icon('heroicon-o-sparkles')
                 ->color('gray')
                 ->requiresConfirmation()
@@ -56,7 +60,7 @@ class ViewLeadBudgetComposition extends Page
                     $this->data = [...$this->data, ...$this->getDefaultData()];
 
                     Notification::make()
-                        ->title('Budget defaults loaded')
+                        ->title(__('Budget defaults loaded'))
                         ->success()
                         ->send();
                 }),
@@ -84,7 +88,7 @@ class ViewLeadBudgetComposition extends Page
         ])->save();
 
         Notification::make()
-            ->title('Budget saved')
+            ->title(__('Budget saved'))
             ->success()
             ->send();
     }

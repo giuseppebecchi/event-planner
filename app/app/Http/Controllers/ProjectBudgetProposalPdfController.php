@@ -39,7 +39,7 @@ class ProjectBudgetProposalPdfController extends Controller
 
     protected function viewData(Project $project, CategoryBudget $categoryBudget, Collection $proposals, bool $usesFallback): array
     {
-        $isVenue = (int) $categoryBudget->category_id === Supplier::LOCATION_CATEGORY_ID;
+        $isVenue = (int) $categoryBudget->category_id === Supplier::locationCategoryId();
 
         return [
             'previewOnly' => false,
@@ -66,7 +66,7 @@ class ProjectBudgetProposalPdfController extends Controller
     public function previewHtml(Supplier $supplier): string
     {
         $project = new Project(['name' => 'Venue proposal preview']);
-        $budget = new CategoryBudget(['category_id' => Supplier::LOCATION_CATEGORY_ID]);
+        $budget = new CategoryBudget(['category_id' => Supplier::locationCategoryId()]);
         $budget->setRelation('category', $supplier->category);
         $proposal = new CategoryBudgetSupplier;
         $proposal->setRelation('supplier', $supplier);

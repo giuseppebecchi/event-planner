@@ -499,13 +499,53 @@
     filter: drop-shadow(0 3px 10px rgba(45, 42, 38, 0.85));
 }
 
-/* Keep the Leads dropdown immediately after Dashboard in the top navigation. */
+/* Keep Leads and Projects together after Dashboard in the top navigation. */
 .fi-topbar-nav-groups > :first-child {
-    order: -2;
+    order: -3;
 }
 
 .fi-topbar-nav-groups > .wm-leads-navigation-group {
+    order: -2;
+}
+
+.fi-topbar-nav-groups > .wm-projects-navigation-group {
     order: -1;
+}
+
+.fi-dropdown-panel:has(> .fi-dropdown-list > .wm-setup-section) {
+    max-height: 70dvh;
+    overflow-y: auto;
+}
+
+.fi-dropdown-panel:has(> .fi-dropdown-list > .wm-setup-section) > .fi-dropdown-list:not(:has(> .fi-dropdown-list-item)) {
+    display: none;
+}
+
+.fi-dropdown-list-item.wm-setup-section,
+.wm-setup-section > .fi-sidebar-item-btn {
+    margin-block-end: 0.125rem;
+    border-inline-start: 0.1875rem solid var(--cup-topbar-soft);
+    background-color: #e6edf2;
+    color: var(--cup-topbar);
+    pointer-events: none;
+}
+
+.dark :is(.fi-dropdown-list-item.wm-setup-section, .wm-setup-section > .fi-sidebar-item-btn) {
+    border-inline-start-color: var(--cup-gold);
+    background-color: var(--cup-topbar);
+    color: #f5f9fd;
+}
+
+.fi-dropdown-list-item.wm-setup-section > .fi-icon,
+.wm-setup-section > .fi-sidebar-item-btn > .fi-icon {
+    color: inherit;
+}
+
+.wm-setup-section > .fi-dropdown-list-item-label,
+.wm-setup-section > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
 }
 
 @media (max-height: 760px) {

@@ -16,6 +16,11 @@ class LeadStats extends Page
 
     protected static ?string $navigationLabel = 'Stats';
 
+    public static function getNavigationLabel(): string
+    {
+        return __(parent::getNavigationLabel());
+    }
+
     protected static string|UnitEnum|null $navigationGroup = 'Leads';
 
     protected static ?int $navigationSort = 2;
@@ -30,7 +35,7 @@ class LeadStats extends Page
 
     public static function canAccess(): bool
     {
-        return ! auth()->user()?->isCustomer();
+        return ! auth()->user()?->isCustomer() && (auth()->user()?->canAccessNavigationModule('lead-stats') ?? true);
     }
 
     public static function shouldRegisterNavigation(): bool
@@ -77,9 +82,10 @@ class LeadStats extends Page
         $lost = $leads->whereIn('status', ['rejected', 'lost'])->count();
         $completedQuestionnaires = $leads->whereNotNull('form_completed_at')->count();
         $sentQuestionnaires = $leads->whereNotNull('form_sent_at')->count();
-        $budgets = $leads->pluck('budget_amount')->filter(fn ($value): bool => $value !== null && (float) $value > 0)->map(fn ($value): float => (float) $value);
-        $quotedFees = $leads->sum(fn (Lead $lead): float => $this->planningFee($lead));
-        $wonFees = $leads->filter(fn (Lead $lead): bool => $this->isConverted($lead))->sum(fn (Lead $lead): float => $this->planningFee($lead));
+        $canViewAmounts = auth()->user()?->canViewAmounts() ?? true;
+        $budgets = ($canViewAmounts ? $leads : collect())->pluck('budget_amount')->filter(fn ($value): bool => $value !== null && (float) $value > 0)->map(fn ($value): float => (float) $value);
+        $quotedFees = $canViewAmounts ? $leads->sum(fn (Lead $lead): float => $this->planningFee($lead)) : 0;
+        $wonFees = $canViewAmounts ? $leads->filter(fn (Lead $lead): bool => $this->isConverted($lead))->sum(fn (Lead $lead): float => $this->planningFee($lead)) : 0;
         $salesCycles = $leads
             ->filter(fn (Lead $lead): bool => $this->isConverted($lead))
             ->map(function (Lead $lead): ?int {
@@ -90,7 +96,7 @@ class LeadStats extends Page
             ->filter(fn ($days): bool => $days !== null);
 
         return [
-            'period_label' => $this->selectedYear === 'all' ? 'All years' : $this->selectedYear,
+            'period_label' => $this->selectedYear === 'all' ? __('All years') : $this->selectedYear,
             'total' => $total,
             'qualified' => $qualified,
             'proposed' => $proposed,
@@ -114,16 +120,16 @@ class LeadStats extends Page
                 $monthLeads = $leads->filter(fn (Lead $lead): bool => $this->inquiryDate($lead)->month === $month);
 
                 return [
-                    'label' => Carbon::create(null, $month, 1)->format('M'),
+                    'label' => Carbon::create(null, $month, 1)->locale(app()->getLocale())->translatedFormat('M'),
                     'leads' => $monthLeads->count(),
                     'converted' => $monthLeads->filter(fn (Lead $lead): bool => $this->isConverted($lead))->count(),
                 ];
             })->all(),
             'funnel' => [
-                ['label' => 'Inquiries', 'value' => $total, 'rate' => 100],
-                ['label' => 'Qualified', 'value' => $qualified, 'rate' => $this->percentage($qualified, $total)],
-                ['label' => 'Proposal sent', 'value' => $proposed, 'rate' => $this->percentage($proposed, $total)],
-                ['label' => 'Converted', 'value' => $converted, 'rate' => $this->percentage($converted, $total)],
+                ['label' => __('Inquiries'), 'value' => $total, 'rate' => 100],
+                ['label' => __('Qualified'), 'value' => $qualified, 'rate' => $this->percentage($qualified, $total)],
+                ['label' => __('Proposal sent'), 'value' => $proposed, 'rate' => $this->percentage($proposed, $total)],
+                ['label' => __('Converted'), 'value' => $converted, 'rate' => $this->percentage($converted, $total)],
             ],
             'sources' => $this->sourcePerformance($leads),
             'statuses' => $this->distribution($leads, 'status', Lead::STATUS_OPTIONS),
@@ -132,7 +138,7 @@ class LeadStats extends Page
             'origins' => $this->relationDistribution($leads, fn (Lead $lead): ?string => $lead->country ?: $lead->nationality, 8),
             'ceremonies' => $this->distribution($leads, 'ceremony_type', Lead::CEREMONY_TYPE_OPTIONS),
             'venue_requests' => $this->distribution($leads, 'location_request_type', Lead::LOCATION_REQUEST_TYPE_OPTIONS),
-            'budget_bands' => $this->bandDistribution($leads, 'budget_amount', [
+            'budget_bands' => $this->bandDistribution($canViewAmounts ? $leads : collect(), 'budget_amount', [
                 ['label' => '< EUR 50k', 'min' => 0, 'max' => 50000],
                 ['label' => 'EUR 50–100k', 'min' => 50000, 'max' => 100000],
                 ['label' => 'EUR 100–200k', 'min' => 100000, 'max' => 200000],
@@ -201,7 +207,7 @@ class LeadStats extends Page
                 $converted = $items->filter(fn (Lead $lead): bool => $this->isConverted($lead))->count();
 
                 return [
-                    'label' => Lead::SOURCE_OPTIONS[$source] ?? ucfirst(str_replace('_', ' ', $source)),
+                    'label' => __(Lead::SOURCE_OPTIONS[$source] ?? ucfirst(str_replace('_', ' ', $source))),
                     'value' => $items->count(),
                     'converted' => $converted,
                     'rate' => $this->percentage($converted, $items->count()),
@@ -214,6 +220,8 @@ class LeadStats extends Page
 
     protected function distribution(Collection $leads, string $field, array $labels): array
     {
+        $labels = array_map('__', $labels);
+
         return $this->relationDistribution(
             $leads,
             fn (Lead $lead): ?string => filled($lead->{$field}) ? ($labels[$lead->{$field}] ?? $lead->{$field}) : null,
@@ -253,7 +261,7 @@ class LeadStats extends Page
             $converted = $items->filter(fn (Lead $lead): bool => $this->isConverted($lead))->count();
 
             return [
-                'label' => $band['label'],
+                'label' => __($band['label']),
                 'value' => $items->count(),
                 'rate' => $this->percentage($items->count(), $known->count()),
                 'conversion_rate' => $this->percentage($converted, $items->count()),

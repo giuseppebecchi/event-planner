@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -67,8 +67,8 @@
             $coverUrl = $project->cover_image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($project->cover_image_path) : null;
             $dateLabel = $project->event_start_date
                 ? ($project->event_end_date && ! $project->event_end_date->isSameDay($project->event_start_date)
-                    ? $project->event_start_date->format('F j') . ' - ' . $project->event_end_date->format('F j, Y')
-                    : $project->event_start_date->format('F j, Y'))
+                    ? $project->materialLanguage()->date($project->event_start_date, 'F j', 'j F') . ' - ' . $project->materialLanguage()->date($project->event_end_date)
+                    : $project->materialLanguage()->date($project->event_start_date))
                 : 'Date to be defined';
             $locationLabel = collect([$project->locality, $project->region])->filter()->implode(', ');
             $partnerLabel = $project->coupleNames();
@@ -86,7 +86,7 @@
                             <span>{{ $partnerLabel }}</span>
                         @endif
                     </div>
-                    <p class="guest-line">RSVP for {{ $guest->displayName() }}</p>
+                    <p class="guest-line">{{ __('RSVP for :name', ['name' => $guest->displayName()]) }}</p>
                 </div>
             </div>
         </section>
@@ -96,7 +96,7 @@
         @endif
 
         @if ($rsvpLocked)
-            <div class="notice is-locked">RSVP changes are currently closed. Please contact your wedding planner for updates.</div>
+            <div class="notice is-locked">{{ __('RSVP changes are currently closed. Please contact your wedding planner for updates.') }}</div>
         @endif
 
         <form class="card" method="POST" action="{{ route('public.rsvp.submit', ['token' => $guest->rsvp_token]) }}">
@@ -107,15 +107,15 @@
             @endphp
 
             <section class="section">
-                <h2>Confirm your attendance</h2>
+                <h2>{{ __('Confirm your attendance') }}</h2>
                 <div class="presence-options">
                     <label class="presence-option">
                         <input type="radio" name="presence_confirmed" value="1" @checked((string) $presenceValue === '1') data-presence-radio>
-                        Yes
+                        {{ __('Yes') }}
                     </label>
                     <label class="presence-option">
                         <input type="radio" name="presence_confirmed" value="0" @checked((string) $presenceValue === '0') data-presence-radio>
-                        No
+                        {{ __('No') }}
                     </label>
                 </div>
             </section>
@@ -123,7 +123,7 @@
             <div data-rsvp-details>
 
             <section class="section">
-                <h2>Guests</h2>
+                <h2>{{ __('Guests') }}</h2>
                 <div class="people">
                     @foreach ($subjects as $subject)
                         @php
@@ -146,15 +146,15 @@
 
                             <div class="person-fields">
                                 @if ($subject['type'] === 'primary')
-                                    <label><span>First name <span class="required-mark">*</span></span><input name="primary_first_name" value="{{ old('primary_first_name', $guest->primary_first_name) }}" required></label>
-                                    <label><span>Last name <span class="required-mark">*</span></span><input name="primary_last_name" value="{{ old('primary_last_name', $guest->primary_last_name) }}" required></label>
+                                    <label><span>{{ __('First name') }} <span class="required-mark">*</span></span><input name="primary_first_name" value="{{ old('primary_first_name', $guest->primary_first_name) }}" required></label>
+                                    <label><span>{{ __('Last name') }} <span class="required-mark">*</span></span><input name="primary_last_name" value="{{ old('primary_last_name', $guest->primary_last_name) }}" required></label>
                                 @elseif ($subject['type'] === 'partner')
-                                    <label><span>First name</span><input name="partner_first_name" value="{{ old('partner_first_name', $guest->partner_first_name) }}"></label>
-                                    <label><span>Last name</span><input name="partner_last_name" value="{{ old('partner_last_name', $guest->partner_last_name) }}"></label>
+                                    <label><span>{{ __('First name') }}</span><input name="partner_first_name" value="{{ old('partner_first_name', $guest->partner_first_name) }}"></label>
+                                    <label><span>{{ __('Last name') }}</span><input name="partner_last_name" value="{{ old('partner_last_name', $guest->partner_last_name) }}"></label>
                                 @else
-                                    <label><span>First name</span><input name="additional_guests[{{ $subject['index'] }}][first_name]" value="{{ old("additional_guests.{$subject['index']}.first_name", $additional['first_name'] ?? '') }}"></label>
-                                    <label><span>Last name</span><input name="additional_guests[{{ $subject['index'] }}][last_name]" value="{{ old("additional_guests.{$subject['index']}.last_name", $additional['last_name'] ?? '') }}"></label>
-                                    <label><span>Role</span><input name="additional_guests[{{ $subject['index'] }}][role]" value="{{ old("additional_guests.{$subject['index']}.role", $additional['role'] ?? '') }}"></label>
+                                    <label><span>{{ __('First name') }}</span><input name="additional_guests[{{ $subject['index'] }}][first_name]" value="{{ old("additional_guests.{$subject['index']}.first_name", $additional['first_name'] ?? '') }}"></label>
+                                    <label><span>{{ __('Last name') }}</span><input name="additional_guests[{{ $subject['index'] }}][last_name]" value="{{ old("additional_guests.{$subject['index']}.last_name", $additional['last_name'] ?? '') }}"></label>
+                                    <label><span>{{ __('Role') }}</span><input name="additional_guests[{{ $subject['index'] }}][role]" value="{{ old("additional_guests.{$subject['index']}.role", $additional['role'] ?? '') }}"></label>
                                     @php
                                         $additionalType = old("additional_guests.{$subject['index']}.type", $additional['type'] ?? '');
                                         $additionalAge = old("additional_guests.{$subject['index']}.age", $additional['age'] ?? '');
@@ -163,18 +163,18 @@
                                     @endphp
                                     <div class="additional-type-age {{ $additionalType === 'Child' ? 'is-child' : '' }} {{ $needsHighChair ? 'needs-high-chair' : '' }}" data-additional-type-age>
                                         <label>
-                                            <span>Type</span>
+                                            <span>{{ __('Type') }}</span>
                                             <select name="additional_guests[{{ $subject['index'] }}][type]" data-additional-type-select>
-                                                <option value="">Type</option>
-                                                <option value="Adult" @selected($additionalType === 'Adult')>Adult</option>
-                                                <option value="Child" @selected($additionalType === 'Child')>Child</option>
-                                                <option value="Guest" @selected($additionalType === 'Guest')>Guest</option>
+                                                <option value="">{{ __('Type') }}</option>
+                                                <option value="Adult" @selected($additionalType === 'Adult')>{{ __('Adult') }}</option>
+                                                <option value="Child" @selected($additionalType === 'Child')>{{ __('Child') }}</option>
+                                                <option value="Guest" @selected($additionalType === 'Guest')>{{ __('Guest') }}</option>
                                             </select>
                                         </label>
                                         <label class="additional-age-field">
-                                            <span>Age</span>
+                                            <span>{{ __('Age') }}</span>
                                             <select name="additional_guests[{{ $subject['index'] }}][age]" data-additional-age-select>
-                                                <option value="">Age</option>
+                                                <option value="">{{ __('Age') }}</option>
                                                 @for ($age = 0; $age <= 18; $age++)
                                                     <option value="{{ $age }}" @selected((string) $additionalAge === (string) $age)>{{ $age }}</option>
                                                 @endfor
@@ -188,7 +188,7 @@
                                                 data-high-chair-checkbox
                                                 @checked((bool) $additionalHighChair)
                                             >
-                                            High chair needed
+                                            {{ __('High chair needed') }}
                                         </label>
                                     </div>
                                 @endif
@@ -205,21 +205,21 @@
                                         );
                                     @endphp
                                     <label>
-                                        <span>{{ $field['label'] }}</span>
+                                        <span>{{ __($field['label']) }}</span>
                                         @if (($field['type'] ?? 'text') === 'select')
                                             <select name="rsvp_response[{{ $field['key'] }}][{{ $subjectKey }}]">
-                                                <option value="">Select</option>
+                                                <option value="">{{ __('Select') }}</option>
                                                 @foreach (($field['options'] ?? []) as $option)
-                                                    <option value="{{ $option }}" @selected($subjectValue === $option)>{{ $option }}</option>
+                                                    <option value="{{ $option }}" @selected($subjectValue === $option)>{{ __($option) }}</option>
                                                 @endforeach
                                             </select>
                                         @elseif (($field['type'] ?? 'text') === 'checkbox')
-                                            <span class="check"><input type="checkbox" name="rsvp_response[{{ $field['key'] }}][{{ $subjectKey }}]" value="1" @checked((bool) $subjectValue)> Yes</span>
+                                            <span class="check"><input type="checkbox" name="rsvp_response[{{ $field['key'] }}][{{ $subjectKey }}]" value="1" @checked((bool) $subjectValue)> {{ __('Yes') }}</span>
                                         @else
                                             <textarea name="rsvp_response[{{ $field['key'] }}][{{ $subjectKey }}]">{{ $subjectValue }}</textarea>
                                         @endif
                                         @if ($field['help_text'])
-                                            <p class="help">{{ $field['help_text'] }}</p>
+                                            <p class="help">{{ __($field['help_text']) }}</p>
                                         @endif
                                     </label>
                                 @endforeach
@@ -230,21 +230,21 @@
             </section>
 
             <section class="section">
-                <h2>Contact information</h2>
+                <h2>{{ __('Contact information') }}</h2>
                 <div class="grid">
-                    <label><span>Email <span class="required-mark">*</span></span><input type="email" name="email" value="{{ old('email', $guest->email) }}" required></label>
-                    <label><span>Phone <span class="required-mark">*</span></span><input name="phone" value="{{ old('phone', $guest->phone) }}" required></label>
-                    <label><span>Address line 1</span><input name="address_line_1" value="{{ old('address_line_1', $guest->address_line_1) }}"></label>
-                    <label><span>Address line 2</span><input name="address_line_2" value="{{ old('address_line_2', $guest->address_line_2) }}"></label>
-                    <label><span>City</span><input name="city" value="{{ old('city', $guest->city) }}"></label>
-                    <label><span>State</span><input name="state" value="{{ old('state', $guest->state) }}"></label>
-                    <label><span>Zip</span><input name="postal_code" value="{{ old('postal_code', $guest->postal_code) }}"></label>
-                    <label><span>Country</span><input name="country" value="{{ old('country', $guest->country) }}"></label>
+                    <label><span>{{ __('Email') }} <span class="required-mark">*</span></span><input type="email" name="email" value="{{ old('email', $guest->email) }}" required></label>
+                    <label><span>{{ __('Phone') }} <span class="required-mark">*</span></span><input name="phone" value="{{ old('phone', $guest->phone) }}" required></label>
+                    <label><span>{{ __('Address line 1') }}</span><input name="address_line_1" value="{{ old('address_line_1', $guest->address_line_1) }}"></label>
+                    <label><span>{{ __('Address line 2') }}</span><input name="address_line_2" value="{{ old('address_line_2', $guest->address_line_2) }}"></label>
+                    <label><span>{{ __('City') }}</span><input name="city" value="{{ old('city', $guest->city) }}"></label>
+                    <label><span>{{ __('State') }}</span><input name="state" value="{{ old('state', $guest->state) }}"></label>
+                    <label><span>{{ __('Zip') }}</span><input name="postal_code" value="{{ old('postal_code', $guest->postal_code) }}"></label>
+                    <label><span>{{ __('Country') }}</span><input name="country" value="{{ old('country', $guest->country) }}"></label>
                 </div>
             </section>
 
             <section class="section">
-                <h2>RSVP questions</h2>
+                <h2>{{ __('RSVP questions') }}</h2>
                 <div class="grid">
                     @foreach ($fields as $field)
                         @continue(! ($field['enabled'] ?? false))
@@ -253,21 +253,21 @@
                         @endphp
                         @continue(($field['response_scope'] ?? 'aggregate') === 'per_guest')
                         <label>
-                            <span>{{ $field['label'] }}</span>
+                            <span>{{ __($field['label']) }}</span>
                             @if (($field['type'] ?? 'text') === 'select')
                                 <select name="rsvp_response[{{ $field['key'] }}]">
-                                    <option value="">Select</option>
+                                    <option value="">{{ __('Select') }}</option>
                                     @foreach (($field['options'] ?? []) as $option)
-                                        <option value="{{ $option }}" @selected($value === $option)>{{ $option }}</option>
+                                        <option value="{{ $option }}" @selected($value === $option)>{{ __($option) }}</option>
                                     @endforeach
                                 </select>
                             @elseif (($field['type'] ?? 'text') === 'checkbox')
-                                <span class="check"><input type="checkbox" name="rsvp_response[{{ $field['key'] }}]" value="1" @checked((bool) $value)> Yes</span>
+                                <span class="check"><input type="checkbox" name="rsvp_response[{{ $field['key'] }}]" value="1" @checked((bool) $value)> {{ __('Yes') }}</span>
                             @else
                                 <textarea name="rsvp_response[{{ $field['key'] }}]">{{ $value }}</textarea>
                             @endif
                             @if ($field['help_text'])
-                                <p class="help">{{ $field['help_text'] }}</p>
+                                <p class="help">{{ __($field['help_text']) }}</p>
                             @endif
                         </label>
                     @endforeach
@@ -276,17 +276,17 @@
 
             <section class="section">
                 @if ($rsvpLocked)
-                    <p class="help">This RSVP is read-only for guests. Only the wedding planner can make changes now.</p>
+                    <p class="help">{{ __('This RSVP is read-only for guests. Only the wedding planner can make changes now.') }}</p>
                 @else
-                    <button type="submit" class="button">Save RSVP</button>
+                    <button type="submit" class="button">{{ __('Save RSVP') }}</button>
                 @endif
             </section>
             </div>
             <section class="section" data-rsvp-decline-submit style="display: none;">
                 @if ($rsvpLocked)
-                    <p class="help">This RSVP is read-only for guests. Only the wedding planner can make changes now.</p>
+                    <p class="help">{{ __('This RSVP is read-only for guests. Only the wedding planner can make changes now.') }}</p>
                 @else
-                    <button type="submit" class="button">Save RSVP</button>
+                    <button type="submit" class="button">{{ __('Save RSVP') }}</button>
                 @endif
             </section>
             </fieldset>

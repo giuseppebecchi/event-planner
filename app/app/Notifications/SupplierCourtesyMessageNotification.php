@@ -35,7 +35,7 @@ class SupplierCourtesyMessageNotification extends Notification
 
         $bodyHtml = collect([
             $this->renderTemplate((string) $template->content),
-            $this->renderTemplate((string) (Template::query()
+            $this->renderTemplate((string) (Template::forOrganization($this->proposal->organization_id)
                 ->where('slug', 'mail-signature')
                 ->whereIn('language', [$this->language(), 'en', 'it'])
                 ->orderByRaw("case when language = ? then 0 when language = 'en' then 1 else 2 end", [$this->language()])
@@ -53,11 +53,11 @@ class SupplierCourtesyMessageNotification extends Notification
 
     protected function template(): Template
     {
-        return Template::query()
+        return Template::forOrganization($this->proposal->organization_id)
             ->where('slug', 'supplier-courtesy-message')
             ->where('language', $this->language())
             ->first()
-            ?: Template::query()
+            ?: Template::forOrganization($this->proposal->organization_id)
                 ->where('slug', 'supplier-courtesy-message')
                 ->where('language', 'it')
                 ->firstOrFail();

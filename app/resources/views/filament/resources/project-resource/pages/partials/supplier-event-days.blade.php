@@ -5,7 +5,7 @@
     $showEmpty = $showEmpty ?? true;
 @endphp
 
-<div class="wm-event-days" aria-label="Event days">
+<div class="wm-event-days" aria-label="{{ __('Event days') }}">
     @forelse ($rows as $eventDayIndex => $eventDay)
         @php($selected = (bool) ($eventDay['selected'] ?? false))
         @if ($editable || $selected)
@@ -32,7 +32,7 @@
                             type="number"
                             min="0"
                             step="0.01"
-                            placeholder="Optional"
+                            placeholder="{{ __('Optional') }}"
                             wire:model="{{ $wirePrefix }}.{{ $eventDayIndex }}.amount"
                             @disabled(! $selected)
                         >
@@ -46,11 +46,11 @@
         @endif
     @empty
         @if ($showEmpty)
-            <p class="wm-event-days-empty">Set the project dates to assign this supplier to event days.</p>
+            <p class="wm-event-days-empty">{{ __('Set the project dates to assign this supplier to event days.') }}</p>
         @endif
     @endforelse
 
     @if (! $editable && collect($rows)->where('selected', true)->isEmpty() && $showEmpty)
-        <p class="wm-event-days-empty">No event days assigned.</p>
+        <p class="wm-event-days-empty">{{ __('No event days assigned.') }}</p>
     @endif
 </div>

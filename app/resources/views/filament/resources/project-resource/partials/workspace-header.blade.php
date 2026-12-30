@@ -3,7 +3,7 @@
         ? now()->startOfDay()->diffInDays($record->event_date->startOfDay(), false)
         : null;
 
-    $dateLabel = $record->event_date?->format('F j, Y') ?? 'Date to be defined';
+    $dateLabel = \App\Support\Language::current()->date($record->event_date) ?? __('Date to be defined');
     $locationLabel = $record->displayLocationLabel();
     $partnerLabel = $record->coupleNames() ?: 'Partners not set';
     $overviewUrl = \App\Filament\Resources\ProjectResource::getUrl('view', ['record' => $record]);
@@ -20,6 +20,20 @@
     $documentsUrl = \App\Filament\Resources\ProjectResource::getUrl('documents', ['record' => $record]);
     $infoUrl = \App\Filament\Resources\ProjectResource::getUrl('edit', ['record' => $record]);
     $isCustomer = auth()->user()?->isCustomer();
+    $moduleLinks = [
+        'budget' => $budgetUrl,
+        'suppliers' => $suppliersUrl,
+        'documents' => $documentsUrl,
+        'checklist' => $checklistUrl,
+        'calendar' => $calendarUrl,
+        'timeline' => $timelineUrl,
+        'moodboard' => $moodboardUrl,
+        'moodboard-studio' => \App\Filament\Resources\ProjectResource::getUrl('moodboard-studio', ['record' => $record]),
+        'guests' => $guestsUrl,
+        'layouts' => $layoutsUrl,
+        'website' => $websiteUrl,
+        'recap' => $recapUrl,
+    ];
 @endphp
 
 <section class="wm-event-card wm-event-top">
@@ -29,35 +43,37 @@
             <div class="wm-event-top-meta">
                 <span>{{ $locationLabel }}</span>
                 <span>{{ $dateLabel }}</span>
-                <span>{{ \App\Models\Project::STATUS_OPTIONS[$record->status] ?? $record->status }}</span>
+                <span>{{ __(\App\Models\Project::STATUS_OPTIONS[$record->status] ?? $record->status) }}</span>
                 <span>{{ $partnerLabel }}</span>
             </div>
         </div>
 
         <div class="wm-event-top-side">
+            @if (auth()->user()?->canAccessProjectModule('guests') ?? true)
             <div class="wm-event-summary-chip">
                 <div>
-                    <p class="wm-event-summary-chip-label">Guests</p>
+                    <p class="wm-event-summary-chip-label">{{ __('Guests') }}</p>
                     <p class="wm-event-summary-chip-value">{{ $record->final_guest_count ?: $record->estimated_guest_count ?: '—' }}</p>
                 </div>
             </div>
+            @endif
 
             <div class="wm-event-countdown">
                 <div class="wm-event-countdown-head">
-                    <p class="wm-event-countdown-label">Countdown</p>
+                    <p class="wm-event-countdown-label">{{ __('Countdown') }}</p>
 
                     @if (! $isCustomer)
                         <button
                             type="button"
                             class="wm-event-countdown-edit"
                             wire:click="openProjectDateEditor"
-                            aria-label="{{ $record->event_date ? 'Edit event date' : 'Set event date' }}"
+                            aria-label="{{ $record->event_date ? __('Edit event date') : 'Set event date' }}"
                         >
                             <x-heroicon-o-pencil-square />
                         </button>
                     @endif
                 </div>
-                <p class="wm-event-countdown-value">{{ $daysToGo !== null ? $daysToGo . ' days to go' : 'Date pending' }}</p>
+                <p class="wm-event-countdown-value">{{ $daysToGo !== null ? $daysToGo . ' days to go' : __('Date pending') }}</p>
                 <p class="wm-event-countdown-meta">{{ $dateLabel }}</p>
             </div>
         </div>
@@ -68,7 +84,7 @@
             <div class="wm-event-date-editor">
                 <div class="wm-event-date-grid is-single">
                     <div>
-                        <label class="wm-event-date-label" for="project-event-date">Event date</label>
+                        <label class="wm-event-date-label" for="project-event-date">{{ __('Event date') }}</label>
                         <input
                             id="project-event-date"
                             type="date"
@@ -80,13 +96,13 @@
 
                 <label class="wm-event-date-toggle">
                     <input type="checkbox" wire:model.live="projectDateForm.is_multi_day">
-                    <span>Event spans multiple days</span>
+                    <span>{{ __('Event spans multiple days') }}</span>
                 </label>
 
                 @if ($projectDateForm['is_multi_day'] ?? false)
                     <div class="wm-event-date-grid">
                         <div>
-                            <label class="wm-event-date-label" for="project-start-date">Start date</label>
+                            <label class="wm-event-date-label" for="project-start-date">{{ __('Start date') }}</label>
                             <input
                                 id="project-start-date"
                                 type="date"
@@ -96,7 +112,7 @@
                         </div>
 
                         <div>
-                            <label class="wm-event-date-label" for="project-end-date">End date</label>
+                            <label class="wm-event-date-label" for="project-end-date">{{ __('End date') }}</label>
                             <input
                                 id="project-end-date"
                                 type="date"
@@ -110,34 +126,27 @@
 
                 <div class="wm-event-date-actions">
                     <x-filament::button size="sm" wire:click="saveProjectDateEditor">
-                        Save
+                        {{ __('Save') }}
                     </x-filament::button>
 
                     <x-filament::button color="gray" size="sm" wire:click="cancelProjectDateEditor">
-                        Cancel
+                        {{ __('Cancel') }}
                     </x-filament::button>
                 </div>
             </div>
         @endif
     </div>
 
-    <nav class="wm-event-workspace" aria-label="Event workspace navigation">
-        <a href="{{ $overviewUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'dashboard' ? 'is-active' : '' }}">Dashboard</a>
+    <nav class="wm-event-workspace" aria-label="{{ __('Event workspace navigation') }}">
+        <a href="{{ $overviewUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'dashboard' ? 'is-active' : '' }}">{{ __('Dashboard') }}</a>
         @if (! $isCustomer)
-            <a href="{{ $infoUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'info' ? 'is-active' : '' }}">Edit info</a>
+            <a href="{{ $infoUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'info' ? 'is-active' : '' }}">{{ __('Edit info') }}</a>
         @endif
-        <a href="{{ $budgetUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'budget' ? 'is-active' : '' }}">Budget</a>
-        <a href="{{ $suppliersUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'suppliers' ? 'is-active' : '' }}">Suppliers</a>
-        <a href="{{ $documentsUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'documents' ? 'is-active' : '' }}">Documents</a>
-        <a href="{{ $checklistUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'checklist' ? 'is-active' : '' }}">Checklist</a>
-        @if (! $isCustomer)
-            <a href="{{ $calendarUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'calendar' ? 'is-active' : '' }}">Calendar</a>
-        @endif
-        <a href="{{ $timelineUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'timeline' ? 'is-active' : '' }}">Timeline</a>
-        <a href="{{ $moodboardUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'moodboard' ? 'is-active' : '' }}">Moodboard</a>
-        <a href="{{ $guestsUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'guests' ? 'is-active' : '' }}">Guests</a>
-        <a href="{{ $layoutsUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'layouts' ? 'is-active' : '' }}">Layout &amp; Seating</a>
-        <a href="{{ $websiteUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'website' ? 'is-active' : '' }}">Website</a>
-        <a href="{{ $recapUrl }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === 'recap' ? 'is-active' : '' }}">Recap</a>
+        @foreach ($moduleLinks as $module => $url)
+            @continue($module === 'calendar' && $isCustomer)
+            @continue($module === 'moodboard-studio' && ! \App\Models\MoodboardStudio::allowsAccess($record))
+            @continue(auth()->user() && (! auth()->user()->canAccessProjectModule($module) || ($module === 'budget' && ! auth()->user()->canViewAmounts())))
+            <a href="{{ $url }}" class="wm-event-workspace-link {{ ($activeSection ?? null) === $module ? 'is-active' : '' }}">{{ __(\App\Models\SubscriptionPlan::PROJECT_MODULES[$module]) }}</a>
+        @endforeach
     </nav>
 </section>

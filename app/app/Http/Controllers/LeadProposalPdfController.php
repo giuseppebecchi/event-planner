@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Lead;
 use App\Models\Template;
+use App\Support\CompanyProfile;
+use App\Support\Language;
+use App\Support\ProposalConfiguration;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -20,9 +23,14 @@ class LeadProposalPdfController extends Controller
             return app(VisualProposalPdfController::class)->download($lead);
         }
 
+        abort_if($lead->proposalLanguage() === Language::Italian && blank($lead->proposal_content) && blank($lead->proposal_wedding_planning_service),
+            422, __('Create a new draft in the couple’s language before sending.'));
+
         $lead->loadMissing('project.venueRecord', 'venueRecord');
 
+        $profile = CompanyProfile::forRecord($lead);
         $pdf = Pdf::loadView('pdf.lead-proposal', [
+            'company' => $profile->settings(),
             'lead' => $lead,
             'data' => $this->buildData($lead),
             'images' => $this->proposalImages($lead),
@@ -35,38 +43,42 @@ class LeadProposalPdfController extends Controller
     protected function buildData(Lead $lead): array
     {
         $project = $lead->project;
-        $region = $project?->region ?: $lead->desired_region ?: 'Tuscany';
+        $defaults = CompanyProfile::forRecord($lead)->legacyProposalDefaults();
+        $region = $project?->region ?: $lead->desired_region ?: ($defaults['region'] ?? '');
         $period = $lead->wedding_period
             ?: $this->formatFullDate($lead->wedding_date)
             ?: $this->formatDate($project?->event_start_date)
-            ?: 'September 2027';
+            ?: ($defaults['period'] ?? 'Date to be confirmed');
         $venueName = $this->venueName($lead);
-        $guestText = $this->guestText($lead);
+        $guestText = $this->guestText($lead, $defaults['guest_text'] ?? '');
         $plannerRows = $this->normalizedRows($lead->budget_wedding_planner);
         $extraServices = $this->normalizedRows($lead->budget_wedding_planner_extra_services, onlyPositive: true);
         $extraRows = [
-            ...($extraServices ?: $this->defaultExtraRows()),
+            ...($extraServices ?: ($defaults['extras'] ?? [])),
             ...$this->normalizedRows($lead->budget_wedding_planner_special_packages, onlyPositive: true),
         ];
         $mainOffer = $plannerRows[0] ?? null;
         $mainFee = $this->money($mainOffer['amount'] ?? null);
-        $planningRows = $this->planningRows($lead);
+        $planningRows = $this->planningRows($lead, [...($defaults['planning_left'] ?? []), ...($defaults['planning_right'] ?? [])]);
         $proposalConditions = $this->proposalConditionSections($lead);
 
         return [
             'couple_name' => $lead->couple_name ?: ($project?->coupleNames() ?: ''),
             'proposal_title' => $this->proposalTitle($lead, $region, $period, $venueName),
-            'offer_title' => Str::upper($this->mainOfferLabel($mainOffer, $guestText)),
-            'main_fee' => $mainFee ?: $this->money($project?->budget_amount ?? $lead->budget_amount) ?: $this->defaultMainFee($lead),
+            'offer_title' => Str::upper($this->mainOfferLabel($mainOffer, $guestText, $defaults['offer_title'] ?? 'Wedding planning service')),
+            'main_fee' => $mainFee ?: $this->money($project?->budget_amount ?? $lead->budget_amount) ?: ($defaults['fee'][$this->proposalTemplate($lead)] ?? ''),
             'planning_rows_left' => $planningRows->get(0, []),
             'planning_rows_right' => $planningRows->get(1, []),
             'extra_rows' => $extraRows,
-            'confirmation_rows' => $proposalConditions['confirmation'] ?: $this->defaultConfirmationRows(),
-            'offer_validity_rows' => $proposalConditions['offer_validity'] ?: $this->defaultOfferValidityRows(),
+            'confirmation_rows' => $proposalConditions['confirmation'] ?: ($defaults['confirmation'] ?? []),
+            'offer_validity_rows' => $proposalConditions['offer_validity'] ?: array_map(
+                fn (string $row): string => str_replace('[VALID_UNTIL]', now()->addDays(30)->format('F jS Y'), $row),
+                $defaults['validity'] ?? [],
+            ),
         ];
     }
 
-    protected function mainOfferLabel(?array $row, string $guestText): string
+    protected function mainOfferLabel(?array $row, string $guestText, string $fallback): string
     {
         $label = trim((string) ($row['label'] ?? ''));
 
@@ -74,21 +86,15 @@ class LeadProposalPdfController extends Controller
             return wordwrap($label, 28, "\n", false);
         }
 
-        return sprintf(
-            "Planning and coordination fee for\nwedding day + welcome dinner + recovery event\n%s",
-            $guestText,
-        );
+        return trim($fallback."\n".$guestText);
     }
 
-    protected function planningRows(Lead $lead): \Illuminate\Support\Collection
+    protected function planningRows(Lead $lead, array $fallback): \Illuminate\Support\Collection
     {
         $rows = $this->proposalWeddingPlanningServiceRows($lead);
 
         if ($rows->isEmpty()) {
-            $rows = collect([
-                ...$this->planningRowsLeft(),
-                ...$this->planningRowsRight(),
-            ]);
+            $rows = collect($fallback);
         }
 
         return $rows
@@ -99,10 +105,11 @@ class LeadProposalPdfController extends Controller
 
     protected function proposalWeddingPlanningServiceRows(Lead $lead): \Illuminate\Support\Collection
     {
-        $content = trim((string) ($lead->proposal_wedding_planning_service ?: Template::query()
-            ->where('slug', 'proposal-wedding-planning-service')
-            ->where('language', 'en')
-            ->value('content')));
+        $content = trim((string) ($lead->proposal_wedding_planning_service ?: Template::localized(
+            $lead->organization_id ?? CompanyProfile::forRecord($lead)->organization->id,
+            'proposal-wedding-planning-service',
+            $lead->proposalLanguage(),
+        )->value('content')));
 
         if ($content === '') {
             return collect();
@@ -122,47 +129,6 @@ class LeadProposalPdfController extends Controller
             ->map(fn (string $row): string => trim(html_entity_decode($row)))
             ->filter()
             ->values();
-    }
-
-    protected function planningRowsLeft(): array
-    {
-        return [
-            'Unlimited email correspondence and 3 consultation with Zoom video calls when needed after commitment',
-            'Venue research based on your requirements',
-            'Suggestion of talented and trusted vendors (florists, musicians, dj, photographers, videographers, drivers, lighting companies, celebrants...), correspondence, assistance and coordination with the hired ones',
-            'Recommendations for the site decor, food, favours, centrepieces, wedding stationery, welcome gifts etc',
-            'Coordination of rental items and furnishings including custom lightings and tents if needed',
-            'On-site sessions for menu tasting, make-up/hair trials and briefings/calls with involved vendors before the event (with or without the couple)',
-            'Creation of a wedding schedule/timeline for you and for every vendor to be delivered 10/15 days prior to the wedding',
-        ];
-    }
-
-    protected function planningRowsRight(): array
-    {
-        return [
-            'Wedding day coordination and supervision of 1 main planner and 2 assistants from bridal getting ready until midnight.',
-            'Symbolic ceremony organization',
-            'Planning and coordination of welcome event and recovery event',
-            'Reminder of due payments',
-            'Follow-up with every vendor 3-5 days before the wedding',
-            'Continuous support during the organization of your big day',
-        ];
-    }
-
-    protected function confirmationRows(Lead $lead): array
-    {
-        $configuredRows = $this->proposalConditionSections($lead)['confirmation'];
-
-        if ($configuredRows !== []) {
-            return $configuredRows;
-        }
-
-        return $this->defaultConfirmationRows();
-    }
-
-    protected function proposalConditionRows(Lead $lead): array
-    {
-        return $this->proposalConditionSections($lead)['confirmation'];
     }
 
     /**
@@ -236,43 +202,6 @@ class LeadProposalPdfController extends Controller
         return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($content))) ?? '');
     }
 
-    protected function defaultConfirmationRows(): array
-    {
-        return [
-            'A non-refundable deposit of 2000 euros is required upon confirmation of the wedding planning package.',
-            'Second deposit of 4000 euros is due 6 months before the wedding day.',
-            'Balance is due by the wedding day.',
-            'Payments are accepted in cash, Wise or bank transfer.',
-            'In case of postponements due to Covid-19 or force majeur, deposits paid will be used as credit to reschedule the event.',
-            'Our travel fees are included on us for maximum 2 trips to the designated region/venue (usually for site inspections, meetings with the couple/suppliers and for the wedding day). For additional trips, extra travel fees apply.',
-            'During the event(s), Staff meals and water are required for the planner and assistant(s).',
-        ];
-    }
-
-    protected function defaultOfferValidityRows(): array
-    {
-        return [
-            sprintf(
-                'This offer is valid 30 days from today (until %s). After that limit, a new quote might apply.',
-                now()->addDays(30)->format('F jS Y'),
-            ),
-            'No reservation has been made at this stage.',
-        ];
-    }
-
-    protected function defaultExtraRows(): array
-    {
-        return [
-            ['label' => 'Management of guests accommodation out of the venue', 'amount' => 300],
-            ['label' => 'Extra guests on the wedding day: extra every 10 guests', 'amount' => 100],
-            ['label' => 'Help with guests transfers on the wedding day', 'amount' => 300],
-            ['label' => 'Extra coordinator from EUR 300 each per day', 'amount' => 300],
-            ['label' => 'Second venue research', 'amount' => 500],
-            ['label' => 'Extra pre and post wedding events (planning and coordination): each', 'amount' => 800],
-            ['label' => 'Extra video calls: each', 'amount' => 50],
-        ];
-    }
-
     protected function normalizedRows(mixed $rows, bool $onlyPositive = false): array
     {
         if (! is_array($rows)) {
@@ -299,12 +228,12 @@ class LeadProposalPdfController extends Controller
         return (float) str_replace(',', '.', (string) $value);
     }
 
-    protected function guestText(Lead $lead): string
+    protected function guestText(Lead $lead, string $fallback): string
     {
         $count = $lead->project?->estimated_guest_count ?? $lead->estimated_guest_count;
 
         if (! $count) {
-            return 'From 70 to max 100 guests';
+            return $fallback;
         }
 
         return sprintf('For up to %s guests', $count);
@@ -371,32 +300,10 @@ class LeadProposalPdfController extends Controller
             ?: $lead->venueDisplayName();
     }
 
-    protected function defaultMainFee(Lead $lead): string
-    {
-        return $this->proposalTemplate($lead) === self::PROPOSAL_TEMPLATE_LAKE_COMO
-            ? 'Lake Como: 6900 euros'
-            : 'Tuscany: 6900 euros';
-    }
-
     protected function proposalImages(Lead $lead): array
     {
-        $defaults = [
-            'logo' => 'images/proposal/client-logo.png',
-            'social_block' => 'images/proposal/social-block.png',
-            'cover_bride' => 'images/proposal/cover-bride.png',
-            'cover_venue' => 'images/proposal/cover-venue.png',
-            'table_cypress' => 'images/proposal/table-cypress.png',
-            'ceremony_hills' => 'images/proposal/ceremony-hills.png',
-            'ceremony_view' => 'images/proposal/ceremony-view.png',
-            'ceremony_altar' => 'images/proposal/ceremony-altar.png',
-            'dinner_garden' => 'images/proposal/dinner-garden.png',
-            'table_white' => 'images/proposal/table-white.png',
-            'table_strip' => 'images/proposal/table-strip.png',
-            'wedding_ceremony' => 'images/proposal/wedding-ceremony.png',
-            'olive_ceremony' => 'images/proposal/olive-ceremony.png',
-            'table_film' => 'images/proposal/table-film.png',
-            'table_rustic' => 'images/proposal/table-rustic.png',
-        ];
+        $profile = CompanyProfile::forRecord($lead);
+        $defaults = $profile->proposalImages($this->proposalTemplate($lead));
         $photoRatios = [
             'cover_bride' => 82 / 200.5,
             'cover_venue' => 82 / 171,
@@ -415,18 +322,16 @@ class LeadProposalPdfController extends Controller
 
         $config = is_array($lead->proposal_images_json_config) ? $lead->proposal_images_json_config : [];
 
-        return collect($defaults)
-            ->map(function (string $defaultPath, string $key) use ($config, $lead, $photoRatios): string {
-                if (in_array($key, ['logo', 'social_block'], true)) {
-                    return public_path($defaultPath);
-                }
+        return [
+            'logo' => $profile->imageDataUri($profile->image('company-logo')),
+            'social_block' => $profile->imageDataUri($profile->image('company-proposal-social-block')),
+            ...collect($photoRatios)->mapWithKeys(function (float $ratio, string $key) use ($config, $profile, $defaults): array {
+                $path = $this->customProposalImagePath($config[$key] ?? null)
+                    ?: ProposalConfiguration::imagePath($defaults[$key] ?? null, $profile->organization);
 
-                $customPath = $this->customProposalImagePath($config[$key] ?? null);
-                $path = $customPath ?: public_path($this->defaultProposalImagePath($lead, basename($defaultPath)));
-
-                return $this->centerCroppedImageDataUri($path, $photoRatios[$key]);
-            })
-            ->all();
+                return [$key => $path ? $this->centerCroppedImageDataUri($path, $ratio) : null];
+            })->all(),
+        ];
     }
 
     protected function centerCroppedImageDataUri(string $path, float $targetRatio): string
@@ -483,19 +388,6 @@ class LeadProposalPdfController extends Controller
             : self::PROPOSAL_TEMPLATE_TUSCANY;
     }
 
-    protected function defaultProposalImagePath(Lead $lead, string $filename): string
-    {
-        if ($this->proposalTemplate($lead) === self::PROPOSAL_TEMPLATE_LAKE_COMO) {
-            $lakeComoPath = 'images/proposal/lake-como/'.$filename;
-
-            if (is_file(public_path($lakeComoPath))) {
-                return $lakeComoPath;
-            }
-        }
-
-        return 'images/proposal/'.$filename;
-    }
-
     protected function customProposalImagePath(mixed $value): ?string
     {
         if (is_array($value)) {
@@ -526,6 +418,6 @@ class LeadProposalPdfController extends Controller
     {
         $name = Str::slug($lead->couple_name ?: 'proposal');
 
-        return sprintf('%s-fairytale-italy-weddings-proposal.pdf', $name);
+        return sprintf('%s-%s-proposal.pdf', $name, CompanyProfile::forRecord($lead)->organization->slug);
     }
 }

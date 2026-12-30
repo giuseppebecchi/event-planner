@@ -19,6 +19,8 @@ use Filament\Tables\Table;
 
 class CompanyResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = Company::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
@@ -43,7 +45,7 @@ class CompanyResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Anagrafica')
+            Section::make(__('Anagrafica'))
                 ->columns(3)
                 ->schema([
                     Components\TextInput::make('company')->required()->maxLength(255),

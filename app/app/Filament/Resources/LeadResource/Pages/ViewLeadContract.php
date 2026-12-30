@@ -8,6 +8,8 @@ use App\Models\Project;
 use App\Models\ProjectDocument;
 use App\Models\Template;
 use App\Notifications\LeadContractNotification;
+use App\Support\ProjectCapacityExceeded;
+use App\Support\Language;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Toggle;
@@ -28,62 +30,69 @@ class ViewLeadContract extends BaseLeadPhasePage
 
     protected function getPhaseTitle(): string
     {
-        return 'Contract';
+        return __('Contract');
     }
 
     protected function getPhaseDescription(): string
     {
-        return 'Contract delivery, signed file collection and event creation for this lead.';
+        return __('Contract delivery, signed file collection and event creation for this lead.');
     }
 
     protected function getPhaseEmptyCopy(): string
     {
-        return 'No contract content has been written yet. Add the structure you want to manage and share internally before sending the final document.';
+        return __('No contract content has been written yet. Add the structure you want to manage and share internally before sending the final document.');
     }
 
     protected function getPhaseHeaderActions(): array
     {
         return [
             Action::make('sendContract')
-                ->label('Send Contract')
+                ->label(__('Send Contract'))
                 ->icon('heroicon-o-paper-airplane')
                 ->color('success')
                 ->requiresConfirmation()
-                ->modalHeading('Send contract by email?')
-                ->modalDescription(fn (): string => 'Confirm sending the contract by email to '.$this->formatContractEmailRecipients(
-                    $this->contractEmailRecipients($this->getRecord())
-                ).'.')
+                ->modalHeading(__('Send contract by email?'))
+                ->modalDescription(fn (): string => __('Confirm sending the contract by email to :recipients.', [
+                    'recipients' => $this->formatContractEmailRecipients($this->contractEmailRecipients($this->getRecord())),
+                ]))
                 ->action(function (): void {
                     $this->sendContractByEmail();
                 }),
             Action::make('markContractSent')
-                ->label('Mark contract as sent')
+                ->label(__('Mark contract as sent'))
                 ->icon('heroicon-o-document-check')
                 ->color('primary')
                 ->requiresConfirmation()
                 ->action(function (): void {
-                    $this->getRecord()->forceFill([
-                        'contract_sent_at' => now(),
+                    $lead = $this->getRecord();
+                    if (! $lead->contract_sent_at && $lead->contractLanguage() !== $lead->materialLanguage()) {
+                        Notification::make()->title(__('Create a new draft in the couple’s language before sending.'))->warning()->send();
+
+                        return;
+                    }
+
+                    $lead->forceFill([
+                        'contract_sent_at' => $lead->contract_sent_at ?? now(),
                     ])->save();
 
-                    Notification::make()->title('Contract marked as sent')->success()->send();
+                    Notification::make()->title(__('Contract marked as sent'))->success()->send();
                 }),
             Action::make('uploadSignedContract')
-                ->label('Upload signed contract')
+                ->label(__('Upload signed contract'))
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('primary')
                 ->form([
                     FileUpload::make('file_path')
-                        ->label('Signed contract PDF')
+                        ->label(__('Signed contract PDF'))
                         ->disk('public')
                         ->directory('leads/documents')
                         ->acceptedFileTypes(['application/pdf'])
                         ->maxSize(20480)
                         ->required(),
                     Toggle::make('create_project')
-                        ->label('Create event after upload')
+                        ->label(__('Create event after upload'))
                         ->default(true)
-                        ->helperText('If enabled, a project/event will be created from this lead if it does not exist yet.'),
+                        ->helperText(__('If enabled, a project/event will be created from this lead if it does not exist yet.')),
                 ])
                 ->action(function (array $data): void {
                     try {
@@ -118,15 +127,21 @@ class ViewLeadContract extends BaseLeadPhasePage
                         });
 
                         Notification::make()
-                            ->title($projectCreated ? 'Signed contract uploaded and event created' : 'Signed contract uploaded')
+                            ->title($projectCreated ? __('Signed contract uploaded and event created') : __('Signed contract uploaded'))
                             ->success()
+                            ->send();
+                    } catch (ProjectCapacityExceeded $exception) {
+                        Notification::make()
+                            ->title(__('Project could not be created'))
+                            ->body($exception->getMessage().' Disable event creation to save the signed contract on its own.')
+                            ->warning()
                             ->send();
                     } catch (Throwable $exception) {
                         report($exception);
 
                         Notification::make()
-                            ->title('Signed contract could not be completed')
-                            ->body('The file was uploaded, but the event could not be created. Check the lead data and try again.')
+                            ->title(__('Signed contract could not be completed'))
+                            ->body(__('The file was uploaded, but the event could not be created. Check the lead data and try again.'))
                             ->danger()
                             ->send();
                     }
@@ -142,22 +157,25 @@ class ViewLeadContract extends BaseLeadPhasePage
 
         if ($recipients === []) {
             Notification::make()
-                ->title('Client email missing')
-                ->body('Add an email address to this lead before sending the contract.')
+                ->title(__('Client email missing'))
+                ->body(__('Add an email address to this lead before sending the contract.'))
                 ->danger()
                 ->send();
 
             return;
         }
 
-        $missingTemplates = collect([
-            'mail-contratto',
-        ])->reject(fn (string $slug): bool => Template::query()->where('slug', $slug)->exists());
+        $language = $lead->contractLanguage();
+        if (! $lead->contract_sent_at && ($language !== $lead->materialLanguage() || ($language === Language::Italian && blank($lead->contract_content)))) {
+            Notification::make()->title(__('Create a new draft in the couple’s language before sending.'))->warning()->send();
 
-        if ($missingTemplates->isNotEmpty()) {
+            return;
+        }
+
+        if (! Template::localized($lead->organization_id, 'mail-contratto', $language)->exists()) {
             Notification::make()
-                ->title('Contract email template missing')
-                ->body('Missing template slug: '.$missingTemplates->implode(', '))
+                ->title(__('Contract email template missing'))
+                ->body(__('The :language template for :document is missing.', ['language' => $language->value, 'document' => 'mail-contratto']))
                 ->danger()
                 ->send();
 
@@ -169,20 +187,20 @@ class ViewLeadContract extends BaseLeadPhasePage
                 ->notify(new LeadContractNotification($lead));
 
             $lead->forceFill([
-                'contract_sent_at' => now(),
+                'contract_sent_at' => $lead->contract_sent_at ?? now(),
             ])->save();
 
             Notification::make()
-                ->title('Contract sent')
-                ->body('The contract email was sent to '.$this->formatContractEmailRecipients($recipients).'.')
+                ->title(__('Contract sent'))
+                ->body(__('The contract email was sent to :recipients.', ['recipients' => $this->formatContractEmailRecipients($recipients)]))
                 ->success()
                 ->send();
         } catch (Throwable $exception) {
             report($exception);
 
             Notification::make()
-                ->title('Contract could not be sent')
-                ->body('Check the mail configuration, templates and contract PDF generation, then try again.')
+                ->title(__('Contract could not be sent'))
+                ->body(__('Check the mail configuration, templates and contract PDF generation, then try again.'))
                 ->danger()
                 ->send();
         }
@@ -208,7 +226,7 @@ class ViewLeadContract extends BaseLeadPhasePage
     protected function formatContractEmailRecipients(array $recipients): string
     {
         if ($recipients === []) {
-            return 'the client email';
+            return __('the client email');
         }
 
         if (count($recipients) === 1) {
@@ -217,7 +235,7 @@ class ViewLeadContract extends BaseLeadPhasePage
 
         $lastRecipient = array_pop($recipients);
 
-        return implode(', ', $recipients).' and '.$lastRecipient;
+        return __(':first and :last', ['first' => implode(', ', $recipients), 'last' => $lastRecipient]);
     }
 
     protected function projectPayloadFromLead(Lead $lead): array
@@ -228,6 +246,7 @@ class ViewLeadContract extends BaseLeadPhasePage
         $payload = [
             'lead_id' => $lead->id,
             'event_type_id' => $lead->event_type_id,
+            'preferred_language' => $lead->materialLanguage()->value,
             'name' => $lead->couple_name ? ($eventTypeName.' - '.$lead->couple_name) : ($eventTypeName.' project'),
             'first_name' => $lead->first_name,
             'last_name' => $lead->last_name ?: (trim((string) $lead->couple_name) ?: 'Client'),

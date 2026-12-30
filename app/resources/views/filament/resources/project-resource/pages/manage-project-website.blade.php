@@ -106,40 +106,40 @@
         <div class="wm-website-shell">
             <section class="wm-website-top">
                 <article class="wm-website-card wm-website-panel">
-                    <h2 class="wm-website-title">Public website</h2>
-                    <p class="wm-website-copy">Manage the guest-facing event website from one JSON configuration. RSVP stays connected to the existing guest RSVP system.</p>
+                    <h2 class="wm-website-title">{{ __('Public website') }}</h2>
+                    <p class="wm-website-copy">{{ __('Manage the guest-facing event website from one JSON configuration. RSVP stays connected to the existing guest RSVP system.') }}</p>
                     <div class="wm-website-grid">
                         <div class="wm-website-field">
-                            <label>Event name</label>
+                            <label>{{ __('Event name') }}</label>
                             <input class="wm-website-input" wire:model.live.debounce.500ms="eventName">
                         </div>
                         <div class="wm-website-field">
-                            <label>Website alias</label>
+                            <label>{{ __('Website alias') }}</label>
                             <input class="wm-website-input" wire:model.live.debounce.500ms="alias">
                         </div>
                     </div>
                     <div class="wm-website-url">
                         <code>{{ $publicUrl }}</code>
                         <x-filament::button tag="a" href="{{ $publicUrl }}" target="_blank">
-                            Open site
+                            {{ __('Open site') }}
                         </x-filament::button>
                     </div>
                     @if ($rsvpUrl)
                         <div class="wm-website-url">
                             <code>{{ $rsvpUrl }}</code>
                             <x-filament::button color="gray" tag="a" href="{{ $rsvpUrl }}" target="_blank">
-                                Open RSVP
+                                {{ __('Open RSVP') }}
                             </x-filament::button>
                         </div>
                     @endif
                 </article>
 
                 <article class="wm-website-card wm-website-panel">
-                    <h2 class="wm-website-title">Readiness</h2>
+                    <h2 class="wm-website-title">{{ __('Readiness') }}</h2>
                     <div class="wm-website-stats">
-                        <div class="wm-website-stat"><span>Sections</span><strong>{{ count($tabs) }}</strong></div>
-                        <div class="wm-website-stat"><span>Warnings</span><strong>{{ $this->totalWarnings() }}</strong></div>
-                        <div class="wm-website-stat"><span>Published</span><strong>{{ ($website['settings']['published'] ?? true) ? 'Yes' : 'No' }}</strong></div>
+                        <div class="wm-website-stat"><span>{{ __('Sections') }}</span><strong>{{ count($tabs) }}</strong></div>
+                        <div class="wm-website-stat"><span>{{ __('Warnings') }}</span><strong>{{ $this->totalWarnings() }}</strong></div>
+                        <div class="wm-website-stat"><span>{{ __('Published') }}</span><strong>{{ ($website['settings']['published'] ?? true) ? __('Yes') : __('No') }}</strong></div>
                     </div>
                 </article>
             </section>
@@ -147,11 +147,11 @@
             <section class="wm-website-card wm-website-panel">
                 <div class="wm-website-grid">
                     <div class="wm-website-field is-full">
-                        <label>Color palette</label>
+                        <label>{{ __('Color palette') }}</label>
                         <div class="wm-palette-grid">
                             @foreach ($palettes as $key => $palette)
                                 <button type="button" wire:click="setPalette('{{ $key }}')" class="wm-palette-option {{ ($website['settings']['palette_preset'] ?? null) === $key ? 'is-active' : '' }}">
-                                    <span class="wm-palette-name">{{ $palette['name'] }}</span>
+                                    <span class="wm-palette-name">{{ __($palette['name']) }}</span>
                                     <span class="wm-palette-swatches">
                                         @foreach ($palette['swatches'] as $swatch)
                                             <span class="wm-palette-swatch" style="background: {{ $swatch }}"></span>
@@ -162,7 +162,7 @@
                         </div>
                     </div>
                     <div class="wm-website-field">
-                        <label>Font preset</label>
+                        <label>{{ __('Font preset') }}</label>
                         <select class="wm-website-select" wire:model="website.settings.font_preset">
                             @foreach ($fontPresets as $key => $label)
                                 <option value="{{ $key }}">{{ $label }}</option>
@@ -170,24 +170,24 @@
                         </select>
                     </div>
                     <div class="wm-website-field">
-                        <label>Signature</label>
+                        <label>{{ __('Signature') }}</label>
                         <input class="wm-website-input" wire:model="website.settings.signature">
                     </div>
                     <div class="wm-website-field">
-                        <label>Footer text</label>
+                        <label>{{ __('Footer text') }}</label>
                         <input class="wm-website-input" wire:model="website.settings.footer_text">
                     </div>
                     <label class="wm-website-toggle">
                         <input type="checkbox" wire:model="website.settings.published">
-                        <span>Website published</span>
+                        <span>{{ __('Website published') }}</span>
                     </label>
                 </div>
             </section>
 
-            <nav class="wm-website-tabs" aria-label="Website sections">
+            <nav class="wm-website-tabs" aria-label="{{ __('Website sections') }}">
                 @foreach ($tabs as $key => $label)
                     <button type="button" wire:click="$set('activeTab', '{{ $key }}')" class="wm-website-tab {{ $activeTab === $key ? 'is-active' : '' }} {{ count($warnings[$key] ?? []) ? 'has-warning' : '' }}">
-                        {{ $label }}{{ count($warnings[$key] ?? []) && ! in_array($key, ['home', 'rsvp'], true) ? ' !' : '' }}
+                        {{ __($label) }}{{ count($warnings[$key] ?? []) && ! in_array($key, ['home', 'rsvp'], true) ? ' !' : '' }}
                     </button>
                 @endforeach
             </nav>
@@ -195,20 +195,20 @@
             <section class="wm-website-editor">
                 <aside class="wm-website-sidebar">
                     <div class="wm-website-card wm-website-warning-list">
-                        <h3>Section warnings</h3>
+                        <h3>{{ __('Section warnings') }}</h3>
                         @forelse (($warnings[$activeTab] ?? []) as $warning)
-                            <p class="wm-website-warning">{{ $warning }}</p>
+                            <p class="wm-website-warning">{{ __($warning) }}</p>
                         @empty
-                            <p class="wm-website-copy">Minimum content is ready.</p>
+                            <p class="wm-website-copy">{{ __('Minimum content is ready.') }}</p>
                         @endforelse
                     </div>
 
                     <div class="wm-website-card wm-website-help">
                         <div class="wm-website-help-head">
                             <x-filament::icon icon="heroicon-o-information-circle" />
-                            <h3>How to complete it</h3>
+                            <h3>{{ __('How to complete it') }}</h3>
                         </div>
-                        <p>{{ $sectionGuidance[$activeTab] ?? '' }}</p>
+                        <p>{{ __($sectionGuidance[$activeTab] ?? '') }}</p>
                     </div>
                 </aside>
 
@@ -217,7 +217,7 @@
                         <h2 class="wm-website-title">{{ $tabs[$activeTab] }}</h2>
                         <label class="wm-website-toggle">
                             <input type="checkbox" wire:model="website.{{ $activeTab }}.enabled">
-                            <span>Show section</span>
+                            <span>{{ __('Show section') }}</span>
                         </label>
                     </div>
 
@@ -228,11 +228,11 @@
                             @include('filament.resources.project-resource.pages.partials.website-field', ['path' => 'website.home.date', 'label' => 'Event date'])
                             @include('filament.resources.project-resource.pages.partials.website-field', ['path' => 'website.home.location', 'label' => 'Venue'])
                             <div class="wm-website-field is-full">
-                                <label>Hero slider upload</label>
+                                <label>{{ __('Hero slider upload') }}</label>
                                 <div class="wm-upload-row">
                                     <input class="wm-upload-input" type="file" wire:model="heroImageUploads" multiple accept="image/*">
                                     <x-filament::button type="button" color="gray" wire:click="uploadHeroImages" wire:loading.attr="disabled" wire:target="heroImageUploads,uploadHeroImages">
-                                        Add images
+                                        {{ __('Add images') }}
                                     </x-filament::button>
                                 </div>
                                 @error('heroImageUploads.*') <p class="wm-website-warning">{{ $message }}</p> @enderror
@@ -256,7 +256,7 @@
                             @include('filament.resources.project-resource.pages.partials.website-field', ['path' => 'website.rsvp.intro', 'label' => 'Text', 'textarea' => true, 'full' => true])
                         </div>
                         <x-filament::button tag="a" color="gray" href="{{ \App\Filament\Resources\ProjectResource::getUrl('guests-rsvp-configuration', ['record' => $record]) }}">
-                            Configure RSVP questions
+                            {{ __('Configure RSVP questions') }}
                         </x-filament::button>
                     @elseif ($activeTab === 'travel')
                         <div class="wm-website-grid">
@@ -295,7 +295,7 @@
 
             <div class="wm-website-actions">
                 <x-filament::button wire:click="saveWebsite">
-                    Save website
+                    {{ __('Save website') }}
                 </x-filament::button>
             </div>
         </div>

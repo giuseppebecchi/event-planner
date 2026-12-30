@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjectImage extends Model
 {
+    use BelongsToOrganization;
+
     public const CATEGORY_OPTIONS = [
         'exterior' => 'Exterior',
         'interior' => 'Interior',

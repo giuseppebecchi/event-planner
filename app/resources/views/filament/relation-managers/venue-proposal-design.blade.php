@@ -112,10 +112,10 @@
     <div class="vd-grid">
         <div class="vd-preview">
             <div class="vd-paper" x-bind:inert="uploading">
-                <iframe title="Venue proposal page preview" srcdoc="{{ $previewHtml }}" sandbox="" tabindex="-1" x-on:load="resizePreview()"></iframe>
+                <iframe title="{{ __('Venue proposal page preview') }}" srcdoc="{{ $previewHtml }}" sandbox="" tabindex="-1" x-on:load="resizePreview()"></iframe>
                 @foreach ($photoSlots as $index => [$x, $y, $width, $height])
                     <div wire:key="venue-slot-{{ $layout }}-{{ $index }}" class="vd-slot" role="group" tabindex="-1"
-                        aria-label="Photo frame {{ $index + 1 }}"
+                        aria-label="{{ __('Photo frame :number', ['number' => $index + 1]) }}"
                         :class="{ active: activeSlot === {{ $index }} }"
                         style="left: {{ (159 + $x) / 297 * 100 }}%; top: {{ (18 + $y) / 210 * 100 }}%; width: {{ $width / 297 * 100 }}%; height: {{ $height / 210 * 100 }}%;"
                         x-on:focusin="activeSlot = {{ $index }}" x-on:click.self="$el.focus()"
@@ -123,38 +123,38 @@
                         x-on:dragstart="$event.dataTransfer.setData('text/plain', '{{ $photoIds[$index] ?? '' }}')"
                         x-on:dragover.prevent="$event.dataTransfer.dropEffect = $event.dataTransfer.types.includes('Files') ? 'copy' : 'move'"
                         x-on:drop="dropPhoto($event, {{ $index }})">
-                        <button type="button" class="vd-number" aria-label="Select frame {{ $index + 1 }} for pasting or assigning a photo" :aria-pressed="activeSlot === {{ $index }}">{{ $index + 1 }}</button>
+                        <button type="button" class="vd-number" aria-label="{{ __('Select frame :number for pasting or assigning a photo', ['number' => $index + 1]) }}" :aria-pressed="activeSlot === {{ $index }}">{{ $index + 1 }}</button>
                         @if (filled($photoIds[$index] ?? null))
-                            <button type="button" class="vd-upload" aria-label="Upload replacement for frame {{ $index + 1 }}" x-on:click.stop="chooseFile({{ $index }})">Upload</button>
-                            <button type="button" class="vd-remove" aria-label="Remove photo from frame {{ $index + 1 }}" wire:click="assignPhoto({{ $index }}, null)" x-on:click.stop>×</button>
+                            <button type="button" class="vd-upload" aria-label="{{ __('Upload replacement for frame :number', ['number' => $index + 1]) }}" x-on:click.stop="chooseFile({{ $index }})">{{ __('Upload') }}</button>
+                            <button type="button" class="vd-remove" aria-label="{{ __('Remove photo from frame :number', ['number' => $index + 1]) }}" wire:click="assignPhoto({{ $index }}, null)" x-on:click.stop>×</button>
                         @else
-                            <button type="button" class="vd-empty" aria-label="Upload photo to frame {{ $index + 1 }}" x-on:click.stop="chooseFile({{ $index }})">Upload or drop photo</button>
+                            <button type="button" class="vd-empty" aria-label="{{ __('Upload photo to frame :number', ['number' => $index + 1]) }}" x-on:click.stop="chooseFile({{ $index }})">{{ __('Upload or drop photo') }}</button>
                         @endif
-                        <select class="vd-fit" aria-label="Image sizing for frame {{ $index + 1 }}"
+                        <select class="vd-fit" aria-label="{{ __('Image sizing for frame :number', ['number' => $index + 1]) }}"
                             wire:change="setFitMode({{ $index }}, $event.target.value)" x-on:click.stop x-on:dragstart.prevent>
-                            <option value="cover" @selected(($fitModes[$index] ?? 'cover') === 'cover')>Cover</option>
-                            <option value="fit" @selected(($fitModes[$index] ?? 'cover') === 'fit')>Fit</option>
+                            <option value="cover" @selected(($fitModes[$index] ?? 'cover') === 'cover')>{{ __('Cover') }}</option>
+                            <option value="fit" @selected(($fitModes[$index] ?? 'cover') === 'fit')>{{ __('Fit') }}</option>
                         </select>
                     </div>
                 @endforeach
                 <button type="button" class="vd-background-target" :class="{ active: activeSlot === -1 }"
                     x-on:click="activeSlot = -1" x-on:dragover.prevent="$event.dataTransfer.dropEffect = 'copy'"
-                    x-on:drop="dropPhoto($event, -1)">Drop background here</button>
+                    x-on:drop="dropPhoto($event, -1)">{{ __('Drop background here') }}</button>
             </div>
         </div>
         <aside class="vd-library">
             <div class="vd-controls">
-                <label class="vd-layout-label" for="venue-proposal-layout-{{ $this->getId() }}">Photo layout</label>
+                <label class="vd-layout-label" for="venue-proposal-layout-{{ $this->getId() }}">{{ __('Photo layout') }}</label>
                 <select class="vd-layout-select" id="venue-proposal-layout-{{ $this->getId() }}" wire:model.live="layout" x-on:change="activeSlot = 0" x-bind:disabled="uploading">
                     @foreach ($layouts as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
                 </select>
                 <p class="vd-hint">Select a frame to paste an image (Ctrl+V / ⌘V) or pick one from the gallery. You can also upload or drop a file directly in the frame.</p>
-                <p class="vd-hint"><strong>Cover:</strong> fill the frame. <strong>Fit:</strong> show the whole photo.</p>
+                <p class="vd-hint"><strong>{{ __('Cover:') }}</strong> {{ __('fill the frame.') }} <strong>{{ __('Fit:') }}</strong> {{ __('show the whole photo.') }}</p>
                 <div class="vd-status" role="status" aria-live="polite">
-                    <span x-show="uploading" x-cloak>Adding photo…</span>
-                    <span x-show="!uploading"><span wire:loading>Saving…</span>
+                    <span x-show="uploading" x-cloak>{{ __('Adding photo…') }}</span>
+                    <span x-show="!uploading"><span wire:loading>{{ __('Saving…') }}</span>
                         <span wire:loading.remove>{{ $lastSavedAt ? 'Saved · ' . $lastSavedAt : 'Changes save automatically' }}</span></span>
                 </div>
                 <p class="vd-error" role="alert" x-show="uploadMessage" x-text="uploadMessage" x-cloak></p>
@@ -168,17 +168,17 @@
                         <button type="button" class="vd-photo-button" draggable="true"
                             x-on:dragstart="$event.dataTransfer.setData('text/plain', '{{ $photo->id }}')"
                             x-on:click="activeSlot === -1 ? $wire.setBackground({{ $photo->id }}) : $wire.assignPhoto(activeSlot, {{ $photo->id }})">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($photo->image_path) }}" alt="{{ $photo->title ?: 'Venue photo' }}" draggable="false" loading="lazy">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($photo->image_path) }}" alt="{{ $photo->title ?: __('Venue photo') }}" draggable="false" loading="lazy">
                             <span class="vd-photo-title">{{ $photo->title ?: 'Photo ' . $loop->iteration }}</span>
                         </button>
                         <label class="vd-background-radio">
                             <input type="radio" name="venue-background-{{ $this->getId() }}" value="{{ $photo->id }}"
                                 @checked($backgroundId === $photo->id) wire:click="setBackground({{ $photo->id }})">
-                            Background
+                            {{ __('Background') }}
                         </label>
                     </div>
                 @empty
-                    <p class="vd-hint">Add photos in Photogallery to start designing your proposal.</p>
+                    <p class="vd-hint">{{ __('Add photos in Photogallery to start designing your proposal.') }}</p>
                 @endforelse
             </div>
         </aside>

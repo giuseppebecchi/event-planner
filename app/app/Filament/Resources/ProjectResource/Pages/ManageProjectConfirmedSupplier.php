@@ -316,8 +316,10 @@ class ManageProjectConfirmedSupplier extends Page
 
                     throw ValidationException::withMessages([
                         'eventDayForm' => $currentTotal === null
-                            ? 'The quote total is empty. Confirm to use the daily allocation total as the supplier cost.'
-                            : 'The daily allocation must equal the quote total (EUR '.number_format($currentTotal, 2, '.', ',').').',
+                            ? __('The quote total is empty. Confirm to use the daily allocation total as the supplier cost.')
+                            : __('The daily allocation must equal the quote total (EUR :amount).', [
+                                'amount' => number_format($currentTotal, 2, '.', ','),
+                            ]),
                     ]);
                 }
             }
@@ -341,7 +343,7 @@ class ManageProjectConfirmedSupplier extends Page
         }
 
         Notification::make()
-            ->title($totalChanged ? 'Supplier cost and event days saved' : 'Supplier event days saved')
+            ->title($totalChanged ? __('Supplier cost and event days saved') : __('Supplier event days saved'))
             ->success()
             ->send();
     }
@@ -384,11 +386,11 @@ class ManageProjectConfirmedSupplier extends Page
     public function manageStrategicInfoAction(): Action
     {
         return Action::make('manageStrategicInfo')
-            ->label('Manage')
+            ->label(__('Manage'))
             ->modalHeading(fn (array $arguments): string => $this->findStrategicInfo((int) ($arguments['info'] ?? 0))->title)
-            ->modalDescription('Add the operational details and images, then choose the current completion state.')
+            ->modalDescription(__('Add the operational details and images, then choose the current completion state.'))
             ->modalWidth(Width::FiveExtraLarge)
-            ->modalSubmitActionLabel('Save')
+            ->modalSubmitActionLabel(__('Save'))
             ->visible(fn (): bool => $this->canManageStrategicInfos())
             ->fillForm(fn (array $arguments): array => $this->strategicInfoFormData(
                 $this->findStrategicInfo((int) ($arguments['info'] ?? 0))
@@ -403,17 +405,17 @@ class ManageProjectConfirmedSupplier extends Page
                     $info = $this->findStrategicInfo((int) ($arguments['info'] ?? 0));
                     $info = ProjectStrategicInfo::query()->whereKey($info->id)->lockForUpdate()->firstOrFail();
                     if ($info->contentVersion() !== $this->strategicInfoVersion) {
-                        Notification::make()->title('Information has changed')
-                            ->body('Close and reopen this window to load the latest details and supplier dates.')
+                        Notification::make()->title(__('Information has changed'))
+                            ->body(__('Close and reopen this window to load the latest details and supplier dates.'))
                             ->danger()->send();
-                        throw ValidationException::withMessages([$this->getMountedActionSchema()->getStatePath().'.content' => 'These details or supplier dates have changed. Close and reopen this window before saving.']);
+                        throw ValidationException::withMessages([$this->getMountedActionSchema()->getStatePath().'.content' => __('These details or supplier dates have changed. Close and reopen this window before saving.')]);
                     }
                     $separate = (bool) ($data['separate_by_day'] ?? $info->separate_by_day);
                     $oldPaths = $info->details->flatMap(fn ($detail): array => $detail->image_paths ?? [])->filter()->unique();
                     if ($separate) {
                         $dates = array_values(array_unique([...$info->dayKeys(), ...$info->details->pluck('day_key')->reject(fn ($key): bool => $key === 'common')->all()]));
                         if (! $info->separate_by_day && ! $this->canSplitStrategicInfo($info)) {
-                            abort(422, 'Daily information is not available for this supplier.');
+                            abort(422, __('Daily information is not available for this supplier.'));
                         }
                         foreach ($dates as $date) {
                             $this->saveStrategicInfoDetail($info, $date, $data['days'][$date] ?? []);
@@ -424,7 +426,7 @@ class ManageProjectConfirmedSupplier extends Page
                         if ($info->separate_by_day) {
                             $source = $info->details->firstWhere('day_key', $data['common_source_day'] ?? '');
                             if (! $source || ! ($data['confirm_merge'] ?? false)) {
-                                throw ValidationException::withMessages([$this->getMountedActionSchema()->getStatePath().'.confirm_merge' => 'Choose the day to keep and confirm replacing the separate daily information.']);
+                                throw ValidationException::withMessages([$this->getMountedActionSchema()->getStatePath().'.confirm_merge' => __('Choose the day to keep and confirm replacing the separate daily information.')]);
                             }
                             $commonData = $data['days'][$source->day_key] ?? $source->only(['content', 'image_paths', 'status']);
                         }
@@ -446,7 +448,7 @@ class ManageProjectConfirmedSupplier extends Page
                 $this->getRecord()->unsetRelation('strategicInfos');
 
                 Notification::make()
-                    ->title('Strategic info saved')
+                    ->title(__('Strategic info saved'))
                     ->success()
                     ->send();
             });
@@ -455,12 +457,12 @@ class ManageProjectConfirmedSupplier extends Page
     public function previewStrategicInfoAction(): Action
     {
         return Action::make('previewStrategicInfo')
-            ->label('Show')
+            ->label(__('Show'))
             ->modalHeading(fn (array $arguments): string => $this->findStrategicInfo((int) ($arguments['info'] ?? 0))->title)
             ->modalDescription(fn (array $arguments): string => 'Status: '.$this->findStrategicInfo((int) ($arguments['info'] ?? 0))->displayStateLabel())
             ->modalWidth(Width::FiveExtraLarge)
             ->modalSubmitAction(false)
-            ->modalCancelActionLabel('Close')
+            ->modalCancelActionLabel(__('Close'))
             ->modalContent(fn (array $arguments) => view(
                 'filament.resources.project-resource.pages.partials.strategic-info-preview',
                 ['info' => $this->findStrategicInfo((int) ($arguments['info'] ?? 0))],
@@ -477,8 +479,8 @@ class ManageProjectConfirmedSupplier extends Page
         $dates = collect([...$info->dayKeys(), ...$info->details->pluck('day_key')->reject(fn ($key): bool => $key === 'common')->all()])->unique()->sort()->values();
         return [
             Toggle::make('separate_by_day')
-                ->label('Use separate information for each day')
-                ->helperText('Leave off to use the same information for all supplier event days.')
+                ->label(__('Use separate information for each day'))
+                ->helperText(__('Leave off to use the same information for all supplier event days.'))
                 ->visible($info->separate_by_day || $this->canSplitStrategicInfo($info))
                 ->live()
                 ->afterStateUpdated(function ($state, Get $get, Set $set) use ($info): void {
@@ -499,12 +501,12 @@ class ManageProjectConfirmedSupplier extends Page
                 ->visible(fn (Get $get): bool => (bool) $get('separate_by_day'))
                 ->tabs($dates->map(fn (string $date): Tab => Tab::make(Carbon::parse($date)->format('D j M Y').(in_array($date, $info->dayKeys(), true) ? '' : ' (outside current days)'))
                     ->statePath('days.'.$date)->schema($this->strategicInfoFields()))->all()),
-            Select::make('common_source_day')->label('Day to keep as common information')
+            Select::make('common_source_day')->label(__('Day to keep as common information'))
                 ->options($dates->mapWithKeys(fn (string $date): array => [$date => Carbon::parse($date)->format('D j M Y')])->all())
                 ->visible(fn (Get $get): bool => $info->separate_by_day && ! $get('separate_by_day'))
                 ->required(fn (Get $get): bool => $info->separate_by_day && ! $get('separate_by_day')),
             Checkbox::make('confirm_merge')
-                ->label('Keep the selected day for all days and remove the other daily information.')
+                ->label(__('Keep the selected day for all days and remove the other daily information.'))
                 ->visible(fn (Get $get): bool => $info->separate_by_day && ! $get('separate_by_day'))
                 ->accepted(fn (Get $get): bool => $info->separate_by_day && ! $get('separate_by_day')),
         ];
@@ -514,7 +516,7 @@ class ManageProjectConfirmedSupplier extends Page
     {
         return [
             RichEditor::make('content')
-                ->label('Information')
+                ->label(__('Information'))
                 ->toolbarButtons([
                     'bold',
                     'italic',
@@ -531,7 +533,7 @@ class ManageProjectConfirmedSupplier extends Page
                 ])
                 ->columnSpanFull(),
             FileUpload::make('image_paths')
-                ->label('Images')
+                ->label(__('Images'))
                 ->disk('public')
                 ->directory('projects/strategic-infos')
                 ->image()
@@ -542,8 +544,8 @@ class ManageProjectConfirmedSupplier extends Page
                 ->maxSize(20480)
                 ->columnSpanFull(),
             Select::make('status')
-                ->label('Status')
-                ->options(ProjectStrategicInfo::STATUS_OPTIONS)
+                ->label(__('Status'))
+                ->options(array_map('__', ProjectStrategicInfo::STATUS_OPTIONS))
                 ->required(),
         ];
     }
@@ -905,7 +907,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->loadCommissionForm();
 
         Notification::make()
-            ->title('Commissions saved')
+            ->title(__('Commissions saved'))
             ->success()
             ->send();
     }
@@ -1077,7 +1079,7 @@ class ManageProjectConfirmedSupplier extends Page
 
         if ($completed && $item->to_be_filled && blank($response)) {
             Notification::make()
-                ->title('A response is required before completing this task')
+                ->title(__('A response is required before completing this task'))
                 ->warning()
                 ->send();
 
@@ -1174,7 +1176,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->reloadChecklistState();
 
         Notification::make()
-            ->title('Task deleted')
+            ->title(__('Task deleted'))
             ->success()
             ->send();
     }
@@ -1238,7 +1240,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Communication saved')
+            ->title(__('Communication saved'))
             ->success()
             ->send();
     }
@@ -1285,7 +1287,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Document saved')
+            ->title(__('Document saved'))
             ->success()
             ->send();
     }
@@ -1344,7 +1346,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Document updated')
+            ->title(__('Document updated'))
             ->success()
             ->send();
     }
@@ -1388,7 +1390,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Document deleted')
+            ->title(__('Document deleted'))
             ->success()
             ->send();
     }
@@ -1428,7 +1430,7 @@ class ManageProjectConfirmedSupplier extends Page
 
         if ($paymentModeId && ! in_array($paymentModeId, $allowedPaymentModeIds, true)) {
             Notification::make()
-                ->title('This payment mode is not accepted by the supplier')
+                ->title(__('This payment mode is not accepted by the supplier'))
                 ->danger()
                 ->send();
 
@@ -1476,7 +1478,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title($paymentStatus === Payment::STATUS_PAID ? 'Payment registered' : 'Payment scheduled')
+            ->title($paymentStatus === Payment::STATUS_PAID ? __('Payment registered') : __('Payment scheduled'))
             ->success()
             ->send();
     }
@@ -1565,7 +1567,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Payment registered')
+            ->title(__('Payment registered'))
             ->success()
             ->send();
     }
@@ -1640,7 +1642,7 @@ class ManageProjectConfirmedSupplier extends Page
 
         if ($paymentModeId && ! in_array($paymentModeId, $allowedPaymentModeIds, true)) {
             Notification::make()
-                ->title('This payment mode is not accepted by the supplier')
+                ->title(__('This payment mode is not accepted by the supplier'))
                 ->danger()
                 ->send();
 
@@ -1702,7 +1704,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Payment updated')
+            ->title(__('Payment updated'))
             ->success()
             ->send();
     }
@@ -1750,7 +1752,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Payment deleted')
+            ->title(__('Payment deleted'))
             ->success()
             ->send();
     }
@@ -1794,7 +1796,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Image saved')
+            ->title(__('Image saved'))
             ->success()
             ->send();
     }
@@ -1851,7 +1853,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Image updated')
+            ->title(__('Image updated'))
             ->success()
             ->send();
     }
@@ -1895,7 +1897,7 @@ class ManageProjectConfirmedSupplier extends Page
         $this->refreshContext();
 
         Notification::make()
-            ->title('Image deleted')
+            ->title(__('Image deleted'))
             ->success()
             ->send();
     }
@@ -2130,7 +2132,7 @@ class ManageProjectConfirmedSupplier extends Page
         abort_if(auth()->user()?->isCustomer(), 403);
         $this->proposalRecord->payments()->whereKey($paymentId)->where('payment_status', Payment::STATUS_PAID)->firstOrFail();
         DB::table('payment_confirmation_emails')->where('payment_id', $paymentId)->whereNull('sent_at')->where('attempts', '>=', 5)->update(['attempts' => 0, 'updated_at' => now()]);
-        Notification::make()->title('Unsent confirmations scheduled for retry')->success()->send();
+        Notification::make()->title(__('Unsent confirmations scheduled for retry'))->success()->send();
     }
 
     protected function queuePaymentConfirmation(Payment $payment): void
@@ -2139,12 +2141,12 @@ class ManageProjectConfirmedSupplier extends Page
             if (app(PaymentConfirmationEmails::class)->enqueue($payment) > 0) {
                 return;
             }
-            Notification::make()->title('Payment saved; email not queued')
-                ->body('The project has no valid couple email address.')->warning()->send();
+            Notification::make()->title(__('Payment saved; email not queued'))
+                ->body(__('The project has no valid couple email address.'))->warning()->send();
         } catch (\Throwable $exception) {
             report($exception);
-            Notification::make()->title('Payment saved; email could not be queued')
-                ->body('Please contact the couple directly or retry the notification.')->warning()->send();
+            Notification::make()->title(__('Payment saved; email could not be queued'))
+                ->body(__('Please contact the couple directly or retry the notification.'))->warning()->send();
         }
     }
 

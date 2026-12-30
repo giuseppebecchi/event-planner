@@ -101,11 +101,11 @@ class ViewProjectGuests extends Page implements HasForms
             ->statePath('rsvpMailForm')
             ->components([
                 TextInput::make('subject')
-                    ->label('Subject')
+                    ->label(__('Subject'))
                     ->required()
                     ->maxLength(255),
                 RichEditor::make('body_html')
-                    ->label('Email content')
+                    ->label(__('Email content'))
                     ->toolbarButtons([
                         'bold',
                         'italic',
@@ -255,7 +255,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->record = $record->refresh();
 
         Notification::make()
-            ->title($record->rsvp_submissions_locked ? 'RSVP submissions locked' : 'RSVP submissions reopened')
+            ->title($record->rsvp_submissions_locked ? __('RSVP submissions locked') : __('RSVP submissions reopened'))
             ->success()
             ->send();
     }
@@ -265,7 +265,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->persistRsvpInvitationMail();
 
         Notification::make()
-            ->title('RSVP email saved')
+            ->title(__('RSVP email saved'))
             ->success()
             ->send();
     }
@@ -276,7 +276,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->rsvpInvitationMailForm->fill($this->rsvpMailForm);
 
         Notification::make()
-            ->title('Default RSVP email restored')
+            ->title(__('Default RSVP email restored'))
             ->success()
             ->send();
     }
@@ -294,7 +294,7 @@ class ViewProjectGuests extends Page implements HasForms
 
         if (! $this->guestHasValidEmail($guest)) {
             Notification::make()
-                ->title('Guest has no valid email')
+                ->title(__('Guest has no valid email'))
                 ->danger()
                 ->send();
 
@@ -313,15 +313,15 @@ class ViewProjectGuests extends Page implements HasForms
             $this->getRecord()->unsetRelation('guests');
 
             Notification::make()
-                ->title('RSVP email sent')
+                ->title(__('RSVP email sent'))
                 ->success()
                 ->send();
         } catch (Throwable $exception) {
             report($exception);
 
             Notification::make()
-                ->title('RSVP email could not be sent')
-                ->body('Check the notify mail configuration and try again.')
+                ->title(__('RSVP email could not be sent'))
+                ->body(__('Check the notify mail configuration and try again.'))
                 ->danger()
                 ->send();
         }
@@ -352,8 +352,8 @@ class ViewProjectGuests extends Page implements HasForms
         $this->getRecord()->unsetRelation('guests');
 
         Notification::make()
-            ->title(sprintf('RSVP emails queued: %d', $scheduled))
-            ->body(sprintf('Skipped: %d. The scheduler sends up to 10 emails per minute.', $skipped))
+            ->title(__('RSVP emails queued: :count', ['count' => $scheduled]))
+            ->body(__('Skipped: :count. The scheduler sends up to 10 emails per minute.', ['count' => $skipped]))
             ->success()
             ->send();
     }
@@ -434,7 +434,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->closeGuestEditor();
 
         Notification::make()
-            ->title($wasEditing ? 'Guest updated' : 'Guest created')
+            ->title($wasEditing ? __('Guest updated') : __('Guest created'))
             ->success()
             ->send();
     }
@@ -581,7 +581,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->closeImportPanel();
 
         Notification::make()
-            ->title(sprintf('%d guest parties imported', $created))
+            ->title(trans_choice(':count guest parties imported', $created))
             ->success()
             ->send();
     }
@@ -630,7 +630,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->getRecord()->unsetRelation('guests');
 
         Notification::make()
-            ->title('Participation cancelled')
+            ->title(__('Participation cancelled'))
             ->success()
             ->send();
     }
@@ -647,7 +647,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->getRecord()->unsetRelation('guests');
 
         Notification::make()
-            ->title('Guest deleted')
+            ->title(__('Guest deleted'))
             ->success()
             ->send();
     }
@@ -686,7 +686,7 @@ class ViewProjectGuests extends Page implements HasForms
 
         if ($validator->fails()) {
             Notification::make()
-                ->title($field === 'email' ? 'Enter a valid email' : 'Enter a valid phone')
+                ->title($field === 'email' ? __('Enter a valid email') : __('Enter a valid phone'))
                 ->danger()
                 ->send();
 
@@ -702,7 +702,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->guestContactForms[$guestId][$field] = $value ?? '';
 
         Notification::make()
-            ->title($field === 'email' ? 'Guest email updated' : 'Guest phone updated')
+            ->title($field === 'email' ? __('Guest email updated') : __('Guest phone updated'))
             ->success()
             ->send();
     }
@@ -734,6 +734,7 @@ class ViewProjectGuests extends Page implements HasForms
         $project = $this->getRecord();
 
         $this->rsvpMailForm = (filled($project->rsvp_invitation_email_subject) || filled($project->rsvp_invitation_email_html))
+            && $project->hasLocalizedRsvpInvitation()
             && ! $this->hasLegacyDefaultRsvpInvitationMail()
             ? [
                 'subject' => (string) $project->rsvp_invitation_email_subject,
@@ -781,6 +782,7 @@ class ViewProjectGuests extends Page implements HasForms
         $this->getRecord()->forceFill([
             'rsvp_invitation_email_subject' => $subject,
             'rsvp_invitation_email_html' => $bodyHtml,
+            'rsvp_invitation_language' => $this->getRecord()->materialLanguage()->value,
         ])->save();
 
         $this->record = $this->getRecord()->refresh();
@@ -788,10 +790,9 @@ class ViewProjectGuests extends Page implements HasForms
 
     protected function rsvpInvitationTemplate(): ?Template
     {
-        return Template::query()
-            ->where('slug', 'mail-rsvp-invitation')
-            ->where('language', 'en')
-            ->first();
+        $project = $this->getRecord();
+
+        return Template::localized($project->organization_id, 'mail-rsvp-invitation', $project->materialLanguage(), fallback: true)->first();
     }
 
     protected function defaultRsvpInvitationBodyHtml(): string

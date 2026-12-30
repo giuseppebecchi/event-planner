@@ -115,18 +115,18 @@
 
     <div class="customer-page">
         <section class="customer-hero">
-            <p class="customer-kicker">Client portal</p>
-            <h1 class="customer-title">Welcome, {{ auth()->user()?->name }}.</h1>
+            <p class="customer-kicker">{{ __('Client portal') }}</p>
+            <h1 class="customer-title">{{ __('Welcome, :name.', ['name' => auth()->user()?->name]) }}</h1>
             <p class="customer-copy">
-                This is your private wedding planning area. It gives you one place to follow the progress of your event, review shared materials, check important dates, and keep an eye on the planning steps that are visible to you.
+                {{ __('This is your private wedding planning area. It gives you one place to follow the progress of your event, review shared materials, check important dates, and keep an eye on the planning steps that are visible to you.') }}
             </p>
             <p class="customer-copy">
-                Here you can enjoy a clearer, calmer way to manage your wedding journey and collaborate with your wedding planner, Irene. This space is designed to keep ideas, updates, and important information close at hand as your celebration takes shape.
+                {{ __('Here you can enjoy a clearer, calmer way to manage your wedding journey and collaborate with your wedding planner:name. This space is designed to keep ideas, updates, and important information close at hand as your celebration takes shape.', ['name' => $plannerName ? ', '.$plannerName : '']) }}
             </p>
 
             <div class="customer-actions">
                 <x-filament::button wire:click="continueToPortal" size="lg">
-                    Enter the portal
+                    {{ __('Enter the portal') }}
                 </x-filament::button>
             </div>
         </section>
@@ -136,12 +136,12 @@
                 <div class="customer-panel-icon">
                     <x-heroicon-o-squares-2x2 />
                 </div>
-                <p class="customer-panel-subtitle">Your workspace</p>
-                <h2>Everything in one place</h2>
+                <p class="customer-panel-subtitle">{{ __('Your workspace') }}</p>
+                <h2>{{ __('Everything in one place') }}</h2>
                 <ul>
-                    <li><strong>Event dashboard:</strong> see the main planning information at a glance.</li>
-                    <li><strong>Shared sections:</strong> review timelines, checklists, guests, documents, suppliers, budget details, and moodboards when they are available.</li>
-                    <li><strong>Clear reference point:</strong> use the portal as the shared place for updated event information.</li>
+                    <li><strong>{{ __('Event dashboard:') }}</strong> {{ __('see the main planning information at a glance.') }}</li>
+                    <li><strong>{{ __('Shared sections:') }}</strong> {{ __('review timelines, checklists, guests, documents, suppliers, budget details, and moodboards when they are available.') }}</li>
+                    <li><strong>{{ __('Clear reference point:') }}</strong> {{ __('use the portal as the shared place for updated event information.') }}</li>
                 </ul>
             </section>
 
@@ -149,10 +149,10 @@
                 <div class="customer-panel-icon">
                     <x-heroicon-o-map />
                 </div>
-                <p class="customer-panel-subtitle">How it works</p>
-                <h2>Start from your event</h2>
+                <p class="customer-panel-subtitle">{{ __('How it works') }}</p>
+                <h2>{{ __('Start from your event') }}</h2>
                 <p>
-                    Start from your <strong>event dashboard</strong>. The navigation inside the event shows the available sections. Some areas are view-only, while others may allow you to reply, confirm, or review information depending on the planning stage.
+                    {{ __('Start from your event dashboard. The navigation inside the event shows the available sections. Some areas are view-only, while others may allow you to reply, confirm, or review information depending on the planning stage.') }}
                 </p>
             </section>
 
@@ -160,10 +160,10 @@
                 <div class="customer-panel-icon">
                     <x-heroicon-o-question-mark-circle />
                 </div>
-                <p class="customer-panel-subtitle">Need guidance?</p>
-                <h2>Use the Help section</h2>
+                <p class="customer-panel-subtitle">{{ __('Need guidance?') }}</p>
+                <h2>{{ __('Use the Help section') }}</h2>
                 <p>
-                    Open the <strong>Help</strong> section from the main menu whenever you need a simple explanation of each area. It explains what every section is for and how to read the information inside it.
+                    {{ __('Open the Help section from the main menu whenever you need a simple explanation of each area. It explains what every section is for and how to read the information inside it.') }}
                 </p>
             </section>
         </div>

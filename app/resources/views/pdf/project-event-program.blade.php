@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <title>{{ $project->name }} - {{ $event->title }} program</title>
@@ -25,9 +25,9 @@
                 {{ $project->coupleNames() }}
             @endif
             @if ($project->event_start_date)
-                {{ $project->coupleNames() ? ' · ' : '' }}Wedding date {{ $project->event_start_date->format('F j, Y') }}
+                {{ $project->coupleNames() ? ' · ' : '' }}{{ __('Wedding date :date', ['date' => $project->materialLanguage()->date($project->event_start_date)]) }}
                 @if ($project->event_end_date && ! $project->event_start_date->isSameDay($project->event_end_date))
-                    - {{ $project->event_end_date->format('F j, Y') }}
+                    - {{ $project->materialLanguage()->date($project->event_end_date) }}
                 @endif
             @endif
             @if ($project->displayLocationLabel())

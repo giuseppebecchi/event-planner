@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,7 +63,7 @@
                             <span>{{ $partnerLabel }}</span>
                         @endif
                     </div>
-                    <p class="guest-line">Find your personal RSVP</p>
+                    <p class="guest-line">{{ __('Find your personal RSVP') }}</p>
                 </div>
             </div>
         </section>
@@ -75,28 +75,28 @@
         <form class="card" method="POST" action="{{ route('public.project-rsvp.lookup.submit', ['projectAlias' => $project->alias]) }}">
             @csrf
             <section class="section">
-                <h2>Access your RSVP</h2>
-                <p class="help">Enter your last name and either the email or phone number used on the guest list.</p>
+                <h2>{{ __('Access your RSVP') }}</h2>
+                <p class="help">{{ __('Enter your last name and either the email or phone number used on the guest list.') }}</p>
                 <div class="grid">
                     <label>
-                        <span>Last name <span class="required-mark">*</span></span>
+                        <span>{{ __('Last name') }} <span class="required-mark">*</span></span>
                         <input name="last_name" value="{{ old('last_name') }}" required>
                         @error('last_name')<p class="field-error">{{ $message }}</p>@enderror
                     </label>
                     <label>
-                        <span>Email</span>
+                        <span>{{ __('Email') }}</span>
                         <input type="email" name="email" value="{{ old('email') }}">
                         @error('email')<p class="field-error">{{ $message }}</p>@enderror
                     </label>
                     <label>
-                        <span>Phone</span>
+                        <span>{{ __('Phone') }}</span>
                         <input name="phone" value="{{ old('phone') }}">
                         @error('phone')<p class="field-error">{{ $message }}</p>@enderror
                     </label>
                 </div>
             </section>
             <section class="section">
-                <button type="submit" class="button">Find RSVP</button>
+                <button type="submit" class="button">{{ __('Find RSVP') }}</button>
             </section>
         </form>
     </main>

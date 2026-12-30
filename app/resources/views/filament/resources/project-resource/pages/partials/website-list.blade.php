@@ -1,17 +1,17 @@
 <div class="wm-website-repeat">
     <div class="wm-website-repeat-head">
-        <h3 class="wm-website-repeat-title">{{ $title }}</h3>
+        <h3 class="wm-website-repeat-title">{{ __($title) }}</h3>
         <x-filament::button size="sm" color="gray" wire:click="addItem('{{ $section }}', '{{ $list }}')">
-            Add
+            {{ __('Add') }}
         </x-filament::button>
     </div>
 
     @forelse (($website[$section][$list] ?? []) as $index => $item)
         <div class="wm-website-item" wire:key="website-{{ $section }}-{{ $list }}-{{ $index }}-{{ md5((string) ($item['url'] ?? $item['name'] ?? $item['title'] ?? $item['question'] ?? $index)) }}">
             <div class="wm-website-item-head">
-                <span>{{ $title }} #{{ $index + 1 }}</span>
+                <span>{{ __($title) }} #{{ $index + 1 }}</span>
                 <x-filament::button size="sm" color="danger" wire:click="removeItem('{{ $section }}', '{{ $list }}', {{ $index }})">
-                    Remove
+                    {{ __('Remove') }}
                 </x-filament::button>
             </div>
 
@@ -28,11 +28,11 @@
                         }
                     @endphp
                     <div class="wm-website-field">
-                        <label>Image</label>
+                        <label>{{ __('Image') }}</label>
                         @if ($heroPreviewUrl !== '')
                             <img class="wm-website-thumb" src="{{ $heroPreviewUrl }}" alt="{{ $item['caption'] ?? '' }}">
                         @else
-                            <div class="wm-website-thumb is-empty">No image</div>
+                            <div class="wm-website-thumb is-empty">{{ __('No image') }}</div>
                         @endif
                     </div>
                     @include('filament.resources.project-resource.pages.partials.website-field', ['path' => "website.$section.$list.$index.caption", 'label' => 'Text over image'])
@@ -68,6 +68,6 @@
             </div>
         </div>
     @empty
-        <p class="wm-website-copy">No items yet.</p>
+        <p class="wm-website-copy">{{ __('No items yet.') }}</p>
     @endforelse
 </div>

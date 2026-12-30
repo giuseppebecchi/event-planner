@@ -17,6 +17,7 @@ class LeadContractNotification extends Notification
     public function __construct(
         protected Lead $lead,
     ) {
+        $this->locale($lead->contractLanguage()->value);
     }
 
     public function via(object $notifiable): array
@@ -50,9 +51,7 @@ class LeadContractNotification extends Notification
 
     protected function template(string $slug): Template
     {
-        return Template::query()
-            ->where('slug', $slug)
-            ->firstOrFail();
+        return Template::localized($this->lead->organization_id, $slug, $this->lead->contractLanguage())->firstOrFail();
     }
 
     protected function renderTemplateContent(string $content, LeadContractPdfRenderer $renderer): string

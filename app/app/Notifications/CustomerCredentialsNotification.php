@@ -16,6 +16,7 @@ class CustomerCredentialsNotification extends Notification
         protected string $email,
         protected string $password,
     ) {
+        $this->locale($project->materialLanguage()->value);
     }
 
     public function via(object $notifiable): array
@@ -25,15 +26,15 @@ class CustomerCredentialsNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject('Your portal access is ready!')
-            ->greeting('Hello ' . ($notifiable->name ?? ''))
-            ->line('Your customized portal for the wedding planning is all set and waiting!')
-            ->line('Here are your login details:')
-            ->line('Email: ' . $this->email)
-            ->line('Password: ' . $this->password)
-            ->action('Open Portal Link', url('/admin'))
-            ->line('For security reasons, we kindly ask you to change your password immediately after your first login.')
-            ->line('Enjoy!');
+        return $this->project->materialLanguage()->run(fn () => (new MailMessage)
+            ->subject(__('Your portal access is ready!'))
+            ->greeting(__('Hello :name', ['name' => $notifiable->name ?? '']))
+            ->line(__('Your customized portal for the wedding planning is all set and waiting!'))
+            ->line(__('Here are your login details:'))
+            ->line(__('Email: :email', ['email' => $this->email]))
+            ->line(__('Password: :password', ['password' => $this->password]))
+            ->action(__('Open Portal Link'), url('/admin'))
+            ->line(__('For security reasons, we kindly ask you to change your password immediately after your first login.'))
+            ->line(__('Enjoy!')));
     }
 }

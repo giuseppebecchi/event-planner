@@ -16,6 +16,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\WithFileUploads;
 
 class ViewProjectSuppliers extends Page
@@ -128,13 +129,13 @@ class ViewProjectSuppliers extends Page
     public function getSuppliersSummary(): array
     {
         $proposals = $this->getSupplierProposals(false);
-        $payments = $proposals->flatMap(fn (CategoryBudgetSupplier $proposal): Collection => $proposal->payments);
+        $payments = $this->showsPayments() ? $proposals->flatMap(fn (CategoryBudgetSupplier $proposal): Collection => $proposal->payments) : collect();
         $paidPayments = $payments->where('payment_status', Payment::STATUS_PAID);
         $unpaidPayments = $payments->where('payment_status', '!=', Payment::STATUS_PAID);
 
         return [
             'confirmed_count' => $proposals->count(),
-            'contract_documents_count' => $proposals->sum(fn (CategoryBudgetSupplier $proposal): int => $proposal->projectDocuments->count()),
+            'contract_documents_count' => $this->showsDocuments() ? $proposals->sum(fn (CategoryBudgetSupplier $proposal): int => $proposal->projectDocuments->count()) : 0,
             'payments_total' => (float) $payments->sum('amount'),
             'payments_paid_total' => (float) $paidPayments->sum('amount'),
             'payments_unpaid_total' => (float) $unpaidPayments->sum('amount'),
@@ -144,6 +145,7 @@ class ViewProjectSuppliers extends Page
 
     public function getProjectPayments(): Collection
     {
+        abort_unless($this->showsPayments(), 403);
         return $this->getRecord()
             ->payments()
             ->with(['supplier', 'categoryBudgetSupplier.category', 'categoryBudgetSupplier.categoryBudget.category', 'paymentReceiptDocument'])
@@ -164,6 +166,7 @@ class ViewProjectSuppliers extends Page
 
     public function getPaymentsSummary(): array
     {
+        abort_unless($this->showsPayments(), 403);
         $payments = $this->getRecord()->payments()->get();
         $unpaid = $payments->where('payment_status', '!=', Payment::STATUS_PAID);
         $today = now()->startOfDay();
@@ -221,7 +224,7 @@ class ViewProjectSuppliers extends Page
             ],
             [
                 'form.paid_at' => ['required', 'date'],
-                'receipt' => ['nullable', 'file', 'max:20480'],
+                'receipt' => [Rule::prohibitedIf(! $this->showsDocuments()), 'nullable', 'file', 'max:20480'],
             ],
         )->validate();
 
@@ -259,16 +262,28 @@ class ViewProjectSuppliers extends Page
         $this->record = $this->resolveRecord($this->getRecord()->getKey());
 
         Notification::make()
-            ->title('Payment registered')
+            ->title(__('Payment registered'))
             ->success()
             ->send();
     }
 
     protected function paymentForCurrentProject(int $paymentId): Payment
     {
+        abort_unless($this->showsPayments(), 403);
+
         return $this->getRecord()
             ->payments()
             ->whereKey($paymentId)
             ->firstOrFail();
+    }
+
+    public function showsPayments(): bool
+    {
+        return (auth()->user()?->canAccessProjectModule('budget') ?? true) && (auth()->user()?->canViewAmounts() ?? true);
+    }
+
+    public function showsDocuments(): bool
+    {
+        return auth()->user()?->canAccessProjectModule('documents') ?? true;
     }
 }

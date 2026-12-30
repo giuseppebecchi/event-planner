@@ -169,7 +169,7 @@ class ImportVenuesCommand extends Command
     protected function databasePayload(array $venue): array
     {
         $data = Arr::except($venue, $this->ignoredPayloadKeys);
-        $data['category_id'] = Supplier::LOCATION_CATEGORY_ID;
+        $data['category_id'] = Supplier::locationCategoryId();
 
         return collect($data)
             ->reject(fn ($value): bool => $value === null || $value === '')
@@ -182,7 +182,7 @@ class ImportVenuesCommand extends Command
     protected function findExistingVenue(array $venue): ?Supplier
     {
         return Supplier::withTrashed()
-            ->where('category_id', Supplier::LOCATION_CATEGORY_ID)
+            ->where('category_id', Supplier::locationCategoryId())
             ->where('name', (string) $venue['name'])
             ->where('loc_geo_area', $venue['loc_geo_area'] ?? null)
             ->where('loc_locality', $venue['loc_locality'] ?? null)

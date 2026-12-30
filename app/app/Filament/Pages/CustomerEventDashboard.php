@@ -13,6 +13,11 @@ class CustomerEventDashboard extends Page
 
     protected static ?string $navigationLabel = 'Dashboard';
 
+    public static function getNavigationLabel(): string
+    {
+        return __(parent::getNavigationLabel());
+    }
+
     protected static ?int $navigationSort = 1;
 
     protected static ?string $slug = 'customer-dashboard';

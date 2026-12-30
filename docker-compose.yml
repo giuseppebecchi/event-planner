@@ -1,24 +1,38 @@
+x-laravel: &laravel
+  image: ciuster/wedding-manager-app
+  build:
+    context: ./docker/php/
+    dockerfile: Dockerfile
+  working_dir: /var/www/html
+  networks:
+    - laravel
+  environment:
+    - DB_CONNECTION=mysql
+    - DB_HOST=db
+    - DB_PORT=3306
+    - DB_DATABASE=${DB_DATABASE:-laravel}
+    - DB_USERNAME=${DB_USERNAME:-laravel}
+    - DB_PASSWORD=${DB_PASSWORD:-secret}
+
 services:
   app:
-    image: ciuster/wedding-manager-app
-    build:
-      context: ./docker/php/
-      dockerfile: Dockerfile
+    <<: *laravel
     container_name: laravel_app
-    working_dir: /var/www/html
     volumes:
       - ./app:/var/www/html
       - ${BACKUP_VOLUME_PATH:-./.backups}:/var/backups/aurily
-    networks:
-      - laravel
-    environment:
-      - DB_CONNECTION=mysql
-      - DB_HOST=db
-      - DB_PORT=3306
-      - DB_DATABASE=${DB_DATABASE:-laravel}
-      - DB_USERNAME=${DB_USERNAME:-laravel}
-      - DB_PASSWORD=${DB_PASSWORD:-secret}
 
+  moodboard-worker:
+    <<: *laravel
+    user: www-data
+    command: ["php", "artisan", "queue:work", "moodboard", "--queue=moodboard", "--timeout=180"]
+    restart: unless-stopped
+    stop_grace_period: 190s
+    volumes:
+      - ./app:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
 
   node:
     image: node:20-alpine

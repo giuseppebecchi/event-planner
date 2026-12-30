@@ -29,7 +29,7 @@ class PublicGuestRsvpController extends Controller
         if ($guest->project->rsvp_submissions_locked) {
             return redirect()
                 ->route('public.rsvp.show', ['token' => $guest->rsvp_token])
-                ->with('status', 'RSVP changes are currently closed. Please contact your wedding planner for updates.');
+                ->with('status', __('RSVP changes are currently closed. Please contact your wedding planner for updates.'));
         }
 
         $fields = collect($guest->project->rsvpConfigurationFields());
@@ -47,7 +47,7 @@ class PublicGuestRsvpController extends Controller
 
             return redirect()
                 ->route('public.rsvp.show', ['token' => $guest->rsvp_token])
-                ->with('status', 'RSVP saved. Thank you.');
+                ->with('status', __('RSVP saved. Thank you.'));
         }
 
         $rules = [
@@ -152,15 +152,18 @@ class PublicGuestRsvpController extends Controller
 
         return redirect()
             ->route('public.rsvp.show', ['token' => $guest->rsvp_token])
-            ->with('status', 'RSVP saved. Thank you.');
+            ->with('status', __('RSVP saved. Thank you.'));
     }
 
     protected function findGuest(string $token): Guest
     {
-        return Guest::query()
+        $guest = Guest::query()
             ->with('project')
             ->where('rsvp_token', $token)
             ->firstOrFail();
+        app()->setLocale($guest->project->materialLanguage()->value);
+
+        return $guest;
     }
 
     protected function normalizeAdditionalGuests(array $guests): array

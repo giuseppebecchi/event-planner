@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{{ $project->name }} Timeline</title>
+    <title>{{ $project->name }} · {{ __('Timeline') }}</title>
     <style>
         @page { margin: 0; }
         @font-face { font-family: 'CinzelPdf'; font-style: normal; font-weight: 400; src: url('{{ public_path('fonts/pdf/Cinzel-Regular.ttf') }}') format('truetype'); }
@@ -103,10 +103,10 @@
                     <p class="hero-submeta">{{ $location }}</p>
                 @endif
                 @if ($project->final_guest_count || $project->estimated_guest_count)
-                    <p class="hero-guests">{{ $project->final_guest_count ?: $project->estimated_guest_count }} guests</p>
+                    <p class="hero-guests">{{ trans_choice(':count guest|:count guests', (int) ($project->final_guest_count ?: $project->estimated_guest_count)) }}</p>
                 @endif
 
-                <p class="editorial-label">Wedding Day Timeline And Info</p>
+                <p class="editorial-label">{{ __('Wedding Day Timeline And Info') }}</p>
 
                 @if ($coverActivities->isNotEmpty())
                     <table class="cover-timeline">
@@ -145,7 +145,7 @@
                         </tr>
                     </table>
                 @else
-                    <p class="empty" style="margin-top: 30px;">No cover activities selected yet.</p>
+                    <p class="empty" style="margin-top: 30px;">{{ __('No cover activities selected yet.') }}</p>
                 @endif
             </div>
         </div>
@@ -156,14 +156,14 @@
             <div class="page-shell">
                 <aside class="left-rail {{ $leftRailImage ? 'has-image' : '' }}" @if ($leftRailImage) style="background-image: url('{{ $leftRailImage }}')" @endif>
                     <div class="left-rail-overlay"></div>
-                    <div class="left-rail-copy">{{ $day['date']->format('F j, Y') }}</div>
+                    <div class="left-rail-copy">{{ $day['date']->locale(app()->getLocale())->translatedFormat(app()->isLocale('it') ? 'j F Y' : 'F j, Y') }}</div>
                 </aside>
 
                 <div class="page-main">
                     <div class="corner-flower-bottom"></div>
-                    <div class="section-band">Detailed timeline</div>
+                    <div class="section-band">{{ __('Detailed timeline') }}</div>
                     <section class="timeline-day">
-                        <h2 class="timeline-day-title">{{ $day['date']->format('l, F j, Y') }}</h2>
+                        <h2 class="timeline-day-title">{{ $day['date']->locale(app()->getLocale())->translatedFormat(app()->isLocale('it') ? 'l j F Y' : 'l, F j, Y') }}</h2>
                         <p class="timeline-day-meta">
                             {{ count($day['items']) }} items
                             @if ($day['sunset_time'])
@@ -173,7 +173,7 @@
 
                         @if (! empty($day['daily_note_description']))
                             <div class="daily-note">
-                                <p class="daily-note-title">Daily notes</p>
+                                <p class="daily-note-title">{{ __('Daily notes') }}</p>
                                 <p class="daily-note-text">{{ $day['daily_note_description'] }}</p>
                             </div>
                         @endif
@@ -184,7 +184,7 @@
                                     <td class="item-time">
                                         {{ $item['start_time'] ?: '-' }}
                                         @if ($item['end_time'])
-                                            <span class="item-time-range">to {{ $item['end_time'] }}</span>
+                                            <span class="item-time-range">{{ __('to :time', ['time' => $item['end_time']]) }}</span>
                                         @endif
                                     </td>
                                     <td class="item-body">
@@ -196,19 +196,19 @@
                                                     <span class="item-tag">{{ $item['location'] }}</span>
                                                 @endif
                                                 @if ($item['location_plan_b'])
-                                                    <span class="item-tag">Plan B: {{ $item['location_plan_b'] }}</span>
+                                                    <span class="item-tag">{{ __('Plan B: :place', ['place' => $item['location_plan_b']]) }}</span>
                                                 @endif
                                                 @if ($item['supplier_name'])
                                                     <span class="item-tag">{{ $item['supplier_name'] }}</span>
                                                 @endif
                                                 @if ($item['is_surprise'])
-                                                    <span class="item-tag">Surprise</span>
+                                                    <span class="item-tag">{{ __('Surprise') }}</span>
                                                 @endif
                                                 @if ($item['cover_activity'])
-                                                    <span class="item-tag">Cover {{ $item['cover_activity_type'] }}</span>
+                                                    <span class="item-tag">{{ __('Cover :type', ['type' => __($item['cover_activity_type'])]) }}</span>
                                                 @endif
                                                 @if ($item['sunset_time'])
-                                                    <span class="item-tag">Sunset {{ $item['sunset_time'] }}</span>
+                                                    <span class="item-tag">{{ __('Sunset :time', ['time' => $item['sunset_time']]) }}</span>
                                                 @endif
                                             </div>
                                         @endif
@@ -218,7 +218,7 @@
                                         @endif
 
                                         @if ($item['notes'])
-                                            <div class="item-text"><strong>Notes:</strong> {{ $item['notes'] }}</div>
+                                            <div class="item-text"><strong>{{ __('Notes:') }}</strong> {{ $item['notes'] }}</div>
                                         @endif
 
                                         @if (! empty($item['images']))
@@ -232,7 +232,7 @@
                                 </tr>
                             </table>
                         @empty
-                            <p class="empty" style="margin-top: 12px;">No timeline items for this day yet.</p>
+                            <p class="empty" style="margin-top: 12px;">{{ __('No timeline items for this day yet.') }}</p>
                         @endforelse
                         @foreach (($recapStrategicInfos ?? collect())->where('day_key', $day['key']) as $info)
                             @include('filament.resources.project-resource.exports.partials.strategic-info', ['info' => $info])
@@ -240,7 +240,7 @@
                     </section>
 
                     @if (! empty($day['extended_items']))
-                        <div class="section-band" style="margin-top: 20px;">Day details</div>
+                        <div class="section-band" style="margin-top: 20px;">{{ __('Day details') }}</div>
 
                         @foreach ($day['extended_items'] as $activity)
                             <div class="detail-card">
@@ -272,13 +272,13 @@
             <div class="page-shell">
                 <aside class="left-rail {{ $leftRailImage ? 'has-image' : '' }}" @if ($leftRailImage) style="background-image: url('{{ $leftRailImage }}')" @endif>
                     <div class="left-rail-overlay"></div>
-                    <div class="left-rail-copy">Timeline recap</div>
+                    <div class="left-rail-copy">{{ __('Timeline recap') }}</div>
                 </aside>
 
                 <div class="page-main">
                     <div class="corner-flower-bottom"></div>
-                    <div class="section-band">Detailed timeline</div>
-                    <p class="empty">No timeline days available for this project.</p>
+                    <div class="section-band">{{ __('Detailed timeline') }}</div>
+                    <p class="empty">{{ __('No timeline days available for this project.') }}</p>
                 </div>
             </div>
         </section>
@@ -289,19 +289,19 @@
             <div class="page-shell">
                 <aside class="left-rail {{ $leftRailImage ? 'has-image' : '' }}" @if ($leftRailImage) style="background-image: url('{{ $leftRailImage }}')" @endif>
                     <div class="left-rail-overlay"></div>
-                    <div class="left-rail-copy">Checklist recap</div>
+                    <div class="left-rail-copy">{{ __('Checklist recap') }}</div>
                 </aside>
 
                 <div class="page-main">
                     <div class="corner-flower-bottom"></div>
-                    <div class="section-band">Checklist recap</div>
-                    <p class="section-copy">Texts selected from project checklist compilations.</p>
+                    <div class="section-band">{{ __('Checklist recap') }}</div>
+                    <p class="section-copy">{{ __('Texts selected from project checklist compilations.') }}</p>
 
                     @foreach ($recapChecklistItems as $item)
                         <div class="recap-card">
                             <h3 class="recap-title">{!! $item['title'] !!}</h3>
                             <p class="recap-meta">
-                                {{ collect([$item['supplier_name'], $item['due_date']])->filter()->implode(' | ') ?: 'Project checklist' }}
+                                {{ collect([$item['supplier_name'], $item['due_date']])->filter()->implode(' | ') ?: __('Project checklist') }}
                             </p>
                             @if ($item['response'])
                                 <div class="recap-html">{!! $item['response'] !!}</div>
@@ -320,13 +320,13 @@
             <div class="page-shell">
                 <aside class="left-rail {{ $leftRailImage ? 'has-image' : '' }}" @if ($leftRailImage) style="background-image: url('{{ $leftRailImage }}')" @endif>
                     <div class="left-rail-overlay"></div>
-                    <div class="left-rail-copy">Strategic information</div>
+                    <div class="left-rail-copy">{{ __('Strategic information') }}</div>
                 </aside>
 
                 <div class="page-main">
                     <div class="corner-flower-bottom"></div>
-                    <div class="section-band">Strategic information</div>
-                    <p class="section-copy">Completed operational choices for confirmed suppliers.</p>
+                    <div class="section-band">{{ __('Strategic information') }}</div>
+                    <p class="section-copy">{{ __('Completed operational choices for confirmed suppliers.') }}</p>
 
                     @foreach ($recapStrategicInfos->where('day_key', 'common') as $info)
                         @include('filament.resources.project-resource.exports.partials.strategic-info', ['info' => $info])
@@ -349,12 +349,12 @@
 
                 <div class="page-main">
                     <div class="corner-flower-bottom"></div>
-                    <div class="section-band">Seating plan</div>
-                    <p class="section-copy">Layout preview and table summary included in the operational recap.</p>
+                    <div class="section-band">{{ __('Seating plan') }}</div>
+                    <p class="section-copy">{{ __('Layout preview and table summary included in the operational recap.') }}</p>
 
                     <div class="seating-card">
                         <h3 class="seating-title">{{ $plan['name'] }}</h3>
-                        <p class="seating-meta">{{ $plan['type'] }} | {{ $plan['tables']->count() }} seating items</p>
+                        <p class="seating-meta">{{ __($plan['type']) }} | {{ trans_choice(':count seating item|:count seating items', (int) ($plan['tables']->count())) }}</p>
 
                         @if ($plan['preview'])
                             <div class="seating-preview"><img src="{{ $plan['preview'] }}" alt=""></div>
@@ -370,9 +370,9 @@
                             <table class="seating-tables">
                                 @foreach ($plan['tables'] as $table)
                                     <tr>
-                                        <td>{{ $table['name'] ?: 'Seating item' }}</td>
+                                        <td>{{ $table['name'] ?: __('Seating item') }}</td>
                                         <td>{{ $table['type'] }}</td>
-                                        <td>{{ $table['seats'] }} seats</td>
+                                        <td>{{ trans_choice(':count seat|:count seats', (int) ($table['seats'])) }}</td>
                                     </tr>
                                 @endforeach
                             </table>
@@ -387,22 +387,22 @@
         <div class="page-shell">
             <aside class="left-rail {{ $leftRailImage ? 'has-image' : '' }}" @if ($leftRailImage) style="background-image: url('{{ $leftRailImage }}')" @endif>
                 <div class="left-rail-overlay"></div>
-                <div class="left-rail-copy">Confirmed suppliers</div>
+                <div class="left-rail-copy">{{ __('Confirmed suppliers') }}</div>
             </aside>
 
             <div class="page-main">
                 <div class="corner-flower-bottom"></div>
-                <div class="section-band">Confirmed suppliers</div>
-                <p class="section-copy">Operational contacts and vendor references for the event day.</p>
+                <div class="section-band">{{ __('Confirmed suppliers') }}</div>
+                <p class="section-copy">{{ __('Operational contacts and vendor references for the event day.') }}</p>
 
                 @if ($confirmedSuppliers->isNotEmpty())
                     <table class="suppliers">
                         <thead>
                             <tr>
-                                <th>Category</th>
-                                <th>Supplier</th>
-                                <th>Contact</th>
-                                <th>Address / web</th>
+                                <th>{{ __('Category') }}</th>
+                                <th>{{ __('Supplier') }}</th>
+                                <th>{{ __('Contact') }}</th>
+                                <th>{{ __('Address / web') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -412,7 +412,7 @@
                                     <td>
                                         <div class="supplier-name">{{ $supplier['name'] }}</div>
                                         @if ($supplier['confirmed_at'])
-                                            <div class="muted">Confirmed {{ $supplier['confirmed_at'] }}</div>
+                                            <div class="muted">{{ __('Confirmed :date', ['date' => $supplier['confirmed_at']]) }}</div>
                                         @endif
                                     </td>
                                     <td>
@@ -439,7 +439,7 @@
                         </tbody>
                     </table>
                 @else
-                    <p class="empty">No confirmed suppliers yet.</p>
+                    <p class="empty">{{ __('No confirmed suppliers yet.') }}</p>
                 @endif
             </div>
         </div>

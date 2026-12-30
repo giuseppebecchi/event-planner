@@ -284,32 +284,32 @@
 
                     <div class="lead-phase-inline-actions">
                         <x-filament::button color="gray" icon="heroicon-o-sparkles" wire:click="mountAction('generatePhase')">
-                            {{ str_contains(strtolower($phaseTitle), 'contract') ? 'Generate contract' : 'Generate proposal' }}
+                            {{ str_contains(strtolower($phaseTitle), 'contract') ? __('Generate contract') : 'Generate proposal' }}
                         </x-filament::button>
                         @if (str_contains(strtolower($phaseTitle), 'contract'))
                             <x-filament::button color="gray" icon="heroicon-o-paper-airplane" wire:click="mountAction('sendContract')">
-                                Send Contract
+                                {{ __('Send Contract') }}
                             </x-filament::button>
                         @else
                             <x-filament::button color="gray" icon="heroicon-o-adjustments-horizontal" wire:click="mountAction('configureProposal')">
-                                Configure proposal
+                                {{ __('Configure proposal') }}
                             </x-filament::button>
                             <x-filament::button color="gray" icon="heroicon-o-photo" wire:click="mountAction('configureProposalImages')">
-                                Configure images
+                                {{ __('Configure images') }}
                             </x-filament::button>
                         @endif
                         @if (str_contains(strtolower($phaseTitle), 'contract'))
                             <x-filament::button color="gray" icon="heroicon-o-pencil-square" wire:click="mountAction('editContent')">
-                                Edit content
+                                {{ __('Edit content') }}
                             </x-filament::button>
                         @endif
                         @if ($exportPdfUrl)
                             <x-filament::button color="gray" icon="heroicon-o-arrow-down-tray" tag="a" href="{{ $exportPdfUrl }}" target="_blank">
-                                Export PDF
+                                {{ __('Export PDF') }}
                             </x-filament::button>
                         @else
                             <x-filament::button color="gray" icon="heroicon-o-arrow-down-tray" disabled>
-                                Export PDF
+                                {{ __('Export PDF') }}
                             </x-filament::button>
                         @endif
                     </div>
@@ -325,10 +325,10 @@
             <aside class="lead-phase-side">
                 @if (! empty($asideData['status_badges']))
                     <div class="lead-phase-panel">
-                        <h3 class="lead-phase-title">Phase status</h3>
+                        <h3 class="lead-phase-title">{{ __('Phase status') }}</h3>
                         <div class="lead-phase-badges" style="margin-top: 1rem;">
                             @foreach ($asideData['status_badges'] as $badge)
-                                <span class="lead-phase-badge {{ $badge['tone'] }}">{{ $badge['label'] }}: {{ $badge['value'] }}</span>
+                                <span class="lead-phase-badge {{ $badge['tone'] }}">{{ __($badge['label']) }}: {{ __($badge['value']) }}</span>
                             @endforeach
                         </div>
                     </div>
@@ -336,12 +336,12 @@
 
                 @if (! empty($asideData['meta']))
                     <div class="lead-phase-panel">
-                        <h3 class="lead-phase-title">Key dates</h3>
+                        <h3 class="lead-phase-title">{{ __('Key dates') }}</h3>
                         <div class="lead-phase-meta" style="margin-top: 1rem;">
                             @foreach ($asideData['meta'] as $entry)
                                 <div class="lead-phase-meta-card">
-                                    <p class="lead-phase-meta-label">{{ $entry['label'] }}</p>
-                                    <p class="lead-phase-meta-value">{{ $entry['value'] }}</p>
+                                    <p class="lead-phase-meta-label">{{ __($entry['label']) }}</p>
+                                    <p class="lead-phase-meta-value">{{ __($entry['value']) }}</p>
                                 </div>
                             @endforeach
                         </div>
@@ -350,7 +350,7 @@
 
                 @if (! empty($asideData['notes_log']))
                     <div class="lead-phase-panel">
-                        <h3 class="lead-phase-title">Notes and variations</h3>
+                        <h3 class="lead-phase-title">{{ __('Notes and variations') }}</h3>
                         <div class="lead-phase-meta" style="margin-top: 1rem;">
                             @foreach ($asideData['notes_log'] as $entry)
                                 <div class="lead-phase-note">
@@ -364,22 +364,22 @@
 
                 @if (! empty($asideData['signed_contract_url']) || ! empty($asideData['project']))
                     <div class="lead-phase-panel">
-                        <h3 class="lead-phase-title">Execution</h3>
+                        <h3 class="lead-phase-title">{{ __('Execution') }}</h3>
                         <div class="lead-phase-meta" style="margin-top: 1rem;">
                             @if (! empty($asideData['signed_contract_url']))
                                 <div class="lead-phase-meta-card">
-                                    <p class="lead-phase-meta-label">Signed contract</p>
+                                    <p class="lead-phase-meta-label">{{ __('Signed contract') }}</p>
                                     <p class="lead-phase-meta-value">
-                                        <a href="{{ $asideData['signed_contract_url'] }}" target="_blank" class="lead-phase-link">Open signed contract</a>
+                                        <a href="{{ $asideData['signed_contract_url'] }}" target="_blank" class="lead-phase-link">{{ __('Open signed contract') }}</a>
                                     </p>
                                 </div>
                             @endif
 
                             @if (! empty($asideData['project']))
                                 <div class="lead-phase-meta-card">
-                                    <p class="lead-phase-meta-label">Event status</p>
+                                    <p class="lead-phase-meta-label">{{ __('Event status') }}</p>
                                     <p class="lead-phase-meta-value">
-                                        Project already created:
+                                        {{ __('Project already created:') }}
                                         <a href="{{ \App\Filament\Resources\ProjectResource::getUrl('edit', ['record' => $asideData['project']]) }}" class="lead-phase-link">
                                             {{ $asideData['project']->name }}
                                         </a>

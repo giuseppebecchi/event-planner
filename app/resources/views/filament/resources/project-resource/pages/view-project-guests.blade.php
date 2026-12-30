@@ -829,64 +829,64 @@
                     <div class="wm-guests-action-row">
                         <button type="button" class="wm-guests-button" wire:click="startCreateGuest">
                             <x-heroicon-o-user-plus />
-                            <span>Add guests</span>
+                            <span>{{ __('Add guests') }}</span>
                         </button>
                         <button type="button" class="wm-guests-button is-secondary" wire:click="openImportPanel">
                             <x-heroicon-o-arrow-up-tray />
-                            <span>Import guest list</span>
+                            <span>{{ __('Import guest list') }}</span>
                         </button>
                         @if (! $isCustomer)
                             <button type="button" class="wm-guests-button {{ $record->rsvp_submissions_locked ? '' : 'is-secondary' }}" wire:click="toggleRsvpSubmissionsLocked">
                                 @if ($record->rsvp_submissions_locked)
                                     <x-heroicon-o-lock-open />
-                                    <span>Reopen RSVP</span>
+                                    <span>{{ __('Reopen RSVP') }}</span>
                                 @else
                                     <x-heroicon-o-lock-closed />
-                                    <span>Lock RSVP</span>
+                                    <span>{{ __('Lock RSVP') }}</span>
                                 @endif
                             </button>
                             <a href="{{ \App\Filament\Resources\ProjectResource::getUrl('guests-rsvp-configuration', ['record' => $record]) }}" class="wm-guests-button is-secondary">
                                 <x-heroicon-o-adjustments-horizontal />
-                                <span>RSVP form</span>
+                                <span>{{ __('RSVP form') }}</span>
                             </a>
                         @endif
                         <a href="{{ \App\Filament\Resources\ProjectResource::getUrl('guests-rsvp-responses', ['record' => $record]) }}" class="wm-guests-button is-secondary">
                             <x-heroicon-o-table-cells />
-                            <span>RSVP responses</span>
+                            <span>{{ __('RSVP responses') }}</span>
                         </a>
                     </div>
                     <div class="wm-guests-action-row is-mail">
                         <button type="button" class="wm-guests-button is-mail-action" wire:click="toggleRsvpMailEditor">
                             <x-heroicon-o-pencil-square />
-                            <span>{{ $showRsvpMailEditor ? 'Hide RSVP Mail' : 'Personalize RSVP Mail' }}</span>
+                            <span>{{ $showRsvpMailEditor ? __('Hide RSVP Mail') : 'Personalize RSVP Mail' }}</span>
                         </button>
                         <button type="button" class="wm-guests-button is-mail-action is-primary" wire:click="sendAllGuestRsvpInvitations" wire:confirm="Send RSVP email to all guests with a valid email address?">
                             <x-heroicon-o-envelope />
-                            <span>Send all RSVP</span>
+                            <span>{{ __('Send all RSVP') }}</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="wm-guests-stats">
                     <div class="wm-guests-stat">
-                        <p class="wm-guests-stat-label">Parties</p>
+                        <p class="wm-guests-stat-label">{{ __('Parties') }}</p>
                         <p class="wm-guests-stat-value">{{ $summary['parties'] }}</p>
                     </div>
                     <div class="wm-guests-stat">
-                        <p class="wm-guests-stat-label">People</p>
+                        <p class="wm-guests-stat-label">{{ __('People') }}</p>
                         <p class="wm-guests-stat-value">{{ $summary['people'] }}</p>
                     </div>
                     <div class="wm-guests-stat">
-                        <p class="wm-guests-stat-label">Invites</p>
+                        <p class="wm-guests-stat-label">{{ __('Invites') }}</p>
                         <p class="wm-guests-stat-value">{{ $summary['invited'] }}</p>
                     </div>
                     <div class="wm-guests-stat">
-                        <p class="wm-guests-stat-label">Groups</p>
+                        <p class="wm-guests-stat-label">{{ __('Groups') }}</p>
                         <p class="wm-guests-stat-value">{{ $summary['groups'] }}</p>
                     </div>
                     <div class="wm-guests-stat">
-                        <p class="wm-guests-stat-label">RSVP edits</p>
-                        <p class="wm-guests-stat-value">{{ $record->rsvp_submissions_locked ? 'Locked' : 'Open' }}</p>
+                        <p class="wm-guests-stat-label">{{ __('RSVP edits') }}</p>
+                        <p class="wm-guests-stat-value">{{ $record->rsvp_submissions_locked ? __('Locked') : __('Open') }}</p>
                     </div>
                 </div>
             </section>
@@ -895,9 +895,9 @@
                 <div>
                     <p class="wm-guests-rsvp-lookup-title">
                         <x-heroicon-o-link />
-                        <span>Unique RSVP link</span>
+                        <span>{{ __('Unique RSVP link') }}</span>
                     </p>
-                    <p class="wm-guests-rsvp-lookup-copy">Use this shared link when guests need to find their personal RSVP without receiving an individual link.</p>
+                    <p class="wm-guests-rsvp-lookup-copy">{{ __('Use this shared link when guests need to find their personal RSVP without receiving an individual link.') }}</p>
                 </div>
                 <a class="wm-guests-rsvp-lookup-link" href="{{ route('public.project-rsvp.lookup', ['projectAlias' => $record->alias]) }}" target="_blank" rel="noopener">
                     {{ route('public.project-rsvp.lookup', ['projectAlias' => $record->alias]) }}
@@ -906,7 +906,7 @@
 
             @if ($record->rsvp_submissions_locked)
                 <section class="wm-event-card wm-guests-toolbar">
-                    <span class="wm-guests-chip is-warning">Guest RSVP forms are read-only. Only wedding planners/admins can update responses now.</span>
+                    <span class="wm-guests-chip is-warning">{{ __('Guest RSVP forms are read-only. Only wedding planners/admins can update responses now.') }}</span>
                 </section>
             @endif
 
@@ -914,7 +914,7 @@
                 <section class="wm-event-card wm-guests-mail-card">
                     <div class="wm-guests-mail-head">
                         <div>
-                            <h3 class="wm-guests-mail-title">RSVP email</h3>
+                            <h3 class="wm-guests-mail-title">{{ __('RSVP email') }}</h3>
                             <p class="wm-guests-mail-copy">
                                 Available placeholders: @{{ guest_names }}, @{{ website_link }}, @{{ rsvp_link }}.
                             </p>
@@ -922,11 +922,11 @@
                         <div class="wm-guests-actions">
                             <button type="button" class="wm-guests-button is-secondary" wire:click="resetRsvpInvitationMailToDefault">
                                 <x-heroicon-o-arrow-path />
-                                <span>Default copy</span>
+                                <span>{{ __('Default copy') }}</span>
                             </button>
                             <button type="button" class="wm-guests-button is-secondary" wire:click="saveRsvpInvitationMail">
                                 <x-heroicon-o-bookmark-square />
-                                <span>Save email</span>
+                                <span>{{ __('Save email') }}</span>
                             </button>
                         </div>
                     </div>
@@ -938,25 +938,25 @@
             <section class="wm-event-card wm-guests-table-card">
                 @if ($guests->isEmpty())
                     <div class="wm-guests-empty">
-                        No guests yet. Add a guest party manually or import the Excel template.
+                        {{ __('No guests yet. Add a guest party manually or import the Excel template.') }}
                     </div>
                 @else
                     <div class="wm-guests-table-scroll">
                         <table class="wm-guests-table">
                             <thead>
                                 <tr>
-                                    <th>RSVP #</th>
-                                    <th>Names</th>
-                                    <th>List</th>
+                                    <th>{{ __('RSVP #') }}</th>
+                                    <th>{{ __('Names') }}</th>
+                                    <th>{{ __('List') }}</th>
                                     @foreach ($statusColumns as $statusLabel)
                                         <th>{{ $statusLabel }}</th>
                                     @endforeach
-                                    <th>Group</th>
-                                    <th>RSVP</th>
-                                    <th>Public Link</th>
-                                    <th>RSVP Sent</th>
-                                    <th>Phone</th>
-                                    <th>Email</th>
+                                    <th>{{ __('Group') }}</th>
+                                    <th>{{ __('RSVP') }}</th>
+                                    <th>{{ __('Public Link') }}</th>
+                                    <th>{{ __('RSVP Sent') }}</th>
+                                    <th>{{ __('Phone') }}</th>
+                                    <th>{{ __('Email') }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -968,7 +968,7 @@
                                             <div class="wm-guests-name">{{ $guest->displayName() }}</div>
                                             <div class="wm-guests-muted">{{ $guest->partySize() }} {{ $guest->partySize() === 1 ? 'person' : 'people' }}</div>
                                         </td>
-                                        <td><span class="wm-guests-chip">{{ $guest->guest_list ?: 'List' }}</span></td>
+                                        <td><span class="wm-guests-chip">{{ $guest->guest_list ?: __('List') }}</span></td>
                                         @foreach ($statusColumns as $statusField => $statusLabel)
                                             @php $statusValue = (int) $guest->{$statusField}; @endphp
                                             <td>
@@ -992,27 +992,27 @@
                                         <td>
                                             @if ($guest->rsvp_completed_at)
                                                 @if ($guest->presence_confirmed)
-                                                    <span class="wm-guests-chip is-positive"><x-heroicon-o-check-circle /> Yes · {{ $guest->rsvp_completed_at->format('d/m H:i') }}</span>
-                                                    <button type="button" class="wm-guests-chip is-negative" wire:click="promptCancelParticipation({{ $guest->id }})" title="Cancel participation">
-                                                        Cancel
+                                                    <span class="wm-guests-chip is-positive"><x-heroicon-o-check-circle /> {{ __('Yes') }} · {{ $guest->rsvp_completed_at->format('d/m H:i') }}</span>
+                                                    <button type="button" class="wm-guests-chip is-negative" wire:click="promptCancelParticipation({{ $guest->id }})" title="{{ __('Cancel participation') }}">
+                                                        {{ __('Cancel') }}
                                                     </button>
                                                 @else
-                                                    <span class="wm-guests-chip is-negative"><x-heroicon-o-x-circle /> No · {{ $guest->rsvp_completed_at->format('d/m H:i') }}</span>
+                                                    <span class="wm-guests-chip is-negative"><x-heroicon-o-x-circle /> {{ __('No') }} · {{ $guest->rsvp_completed_at->format('d/m H:i') }}</span>
                                                 @endif
                                             @else
-                                                <span class="wm-guests-muted">Not completed</span>
+                                                <span class="wm-guests-muted">{{ __('Not completed') }}</span>
                                             @endif
                                         </td>
                                         <td>
-                                            <a class="wm-guests-chip" href="{{ $guest->publicRsvpUrl() }}" target="_blank" rel="noopener">Open RSVP</a>
+                                            <a class="wm-guests-chip" href="{{ $guest->publicRsvpUrl() }}" target="_blank" rel="noopener">{{ __('Open RSVP') }}</a>
                                         </td>
                                         <td>
                                             @if ($guest->rsvp_invitation_sent_at)
                                                 <span class="wm-guests-chip is-positive">{{ $guest->rsvp_invitation_sent_at->format('d/m/Y H:i') }}</span>
                                             @elseif ($guest->rsvp_invitation_scheduled_at)
-                                                <span class="wm-guests-chip is-warning">Scheduled {{ $guest->rsvp_invitation_scheduled_at->format('d/m/Y H:i') }}</span>
+                                                <span class="wm-guests-chip is-warning">{{ __('Scheduled :date', ['date' => $guest->rsvp_invitation_scheduled_at->format('d/m/Y H:i')]) }}</span>
                                             @else
-                                                <span class="wm-guests-muted">Not sent</span>
+                                                <span class="wm-guests-muted">{{ __('Not sent') }}</span>
                                             @endif
                                         </td>
                                         <td>
@@ -1022,7 +1022,7 @@
                                                 wire:model.blur="guestContactForms.{{ $guest->id }}.phone"
                                                 wire:change="saveGuestContact({{ $guest->id }}, 'phone', $event.target.value)"
                                                 wire:keydown.enter="saveGuestContact({{ $guest->id }}, 'phone', $event.target.value)"
-                                                placeholder="Phone"
+                                                placeholder="{{ __('Phone') }}"
                                             >
                                         </td>
                                         <td>
@@ -1032,7 +1032,7 @@
                                                 wire:model.blur="guestContactForms.{{ $guest->id }}.email"
                                                 wire:change="saveGuestContact({{ $guest->id }}, 'email', $event.target.value)"
                                                 wire:keydown.enter="saveGuestContact({{ $guest->id }}, 'email', $event.target.value)"
-                                                placeholder="Email"
+                                                placeholder="{{ __('Email') }}"
                                             >
                                         </td>
                                         <td>
@@ -1042,15 +1042,15 @@
                                                     class="wm-guests-icon-button"
                                                     wire:click="sendGuestRsvpInvitation({{ $guest->id }})"
                                                     wire:confirm="Send RSVP email to {{ $guest->displayName() }}?"
-                                                    title="Send RSVP email"
+                                                    title="{{ __('Send RSVP email') }}"
                                                     @disabled(! filter_var($guest->email, FILTER_VALIDATE_EMAIL))
                                                 >
                                                     <x-heroicon-o-envelope />
                                                 </button>
-                                                <button type="button" class="wm-guests-icon-button" wire:click="editGuest({{ $guest->id }})" title="Edit guest">
+                                                <button type="button" class="wm-guests-icon-button" wire:click="editGuest({{ $guest->id }})" title="{{ __('Edit guest') }}">
                                                     <x-heroicon-o-pencil-square />
                                                 </button>
-                                                <button type="button" class="wm-guests-icon-button is-danger" wire:click="promptDeleteGuest({{ $guest->id }})" title="Delete guest">
+                                                <button type="button" class="wm-guests-icon-button is-danger" wire:click="promptDeleteGuest({{ $guest->id }})" title="{{ __('Delete guest') }}">
                                                     <x-heroicon-o-trash />
                                                 </button>
                                             </div>
@@ -1069,7 +1069,7 @@
             <div class="wm-guests-modal" role="dialog" aria-modal="true" x-on:mousedown.stop x-on:click.stop>
                 <div class="wm-guests-modal-head">
                     <h3 class="wm-guests-modal-title">
-                        {{ $editingGuestId ? 'Edit guest party' : 'Add guest party' }}
+                        {{ $editingGuestId ? __('Edit guest party') : 'Add guest party' }}
                     </h3>
                     <button type="button" class="wm-guests-icon-button" wire:click="closeGuestEditor">
                         <x-heroicon-o-x-mark />
@@ -1077,27 +1077,27 @@
                 </div>
 
                 <div class="wm-guests-section">
-                    <p class="wm-guests-section-title">Guest names</p>
+                    <p class="wm-guests-section-title">{{ __('Guest names') }}</p>
                     <div class="wm-guests-grid is-five">
                         <div class="wm-guests-field">
-                            <label>Title</label>
-                            <input type="text" class="wm-guests-input" wire:model="guestForm.primary_title" placeholder="Mr.">
+                            <label>{{ __('Title') }}</label>
+                            <input type="text" class="wm-guests-input" wire:model="guestForm.primary_title" placeholder="{{ __('Mr.') }}">
                         </div>
                         <div class="wm-guests-field">
-                            <label>First name</label>
+                            <label>{{ __('First name') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.primary_first_name">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Last name</label>
+                            <label>{{ __('Last name') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.primary_last_name">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Suffix</label>
+                            <label>{{ __('Suffix') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.primary_suffix">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Role</label>
-                            <input type="text" class="wm-guests-input" wire:model="guestForm.primary_role" placeholder="Best Man">
+                            <label>{{ __('Role') }}</label>
+                            <input type="text" class="wm-guests-input" wire:model="guestForm.primary_role" placeholder="{{ __('Best Man') }}">
                         </div>
                     </div>
 
@@ -1107,48 +1107,48 @@
                         'is-disabled' => (bool) ($guestForm['unspecified_plus_one'] ?? false),
                     ])>
                         <div class="wm-guests-field">
-                            <label>Partner title</label>
-                            <input type="text" class="wm-guests-input" wire:model="guestForm.partner_title" placeholder="Mrs." @disabled((bool) ($guestForm['unspecified_plus_one'] ?? false))>
+                            <label>{{ __('Partner title') }}</label>
+                            <input type="text" class="wm-guests-input" wire:model="guestForm.partner_title" placeholder="{{ __('Mrs.') }}" @disabled((bool) ($guestForm['unspecified_plus_one'] ?? false))>
                         </div>
                         <div class="wm-guests-field">
-                            <label>Partner first</label>
+                            <label>{{ __('Partner first') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.partner_first_name" @disabled((bool) ($guestForm['unspecified_plus_one'] ?? false))>
                         </div>
                         <div class="wm-guests-field">
-                            <label>Partner last</label>
+                            <label>{{ __('Partner last') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.partner_last_name" @disabled((bool) ($guestForm['unspecified_plus_one'] ?? false))>
                         </div>
                         <div class="wm-guests-field">
-                            <label>Partner suffix</label>
+                            <label>{{ __('Partner suffix') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.partner_suffix" @disabled((bool) ($guestForm['unspecified_plus_one'] ?? false))>
                         </div>
                         <div class="wm-guests-field">
-                            <label>Role</label>
-                            <input type="text" class="wm-guests-input" wire:model="guestForm.partner_role" placeholder="Role" @disabled((bool) ($guestForm['unspecified_plus_one'] ?? false))>
+                            <label>{{ __('Role') }}</label>
+                            <input type="text" class="wm-guests-input" wire:model="guestForm.partner_role" placeholder="{{ __('Role') }}" @disabled((bool) ($guestForm['unspecified_plus_one'] ?? false))>
                         </div>
                     </div>
 
                     <div class="wm-guests-grid is-five">
                         <label class="wm-guests-check-field">
-                            <span>Unspecified plus-one</span>
+                            <span>{{ __('Unspecified plus-one') }}</span>
                             <input type="checkbox" wire:model.live="guestForm.unspecified_plus_one">
                         </label>
                     </div>
 
-                    <p class="wm-guests-section-title">Additional guests / childs</p>
+                    <p class="wm-guests-section-title">{{ __('Additional guests / childs') }}</p>
                     @forelse (($guestForm['additional_guests'] ?? []) as $index => $additionalGuest)
                         <div class="wm-guests-additional-row" wire:key="additional-guest-{{ $index }}">
-                            <input type="text" class="wm-guests-input" wire:model="guestForm.additional_guests.{{ $index }}.first_name" placeholder="First name">
-                            <input type="text" class="wm-guests-input" wire:model="guestForm.additional_guests.{{ $index }}.last_name" placeholder="Last name">
-                            <input type="text" class="wm-guests-input" wire:model="guestForm.additional_guests.{{ $index }}.role" placeholder="Role">
+                            <input type="text" class="wm-guests-input" wire:model="guestForm.additional_guests.{{ $index }}.first_name" placeholder="{{ __('First name') }}">
+                            <input type="text" class="wm-guests-input" wire:model="guestForm.additional_guests.{{ $index }}.last_name" placeholder="{{ __('Last name') }}">
+                            <input type="text" class="wm-guests-input" wire:model="guestForm.additional_guests.{{ $index }}.role" placeholder="{{ __('Role') }}">
                             <select class="wm-guests-select" wire:model="guestForm.additional_guests.{{ $index }}.type">
-                                <option value="">Type</option>
-                                <option value="Adult">Adult</option>
-                                <option value="Child">Child</option>
-                                <option value="Guest">Guest</option>
+                                <option value="">{{ __('Type') }}</option>
+                                <option value="Adult">{{ __('Adult') }}</option>
+                                <option value="Child">{{ __('Child') }}</option>
+                                <option value="Guest">{{ __('Guest') }}</option>
                             </select>
                             <select class="wm-guests-select" wire:model="guestForm.additional_guests.{{ $index }}.gender">
-                                <option value="">Gender</option>
+                                <option value="">{{ __('Gender') }}</option>
                                 <option value="M">M</option>
                                 <option value="F">F</option>
                             </select>
@@ -1157,87 +1157,87 @@
                             </button>
                         </div>
                     @empty
-                        <div class="wm-guests-muted">No additional guests in this party.</div>
+                        <div class="wm-guests-muted">{{ __('No additional guests in this party.') }}</div>
                     @endforelse
                     <div>
                         <button type="button" class="wm-guests-button is-secondary" wire:click="addAdditionalGuest">
                             <x-heroicon-o-plus />
-                            <span>Add another guest</span>
+                            <span>{{ __('Add another guest') }}</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="wm-guests-section">
-                    <p class="wm-guests-section-title">Contact information</p>
+                    <p class="wm-guests-section-title">{{ __('Contact information') }}</p>
                     <div class="wm-guests-grid is-two">
                         <div class="wm-guests-field">
-                            <label>Phone</label>
+                            <label>{{ __('Phone') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.phone">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Email</label>
+                            <label>{{ __('Email') }}</label>
                             <input type="email" class="wm-guests-input" wire:model="guestForm.email">
                         </div>
                     </div>
                     <div class="wm-guests-grid is-two">
                         <div class="wm-guests-field">
-                            <label>Address line 1</label>
+                            <label>{{ __('Address line 1') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.address_line_1">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Address line 2</label>
+                            <label>{{ __('Address line 2') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.address_line_2">
                         </div>
                     </div>
                     <div class="wm-guests-grid">
                         <div class="wm-guests-field">
-                            <label>City</label>
+                            <label>{{ __('City') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.city">
                         </div>
                         <div class="wm-guests-field">
-                            <label>State</label>
+                            <label>{{ __('State') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.state">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Zip</label>
+                            <label>{{ __('Zip') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.postal_code">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Country</label>
+                            <label>{{ __('Country') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.country">
                         </div>
                     </div>
                     <div class="wm-guests-grid is-three">
                         <div class="wm-guests-field">
-                            <label>Formal addressing</label>
+                            <label>{{ __('Formal addressing') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.formal_addressing">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Guest list</label>
+                            <label>{{ __('Guest list') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.guest_list">
                         </div>
                         <div class="wm-guests-field">
-                            <label>Group</label>
+                            <label>{{ __('Group') }}</label>
                             <input type="text" class="wm-guests-input" wire:model="guestForm.group_name">
                         </div>
                     </div>
                     <div class="wm-guests-checks">
-                        <label class="wm-guests-check-field"><span>Invite sent</span><input type="checkbox" wire:model="guestForm.invite_sent"></label>
-                        <label class="wm-guests-check-field"><span>Ceremony</span><input type="checkbox" wire:model="guestForm.ceremony"></label>
-                        <label class="wm-guests-check-field"><span>Reception</span><input type="checkbox" wire:model="guestForm.reception"></label>
-                        <label class="wm-guests-check-field"><span>Out of town</span><input type="checkbox" wire:model="guestForm.out_of_town"></label>
-                        <label class="wm-guests-check-field"><span>Gift received</span><input type="checkbox" wire:model="guestForm.gift_received"></label>
-                        <label class="wm-guests-check-field"><span>Thank you sent</span><input type="checkbox" wire:model="guestForm.thank_you_sent"></label>
+                        <label class="wm-guests-check-field"><span>{{ __('Invite sent') }}</span><input type="checkbox" wire:model="guestForm.invite_sent"></label>
+                        <label class="wm-guests-check-field"><span>{{ __('Ceremony') }}</span><input type="checkbox" wire:model="guestForm.ceremony"></label>
+                        <label class="wm-guests-check-field"><span>{{ __('Reception') }}</span><input type="checkbox" wire:model="guestForm.reception"></label>
+                        <label class="wm-guests-check-field"><span>{{ __('Out of town') }}</span><input type="checkbox" wire:model="guestForm.out_of_town"></label>
+                        <label class="wm-guests-check-field"><span>{{ __('Gift received') }}</span><input type="checkbox" wire:model="guestForm.gift_received"></label>
+                        <label class="wm-guests-check-field"><span>{{ __('Thank you sent') }}</span><input type="checkbox" wire:model="guestForm.thank_you_sent"></label>
                     </div>
                     <div class="wm-guests-field">
-                        <label>Notes</label>
+                        <label>{{ __('Notes') }}</label>
                         <textarea class="wm-guests-textarea" wire:model="guestForm.notes"></textarea>
                     </div>
                 </div>
 
                 <div class="wm-guests-modal-actions">
-                    <x-filament::button color="gray" wire:click="closeGuestEditor">Cancel</x-filament::button>
-                    <x-filament::button wire:click="saveGuest">{{ $editingGuestId ? 'Update guest' : 'Create guest party' }}</x-filament::button>
+                    <x-filament::button color="gray" wire:click="closeGuestEditor">{{ __('Cancel') }}</x-filament::button>
+                    <x-filament::button wire:click="saveGuest">{{ $editingGuestId ? __('Update guest') : 'Create guest party' }}</x-filament::button>
                 </div>
             </div>
         @endif
@@ -1247,8 +1247,8 @@
             <div class="wm-guests-modal is-compact" role="dialog" aria-modal="true" x-on:mousedown.stop x-on:click.stop>
                 <div class="wm-guests-modal-head">
                     <div>
-                        <h3 class="wm-guests-modal-title">Import guest list</h3>
-                        <p class="wm-guests-muted">Use the By Individual Excel template. Blank rows split guest parties.</p>
+                        <h3 class="wm-guests-modal-title">{{ __('Import guest list') }}</h3>
+                        <p class="wm-guests-muted">{{ __('Use the By Individual Excel template. Blank rows split guest parties.') }}</p>
                     </div>
                     <button type="button" class="wm-guests-icon-button" wire:click="closeImportPanel">
                         <x-heroicon-o-x-mark />
@@ -1258,23 +1258,23 @@
                 <div class="wm-guests-section">
                     <button type="button" class="wm-guests-button is-secondary" wire:click="downloadGuestTemplate">
                         <x-heroicon-o-document-arrow-down />
-                        <span>Download template</span>
+                        <span>{{ __('Download template') }}</span>
                     </button>
 
                     <div class="wm-guests-field">
-                        <label>Excel file</label>
+                        <label>{{ __('Excel file') }}</label>
                         <input type="file" class="wm-guests-input" wire:model="guestImportFile" accept=".xlsx">
                     </div>
                     <label class="wm-guests-check-field">
-                        <span>Replace existing guests</span>
+                        <span>{{ __('Replace existing guests') }}</span>
                         <input type="checkbox" wire:model="importOptions.replace_existing">
                     </label>
                 </div>
 
                 <div class="wm-guests-modal-actions">
-                    <x-filament::button color="gray" wire:click="closeImportPanel">Cancel</x-filament::button>
+                    <x-filament::button color="gray" wire:click="closeImportPanel">{{ __('Cancel') }}</x-filament::button>
                     <x-filament::button wire:click="importGuests">
-                        Import guest list
+                        {{ __('Import guest list') }}
                     </x-filament::button>
                 </div>
             </div>
@@ -1283,10 +1283,10 @@
         @if ($confirmDeleteGuestId)
             <div class="wm-guests-modal-backdrop" wire:click="cancelDeleteGuest"></div>
             <div class="wm-guests-modal is-compact" role="dialog" aria-modal="true" x-on:mousedown.stop x-on:click.stop>
-                <p>Deleting this guest party will permanently remove it from the project guest list.</p>
+                <p>{{ __('Deleting this guest party will permanently remove it from the project guest list.') }}</p>
                 <div class="wm-guests-modal-actions">
-                    <x-filament::button color="gray" wire:click="cancelDeleteGuest">Cancel</x-filament::button>
-                    <x-filament::button color="danger" wire:click="confirmDeleteGuest">Delete guest</x-filament::button>
+                    <x-filament::button color="gray" wire:click="cancelDeleteGuest">{{ __('Cancel') }}</x-filament::button>
+                    <x-filament::button color="danger" wire:click="confirmDeleteGuest">{{ __('Delete guest') }}</x-filament::button>
                 </div>
             </div>
         @endif
@@ -1294,10 +1294,10 @@
         @if ($confirmCancelParticipationGuestId)
             <div class="wm-guests-modal-backdrop" wire:click="cancelCancelParticipation"></div>
             <div class="wm-guests-modal is-compact" role="dialog" aria-modal="true" x-on:mousedown.stop x-on:click.stop>
-                <p>This will reset the RSVP and mark attendance as No.</p>
+                <p>{{ __('This will reset the RSVP and mark attendance as No.') }}</p>
                 <div class="wm-guests-modal-actions">
-                    <x-filament::button color="gray" wire:click="cancelCancelParticipation">Cancel</x-filament::button>
-                    <x-filament::button color="danger" wire:click="confirmCancelParticipation">Confirm no attendance</x-filament::button>
+                    <x-filament::button color="gray" wire:click="cancelCancelParticipation">{{ __('Cancel') }}</x-filament::button>
+                    <x-filament::button color="danger" wire:click="confirmCancelParticipation">{{ __('Confirm no attendance') }}</x-filament::button>
                 </div>
             </div>
         @endif

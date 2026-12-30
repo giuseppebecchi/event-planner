@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class LocationResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = Supplier::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office';
@@ -45,11 +47,13 @@ class LocationResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Setup';
 
+    protected static ?string $navigationParentItem = 'Directory';
+
     protected static ?int $navigationSort = 84;
 
     public static function canViewAny(): bool
     {
-        return ! auth()->user()?->isCustomer();
+        return ! auth()->user()?->isCustomer() && (auth()->user()?->canAccessNavigationModule('suppliers') ?? true);
     }
 
     public static function getEloquentQuery(): Builder
@@ -58,7 +62,7 @@ class LocationResource extends Resource
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ])
-            ->where('category_id', Supplier::LOCATION_CATEGORY_ID);
+            ->where('category_id', Supplier::locationCategoryId());
     }
 
     public static function form(Schema $schema): Schema
@@ -70,62 +74,62 @@ class LocationResource extends Resource
                     ->contained(false)
                     ->columnSpanFull()
                     ->tabs([
-                    Tab::make('Overview')
+                    Tab::make(__('Overview'))
                         ->icon('heroicon-o-building-office')
                         ->schema([
-                            Section::make('Main information')
+                            Section::make(__('Main information'))
                                 ->columns(3)
                                 ->schema([
                                     Components\Select::make('category_id')
-                                        ->label('Main category')
+                                        ->label(__('Main category'))
                                         ->options(fn (): array => Category::query()
-                                            ->where('id', Supplier::LOCATION_CATEGORY_ID)
+                                            ->where('id', Supplier::locationCategoryId())
                                             ->pluck('label', 'id')
                                             ->all())
-                                        ->default(Supplier::LOCATION_CATEGORY_ID)
+                                        ->default(Supplier::locationCategoryId())
                                         ->disabled()
                                         ->dehydrated(),
                                     Components\Select::make('other_category_ids')
-                                        ->label('Other categories')
+                                        ->label(__('Other categories'))
                                         ->options(fn (): array => Category::query()
-                                        ->where('id', '!=', Supplier::LOCATION_CATEGORY_ID)
+                                        ->where('id', '!=', Supplier::locationCategoryId())
                                             ->pluck('label', 'id')
                                             ->all())
                                         ->multiple()
                                         ->searchable()
                                         ->preload(),
                                     Components\TextInput::make('name')
-                                        ->label('Venue name')
+                                        ->label(__('Venue name'))
                                         ->required()
                                         ->maxLength(255),
                                     Components\TextInput::make('loc_locality')
-                                        ->label('Locality')
+                                        ->label(__('Locality'))
                                         ->maxLength(255),
                                     Components\Select::make('loc_structure_type')
-                                        ->label('Structure type')
+                                        ->label(__('Structure type'))
                                         ->options(Supplier::LOCATION_STRUCTURE_TYPES)
                                         ->searchable(),
                                     Components\Select::make('loc_style')
-                                        ->label('Venue style')
+                                        ->label(__('Venue style'))
                                         ->options(Supplier::LOCATION_STYLE_TYPES)
                                         ->searchable(),
                                     Components\TextInput::make('loc_website')
-                                        ->label('Official website')
+                                        ->label(__('Official website'))
                                         ->url()
                                         ->maxLength(255),
                                     Components\TextInput::make('contact_person')
-                                        ->label('Event contact')
+                                        ->label(__('Event contact'))
                                         ->maxLength(255),
                                     Components\TextInput::make('email')
-                                        ->label('Email')
+                                        ->label(__('Email'))
                                         ->email()
                                         ->maxLength(255),
                                     Components\TextInput::make('phone')
-                                        ->label('Phone')
+                                        ->label(__('Phone'))
                                         ->tel()
                                         ->maxLength(50),
                                     Components\Textarea::make('loc_overview')
-                                        ->label('General description')
+                                        ->label(__('General description'))
                                         ->rows(5)
                                         ->columnSpanFull(),
                                 ]),
@@ -133,43 +137,43 @@ class LocationResource extends Resource
                                 ->columns(2)
                                 ->schema([
                                     Components\TextInput::make('instagram_profile')
-                                        ->label('Instagram profile')
+                                        ->label(__('Instagram profile'))
                                         ->maxLength(255),
                                     Components\TextInput::make('instagram_hashtag')
-                                        ->label('Instagram hashtag')
+                                        ->label(__('Instagram hashtag'))
                                         ->maxLength(255),
                                 ]),
                         ]),
-                    Tab::make('Address')
+                    Tab::make(__('Address'))
                         ->icon('heroicon-o-map-pin')
                         ->schema([
-                            Section::make('Address')
+                            Section::make(__('Address'))
                                 ->columns(3)
                                 ->schema([
                                     Components\TextInput::make('address_line_1')
-                                        ->label('Address line 1')
+                                        ->label(__('Address line 1'))
                                         ->maxLength(255)
                                         ->columnSpan(2),
                                     Components\TextInput::make('address_line_2')
-                                        ->label('Address line 2')
+                                        ->label(__('Address line 2'))
                                         ->maxLength(255),
                                     Components\TextInput::make('postal_code')
-                                        ->label('Postal code')
+                                        ->label(__('Postal code'))
                                         ->maxLength(20),
                                     Components\TextInput::make('city')
-                                        ->label('City')
+                                        ->label(__('City'))
                                         ->maxLength(100),
                                     Components\TextInput::make('province')
-                                        ->label('Province')
+                                        ->label(__('Province'))
                                         ->maxLength(100),
                                     Components\TextInput::make('region')
-                                        ->label('Region')
+                                        ->label(__('Region'))
                                         ->maxLength(100),
                                     Components\TextInput::make('country')
-                                        ->label('Country')
+                                        ->label(__('Country'))
                                         ->maxLength(100),
                                     Components\Select::make('loc_geo_area')
-                                        ->label('Geographic area')
+                                        ->label(__('Geographic area'))
                                         ->options([
                                             'Toscana' => 'Toscana',
                                             'Lago di Como' => 'Lago di Como',
@@ -177,85 +181,85 @@ class LocationResource extends Resource
                                         ])
                                         ->searchable(),
                                     Components\TextInput::make('loc_latitude')
-                                        ->label('Latitude')
+                                        ->label(__('Latitude'))
                                         ->numeric()
                                         ->step('0.0000001'),
                                     Components\TextInput::make('loc_longitude')
-                                        ->label('Longitude')
+                                        ->label(__('Longitude'))
                                         ->numeric()
                                         ->step('0.0000001'),
                                     Components\TextInput::make('loc_airport_distance_km')
-                                        ->label('Nearest airport distance (km)')
+                                        ->label(__('Nearest airport distance (km)'))
                                         ->numeric()
                                         ->step('0.01'),
                                 ]),
                         ]),
-                    Tab::make('Capacity')
+                    Tab::make(__('Capacity'))
                         ->icon('heroicon-o-user-group')
                         ->schema([
-                            Section::make('Capacity and spaces')
+                            Section::make(__('Capacity and spaces'))
                                 ->columns(4)
                                 ->schema([
                                     Components\TextInput::make('loc_guest_max')
-                                        ->label('Max guests')
+                                        ->label(__('Max guests'))
                                         ->numeric()
                                         ->minValue(0),
                                     Components\TextInput::make('loc_guest_indoor_max')
-                                        ->label('Indoor max guests')
+                                        ->label(__('Indoor max guests'))
                                         ->numeric()
                                         ->minValue(0),
                                     Components\TextInput::make('loc_guest_outdoor_max')
-                                        ->label('Outdoor max guests')
+                                        ->label(__('Outdoor max guests'))
                                         ->numeric()
                                         ->minValue(0),
                                     Components\TextInput::make('loc_guest_min')
-                                        ->label('Min guests')
+                                        ->label(__('Min guests'))
                                         ->numeric()
                                         ->minValue(0),
                                     Components\Toggle::make('loc_has_garden')
-                                        ->label('Garden / outdoor spaces'),
+                                        ->label(__('Garden / outdoor spaces')),
                                     Components\Toggle::make('loc_has_indoor_hall')
-                                        ->label('Indoor hall / rain plan'),
+                                        ->label(__('Indoor hall / rain plan')),
                                     Components\Toggle::make('loc_has_ceremony_space')
-                                        ->label('Dedicated ceremony spaces'),
+                                        ->label(__('Dedicated ceremony spaces')),
                                     Components\Textarea::make('loc_event_spaces')
-                                        ->label('Event and reception spaces')
+                                        ->label(__('Event and reception spaces'))
                                         ->rows(4)
                                         ->columnSpan(2),
                                     Components\Textarea::make('loc_other_event_areas')
-                                        ->label('Other event areas')
+                                        ->label(__('Other event areas'))
                                         ->rows(4)
                                         ->columnSpan(2),
                                 ]),
                         ]),
-                    Tab::make('Hospitality')
+                    Tab::make(__('Hospitality'))
                         ->icon('heroicon-o-home')
                         ->schema([
-                            Section::make('Rooms and accommodation')
+                            Section::make(__('Rooms and accommodation'))
                                 ->columns(4)
                                 ->schema([
                                     Components\Toggle::make('loc_has_rooms')
-                                        ->label('Rooms available'),
+                                        ->label(__('Rooms available')),
                                     Components\TextInput::make('loc_room_count')
-                                        ->label('Room count')
+                                        ->label(__('Room count'))
                                         ->numeric()
                                         ->minValue(0),
                                     Components\TextInput::make('loc_stay_guest_max')
-                                        ->label('Max overnight guests')
+                                        ->label(__('Max overnight guests'))
                                         ->numeric()
                                         ->minValue(0),
                                     Components\Toggle::make('loc_exclusive_use')
-                                        ->label('Exclusive use available'),
+                                        ->label(__('Exclusive use available')),
                                     Components\TextInput::make('loc_min_nights')
-                                        ->label('Minimum nights')
+                                        ->label(__('Minimum nights'))
                                         ->numeric()
                                         ->minValue(0),
                                     Components\Textarea::make('loc_room_setup')
-                                        ->label('Room setup')
+                                        ->label(__('Room setup'))
                                         ->rows(4)
                                         ->columnSpan(2),
                                     Components\Textarea::make('loc_stay_notes')
-                                        ->label('Stay notes')
+                                        ->label(__('Stay notes'))
                                         ->rows(4)
                                         ->columnSpan(2),
                                 ]),
@@ -267,132 +271,133 @@ class LocationResource extends Resource
                                 ->columns(3)
                                 ->schema([
                                     Components\Select::make('loc_catering_type')
-                                        ->label('Catering type')
+                                        ->label(__('Catering type'))
                                         ->options(Supplier::LOCATION_CATERING_TYPES)
                                         ->searchable(),
                                     Components\Toggle::make('loc_has_inhouse_catering')
-                                        ->label('In-house catering'),
+                                        ->label(__('In-house catering')),
                                     Components\Toggle::make('loc_allows_external_catering')
-                                        ->label('External catering allowed'),
+                                        ->label(__('External catering allowed')),
                                     Components\Textarea::make('loc_exclusive_caterers')
-                                        ->label('Exclusive caterers')
+                                        ->label(__('Exclusive caterers'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_external_catering_rules')
-                                        ->label('External catering conditions')
+                                        ->label(__('External catering conditions'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_catering_notes')
-                                        ->label('Operational catering notes')
+                                        ->label(__('Operational catering notes'))
                                         ->rows(4),
                                 ]),
                         ]),
-                    Tab::make('Ceremonies')
+                    Tab::make(__('Ceremonies'))
                         ->icon('heroicon-o-heart')
                         ->schema([
-                            Section::make('Ceremonies')
+                            Section::make(__('Ceremonies'))
                                 ->columns(3)
                                 ->schema([
                                     Components\Select::make('loc_ceremony_types')
-                                        ->label('Ceremony types')
+                                        ->label(__('Ceremony types'))
                                         ->multiple()
                                         ->options(Supplier::LOCATION_CEREMONY_TYPES)
                                         ->searchable(),
                                     Components\Toggle::make('loc_allows_ceremony_on_site')
-                                        ->label('Ceremony on site'),
+                                        ->label(__('Ceremony on site')),
                                     Components\Textarea::make('loc_ceremony_spaces')
-                                        ->label('Ceremony spaces')
+                                        ->label(__('Ceremony spaces'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_ceremony_rules')
-                                        ->label('Ceremony limits and conditions')
+                                        ->label(__('Ceremony limits and conditions'))
                                         ->rows(4)
                                         ->columnSpan(2),
                                 ]),
                         ]),
-                    Tab::make('Operations')
+                    Tab::make(__('Operations'))
                         ->icon('heroicon-o-speaker-wave')
                         ->schema([
-                            Section::make('Music and sound')
+                            Section::make(__('Music and sound'))
                                 ->columns(3)
                                 ->schema([
                                     Components\TimePicker::make('loc_music_end_time')
-                                        ->label('Music end time')
+                                        ->label(__('Music end time'))
                                         ->seconds(false),
                                     Components\Toggle::make('loc_music_extension')
-                                        ->label('Music extension possible'),
+                                        ->label(__('Music extension possible')),
                                     Components\Textarea::make('loc_sound_limits')
-                                        ->label('Sound limits')
+                                        ->label(__('Sound limits'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_music_rules')
-                                        ->label('DJ / live music conditions')
+                                        ->label(__('DJ / live music conditions'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_music_notes')
-                                        ->label('Music notes')
+                                        ->label(__('Music notes'))
                                         ->rows(4),
                                 ]),
-                            Section::make('Fireworks')
+                            Section::make(__('Fireworks'))
                                 ->columns(3)
                                 ->schema([
                                     Components\Toggle::make('loc_allows_fireworks')
-                                        ->label('Fireworks allowed'),
+                                        ->label(__('Fireworks allowed')),
                                     Components\TextInput::make('loc_fireworks_area')
-                                        ->label('Dedicated fireworks area')
+                                        ->label(__('Dedicated fireworks area'))
                                         ->maxLength(255),
                                     Components\Textarea::make('loc_fireworks_rules')
-                                        ->label('Fireworks restrictions')
+                                        ->label(__('Fireworks restrictions'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_fireworks_permits')
-                                        ->label('Permits and authorizations')
+                                        ->label(__('Permits and authorizations'))
                                         ->rows(4)
                                         ->columnSpan(2),
                                 ]),
-                            Section::make('Logistics and operational limits')
+                            Section::make(__('Logistics and operational limits'))
                                 ->columns(3)
                                 ->schema([
                                     Components\Textarea::make('loc_supplier_access')
-                                        ->label('Supplier and technical access')
+                                        ->label(__('Supplier and technical access'))
                                         ->rows(4),
                                     Components\Toggle::make('loc_has_parking')
-                                        ->label('Parking available'),
+                                        ->label(__('Parking available')),
                                     Components\Toggle::make('loc_accessible')
-                                        ->label('Accessible for reduced mobility'),
+                                        ->label(__('Accessible for reduced mobility')),
                                     Components\Textarea::make('loc_protected_areas')
-                                        ->label('Protected / non-walkable areas')
+                                        ->label(__('Protected / non-walkable areas'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_setup_limits')
-                                        ->label('Setup limitations')
+                                        ->label(__('Setup limitations'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_setup_time_limits')
-                                        ->label('Setup / teardown time limits')
+                                        ->label(__('Setup / teardown time limits'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_other_limits')
-                                        ->label('Other operational restrictions')
+                                        ->label(__('Other operational restrictions'))
                                         ->rows(4)
                                         ->columnSpanFull(),
                                 ]),
                         ]),
-                    Tab::make('Costs')
+                    Tab::make(__('Costs'))
                         ->icon('heroicon-o-banknotes')
+                        ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                         ->schema([
-                            Section::make('Indicative costs')
+                            Section::make(__('Indicative costs'))
                                 ->columns(3)
                                 ->schema([
                                     Components\TextInput::make('loc_rental_fee')
-                                        ->label('Indicative rental fee')
+                                        ->label(__('Indicative rental fee'))
                                         ->numeric()
                                         ->prefix('EUR')
                                         ->step('0.01'),
                                     Components\Select::make('loc_rental_mode')
-                                        ->label('Rental mode')
+                                        ->label(__('Rental mode'))
                                         ->options(Supplier::LOCATION_RENTAL_MODES),
                                     Components\TextInput::make('loc_booking_deposit')
-                                        ->label('Booking deposit')
+                                        ->label(__('Booking deposit'))
                                         ->numeric()
                                         ->prefix('EUR')
                                         ->step('0.01'),
                                     Components\Toggle::make('default_commission_enabled')
-                                        ->label('Default commission enabled')
+                                        ->label(__('Default commission enabled'))
                                         ->live(),
                                     Components\TextInput::make('default_commission_percentage')
-                                        ->label('Default commission percentage')
+                                        ->label(__('Default commission percentage'))
                                         ->numeric()
                                         ->step('0.01')
                                         ->minValue(0)
@@ -400,14 +405,14 @@ class LocationResource extends Resource
                                         ->suffix('%')
                                         ->visible(fn (callable $get): bool => (bool) $get('default_commission_enabled')),
                                     Components\Textarea::make('loc_extra_costs')
-                                        ->label('Recurring extra costs')
+                                        ->label(__('Recurring extra costs'))
                                         ->rows(4),
                                     Components\Textarea::make('loc_payment_terms')
-                                        ->label('Payment terms and timing')
+                                        ->label(__('Payment terms and timing'))
                                         ->rows(4)
                                         ->columnSpan(2),
                                     Components\Select::make('accepted_payment_mode_ids')
-                                        ->label('Accepted payment modes')
+                                        ->label(__('Accepted payment modes'))
                                         ->options(fn (): array => PaymentMode::query()
                                             ->where('is_active', true)
                                             ->orderBy('sort_order')
@@ -416,7 +421,7 @@ class LocationResource extends Resource
                                             ->all())
                                         ->multiple()
                                         ->preload()
-                                        ->helperText('Leave empty if every payment mode is accepted.')
+                                        ->helperText(__('Leave empty if every payment mode is accepted.'))
                                         ->formatStateUsing(fn ($state): array => collect(is_array($state) ? $state : explode(',', (string) $state))
                                             ->map(fn (string $id): int => (int) trim($id))
                                             ->filter()
@@ -429,23 +434,23 @@ class LocationResource extends Resource
                                         ->columnSpanFull(),
                                 ]),
                         ]),
-                    Tab::make('Admin')
+                    Tab::make(__('Admin'))
                         ->icon('heroicon-o-document-text')
                         ->schema([
-                            Section::make('Billing and planner notes')
+                            Section::make(__('Billing and planner notes'))
                                 ->columns(3)
                                 ->schema([
                                     Components\TextInput::make('vat_number')
-                                        ->label('VAT number')
+                                        ->label(__('VAT number'))
                                         ->maxLength(50),
                                     Components\TextInput::make('tax_code')
-                                        ->label('Tax code')
+                                        ->label(__('Tax code'))
                                         ->maxLength(50),
                                     Components\TextInput::make('sdi_code')
                                         ->label('SDI')
                                         ->maxLength(50),
                                     Components\Textarea::make('internal_notes')
-                                        ->label('Wedding planner notes')
+                                        ->label(__('Wedding planner notes'))
                                         ->rows(6)
                                         ->columnSpanFull(),
                                 ]),
@@ -460,57 +465,57 @@ class LocationResource extends Resource
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')
-                    ->label('Venue')
+                    ->label(__('Venue'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('loc_locality')
-                    ->label('Locality')
+                    ->label(__('Locality'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('loc_geo_area')
-                    ->label('Area')
+                    ->label(__('Area'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('loc_structure_type')
-                    ->label('Type')
+                    ->label(__('Type'))
                     ->badge(),
                 TextColumn::make('loc_guest_max')
-                    ->label('Guests')
+                    ->label(__('Guests'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('loc_catering_type')
                     ->label('Catering')
                     ->badge(),
                 IconColumn::make('loc_has_rooms')
-                    ->label('Rooms')
+                    ->label(__('Rooms'))
                     ->boolean(),
                 IconColumn::make('loc_exclusive_use')
-                    ->label('Exclusive')
+                    ->label(__('Exclusive'))
                     ->boolean(),
                 IconColumn::make('loc_allows_ceremony_on_site')
-                    ->label('Ceremony')
+                    ->label(__('Ceremony'))
                     ->boolean(),
             ])
             ->filters([
                 TrashedFilter::make(),
                 SelectFilter::make('loc_structure_type')
-                    ->label('Structure type')
+                    ->label(__('Structure type'))
                     ->options(Supplier::LOCATION_STRUCTURE_TYPES),
                 SelectFilter::make('loc_geo_area')
-                    ->label('Geographic area')
+                    ->label(__('Geographic area'))
                     ->options([
                         'Toscana' => 'Toscana',
                         'Lago di Como' => 'Lago di Como',
                         'Umbria' => 'Umbria',
                     ]),
                 SelectFilter::make('loc_catering_type')
-                    ->label('Catering type')
+                    ->label(__('Catering type'))
                     ->options(Supplier::LOCATION_CATERING_TYPES),
                 Filter::make('guest_capacity')
-                    ->label('Min guests')
+                    ->label(__('Min guests'))
                     ->form([
                         Components\TextInput::make('min_guests')
-                            ->label('At least')
+                            ->label(__('At least'))
                             ->numeric()
                             ->minValue(0),
                     ])
@@ -521,15 +526,15 @@ class LocationResource extends Resource
                         );
                     }),
                 TernaryFilter::make('loc_has_rooms')
-                    ->label('Rooms'),
+                    ->label(__('Rooms')),
                 TernaryFilter::make('loc_exclusive_use')
-                    ->label('Exclusive use'),
+                    ->label(__('Exclusive use')),
                 TernaryFilter::make('loc_allows_external_catering')
-                    ->label('External catering'),
+                    ->label(__('External catering')),
                 TernaryFilter::make('loc_allows_ceremony_on_site')
-                    ->label('Ceremony on site'),
+                    ->label(__('Ceremony on site')),
                 TernaryFilter::make('loc_accessible')
-                    ->label('Accessible'),
+                    ->label(__('Accessible')),
             ])
             ->recordActions([
                 EditAction::make(),

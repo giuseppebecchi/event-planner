@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\TemplateResource\Pages;
 use App\Models\Template;
+use App\Support\CompanyProfile;
 use App\Support\RichEditorHtmlNormalizer;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -20,6 +21,8 @@ use Illuminate\Support\Str;
 
 class TemplateResource extends Resource
 {
+    use \App\Filament\Resources\Concerns\TranslatesResourceLabels;
+
     protected static ?string $model = Template::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
@@ -32,22 +35,24 @@ class TemplateResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Setup';
 
+    protected static ?string $navigationParentItem = 'Config';
+
     protected static ?int $navigationSort = 82;
 
     public static function canViewAny(): bool
     {
-        return ! auth()->user()?->isCustomer();
+        return ! auth()->user()?->isCustomer() && (auth()->user()?->canAccessNavigationModule('config') ?? true);
     }
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Template')
+            Section::make(__('Template'))
                 ->columnSpanFull()
                 ->columns(4)
                 ->schema([
                     Components\TextInput::make('title')
-                        ->label('Title')
+                        ->label(__('Title'))
                         ->required()
                         ->maxLength(255)
                         ->live(onBlur: true)
@@ -61,8 +66,8 @@ class TemplateResource extends Resource
                     Components\TextInput::make('slug')
                         ->required()
                         ->maxLength(255)
-                        ->unique(ignoreRecord: true)
-                        ->helperText('Use a stable slug such as proposal, contract or reminder-email.'),
+                        ->unique(ignoreRecord: true, modifyRuleUsing: fn ($rule, $get) => $rule->where('organization_id', app(CompanyProfile::class)->organization->id)->where('language', $get('language')))
+                        ->helperText(__('Use a stable slug such as proposal, contract or reminder-email.')),
                     Components\TextInput::make('language')
                         ->default('en')
                         ->required()
@@ -77,12 +82,12 @@ class TemplateResource extends Resource
                         ->native(false)
                         ->live(),
                     Components\TextInput::make('subject')
-                        ->label('Title / subject')
+                        ->label(__('Title / subject'))
                         ->maxLength(255)
-                        ->helperText('Use this as the content title or email subject when the template is used for mail.')
+                        ->helperText(__('Use this as the content title or email subject when the template is used for mail.'))
                         ->columnSpanFull(),
                     Components\RichEditor::make('content')
-                        ->label('HTML content')
+                        ->label(__('HTML content'))
                         ->columnSpanFull()
                         ->visible(fn (callable $get): bool => $get('type') === Template::TYPE_HTML)
                         ->afterStateHydrated(function (Components\RichEditor $component, ?string $state): void {
@@ -104,11 +109,11 @@ class TemplateResource extends Resource
                             'redo',
                         ]),
                     Components\Textarea::make('content')
-                        ->label('Plain text content')
+                        ->label(__('Plain text content'))
                         ->rows(24)
                         ->columnSpanFull()
                         ->visible(fn (callable $get): bool => $get('type') === Template::TYPE_TEXT_PLAIN)
-                        ->helperText('Use this mode for simple plain text templates such as SMS or short email bodies.'),
+                        ->helperText(__('Use this mode for simple plain text templates such as SMS or short email bodies.')),
                 ]),
         ]);
     }
@@ -122,7 +127,7 @@ class TemplateResource extends Resource
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('subject')
-                    ->label('Title / subject')
+                    ->label(__('Title / subject'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('slug')
@@ -134,7 +139,7 @@ class TemplateResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => $state === Template::TYPE_TEXT_PLAIN ? 'Text plain' : 'HTML'),
                 /*TextColumn::make('content')
-                    ->label('Preview')
+                    ->label(__('Preview'))
                     ->html()
                     ->limit(90)
                     ->tooltip(fn (Template $record): string => Str::of(strip_tags((string) $record->content))->limit(240)->value()),*/

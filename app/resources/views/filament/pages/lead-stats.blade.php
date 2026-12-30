@@ -99,13 +99,13 @@
     <div class="lead-stats">
         <section class="ls-hero">
             <div>
-                <p class="ls-eyebrow">Lead intelligence · {{ $stats['period_label'] }}</p>
-                <h1 class="ls-title">From inquiries to future strategy.</h1>
-                <p class="ls-intro">Understand where demand comes from, which opportunities convert, and what couples are asking for. The year refers to the lead inquiry date.</p>
+                <p class="ls-eyebrow">{{ __('Lead intelligence') }} · {{ $stats['period_label'] }}</p>
+                <h1 class="ls-title">{{ __('From inquiries to future strategy.') }}</h1>
+                <p class="ls-intro">{{ __('Understand where demand comes from, which opportunities convert, and what couples are asking for. The year refers to the lead inquiry date.') }}</p>
             </div>
             <div class="ls-filter">
                 <div class="ls-field">
-                    <label for="lead-stats-year">Inquiry year</label>
+                    <label for="lead-stats-year">{{ __('Inquiry year') }}</label>
                     <select id="lead-stats-year" class="ls-select" wire:model.live="selectedYear">
                         @forelse ($years as $year)
                             <option value="{{ $year }}">{{ $year }}</option>
@@ -115,36 +115,38 @@
                     </select>
                 </div>
                 @if (count($years) > 1)
-                    <button type="button" class="ls-all {{ $this->selectedYear === 'all' ? 'is-active' : '' }}" wire:click="showAllYears">All years</button>
+                    <button type="button" class="ls-all {{ $this->selectedYear === 'all' ? 'is-active' : '' }}" wire:click="showAllYears">{{ __('All years') }}</button>
                 @endif
             </div>
         </section>
 
         <section class="ls-kpis">
             <article class="ls-kpi" style="--accent:#2E4A62;--accent-soft:rgba(46,74,98,.10)">
-                <p class="ls-kpi-label">Inquiries</p><p class="ls-kpi-value">{{ number_format($stats['total']) }}</p><p class="ls-kpi-meta">New lead opportunities</p>
+                <p class="ls-kpi-label">{{ __('Inquiries') }}</p><p class="ls-kpi-value">{{ number_format($stats['total']) }}</p><p class="ls-kpi-meta">{{ __('New lead opportunities') }}</p>
             </article>
             <article class="ls-kpi" style="--accent:#617563;--accent-soft:rgba(122,143,123,.14)">
-                <p class="ls-kpi-label">Conversion</p><p class="ls-kpi-value">{{ number_format($stats['conversion_rate'], 1) }}%</p><p class="ls-kpi-meta">{{ $stats['converted'] }} projects or signed contracts</p>
+                <p class="ls-kpi-label">{{ __('Conversion') }}</p><p class="ls-kpi-value">{{ number_format($stats['conversion_rate'], 1) }}%</p><p class="ls-kpi-meta">{{ trans_choice(':count project or signed contract|:count projects or signed contracts', (int) ($stats['converted'])) }}</p>
             </article>
             <article class="ls-kpi" style="--accent:#9a7739;--accent-soft:rgba(201,169,106,.15)">
-                <p class="ls-kpi-label">Proposal win rate</p><p class="ls-kpi-value">{{ number_format($stats['proposal_win_rate'], 1) }}%</p><p class="ls-kpi-meta">{{ $stats['converted'] }} won from {{ $stats['proposed'] }} proposals</p>
+                <p class="ls-kpi-label">{{ __('Proposal win rate') }}</p><p class="ls-kpi-value">{{ number_format($stats['proposal_win_rate'], 1) }}%</p><p class="ls-kpi-meta">{{ __(':converted won from :proposed proposals', ['converted' => $stats['converted'], 'proposed' => $stats['proposed']]) }}</p>
             </article>
+            @if (auth()->user()?->canViewAmounts() ?? true)
             <article class="ls-kpi" style="--accent:#8d6157;--accent-soft:rgba(217,155,134,.14)">
-                <p class="ls-kpi-label">Average budget</p><p class="ls-kpi-value">€ {{ number_format($stats['budget_average'], 0, ',', '.') }}</p><p class="ls-kpi-meta">Available on {{ number_format($stats['budget_coverage'], 1) }}% of leads</p>
+                <p class="ls-kpi-label">{{ __('Average budget') }}</p><p class="ls-kpi-value">€ {{ number_format($stats['budget_average'], 0, ',', '.') }}</p><p class="ls-kpi-meta">{{ __('Available on :percent% of leads', ['percent' => number_format($stats['budget_coverage'], 1)]) }}</p>
             </article>
             <article class="ls-kpi" style="--accent:#715d70;--accent-soft:rgba(143,123,141,.13)">
-                <p class="ls-kpi-label">Won planning fees</p><p class="ls-kpi-value">€ {{ number_format($stats['won_fees'], 0, ',', '.') }}</p><p class="ls-kpi-meta">€ {{ number_format($stats['quoted_fees'], 0, ',', '.') }} quoted overall</p>
+                <p class="ls-kpi-label">{{ __('Won planning fees') }}</p><p class="ls-kpi-value">€ {{ number_format($stats['won_fees'], 0, ',', '.') }}</p><p class="ls-kpi-meta">{{ __(':amount quoted overall', ['amount' => '€ '.number_format($stats['quoted_fees'], 0, ',', '.')]) }}</p>
             </article>
+            @endif
             <article class="ls-kpi" style="--accent:#73675e;--accent-soft:rgba(115,103,94,.11)">
-                <p class="ls-kpi-label">Sales cycle</p><p class="ls-kpi-value">{{ $stats['average_sales_cycle'] ?? '—' }}{{ $stats['average_sales_cycle'] !== null ? ' d' : '' }}</p><p class="ls-kpi-meta">Average inquiry-to-contract time</p>
+                <p class="ls-kpi-label">{{ __('Sales cycle') }}</p><p class="ls-kpi-value">{{ $stats['average_sales_cycle'] ?? '—' }}{{ $stats['average_sales_cycle'] !== null ? ' d' : '' }}</p><p class="ls-kpi-meta">{{ __('Average inquiry-to-contract time') }}</p>
             </article>
         </section>
 
         <section class="ls-grid-2">
             <article class="ls-panel">
-                <div class="ls-panel-head"><div><h2 class="ls-panel-title">Inquiry trend</h2><p class="ls-panel-copy">Monthly acquisition and converted leads.</p></div><span class="ls-pill">{{ $stats['period_label'] }}</span></div>
-                <svg class="ls-trend" viewBox="0 0 720 235" role="img" aria-label="Monthly lead trend">
+                <div class="ls-panel-head"><div><h2 class="ls-panel-title">{{ __('Inquiry trend') }}</h2><p class="ls-panel-copy">{{ __('Monthly acquisition and converted leads.') }}</p></div><span class="ls-pill">{{ $stats['period_label'] }}</span></div>
+                <svg class="ls-trend" viewBox="0 0 720 235" role="img" aria-label="{{ __('Monthly lead trend') }}">
                     <defs><linearGradient id="leadTrendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E4A62" stop-opacity=".22"/><stop offset="1" stop-color="#2E4A62" stop-opacity="0"/></linearGradient></defs>
                     @for ($line = 0; $line < 4; $line++)
                         <line x1="38" y1="{{ 46 + ($line * 50) }}" x2="680" y2="{{ 46 + ($line * 50) }}" stroke="#e8e2db" stroke-width="1"/>
@@ -154,55 +156,56 @@
                     <polyline points="{{ $conversionPoints }}" fill="none" stroke="#7A8F7B" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round" stroke-linejoin="round"/>
                     @foreach ($stats['monthly'] as $index => $month)
                         @php $x = 38 + ($index * (642 / 11)); @endphp
-                        <circle cx="{{ $x }}" cy="{{ 196 - (($month['leads'] / $monthlyMax) * 150) }}" r="4" fill="#fff" stroke="#2E4A62" stroke-width="3"><title>{{ $month['label'] }}: {{ $month['leads'] }} leads</title></circle>
+                        <circle cx="{{ $x }}" cy="{{ 196 - (($month['leads'] / $monthlyMax) * 150) }}" r="4" fill="#fff" stroke="#2E4A62" stroke-width="3"><title>{{ $month['label'] }}: {{ trans_choice(':count lead|:count leads', $month['leads']) }}</title></circle>
                         <text x="{{ $x }}" y="220" text-anchor="middle" class="ls-chart-label">{{ $month['label'] }}</text>
                     @endforeach
                 </svg>
-                <div class="ls-legend"><span><i class="ls-dot" style="background:#2E4A62"></i>Inquiries</span><span><i class="ls-dot" style="background:#7A8F7B"></i>Converted</span></div>
+                <div class="ls-legend"><span><i class="ls-dot" style="background:#2E4A62"></i>{{ __('Inquiries') }}</span><span><i class="ls-dot" style="background:#7A8F7B"></i>{{ __('Converted') }}</span></div>
             </article>
 
             <article class="ls-panel">
-                <div class="ls-panel-head"><div><h2 class="ls-panel-title">Commercial funnel</h2><p class="ls-panel-copy">How opportunities progress toward a booked event.</p></div></div>
+                <div class="ls-panel-head"><div><h2 class="ls-panel-title">{{ __('Commercial funnel') }}</h2><p class="ls-panel-copy">{{ __('How opportunities progress toward a booked event.') }}</p></div></div>
                 <div class="ls-funnel">
                     @foreach ($stats['funnel'] as $step)
                         <div class="ls-funnel-row"><span class="ls-funnel-label">{{ $step['label'] }}</span><div class="ls-funnel-track"><div class="ls-funnel-fill" style="width:{{ $step['rate'] }}%"></div></div><span class="ls-funnel-value">{{ $step['value'] }}</span></div>
                     @endforeach
                 </div>
                 <div class="ls-summary-strip">
-                    <div class="ls-summary-item"><strong>{{ number_format($stats['qualification_rate'], 1) }}%</strong><span>qualified</span></div>
-                    <div class="ls-summary-item"><strong>{{ number_format($stats['proposal_rate'], 1) }}%</strong><span>proposal rate</span></div>
-                    <div class="ls-summary-item"><strong>{{ number_format($stats['lost_rate'], 1) }}%</strong><span>lost / rejected</span></div>
-                    <div class="ls-summary-item"><strong>{{ number_format($stats['questionnaire_rate'], 1) }}%</strong><span>form completion</span></div>
+                    <div class="ls-summary-item"><strong>{{ number_format($stats['qualification_rate'], 1) }}%</strong><span>{{ __('qualified') }}</span></div>
+                    <div class="ls-summary-item"><strong>{{ number_format($stats['proposal_rate'], 1) }}%</strong><span>{{ __('proposal rate') }}</span></div>
+                    <div class="ls-summary-item"><strong>{{ number_format($stats['lost_rate'], 1) }}%</strong><span>{{ __('lost / rejected') }}</span></div>
+                    <div class="ls-summary-item"><strong>{{ number_format($stats['questionnaire_rate'], 1) }}%</strong><span>{{ __('form completion') }}</span></div>
                 </div>
             </article>
         </section>
 
         <section class="ls-panel">
-            <div class="ls-panel-head"><div><h2 class="ls-panel-title">Acquisition channel performance</h2><p class="ls-panel-copy">Volume alone can be misleading: compare each source with the leads it actually converts.</p></div></div>
+            <div class="ls-panel-head"><div><h2 class="ls-panel-title">{{ __('Acquisition channel performance') }}</h2><p class="ls-panel-copy">{{ __('Volume alone can be misleading: compare each source with the leads it actually converts.') }}</p></div></div>
             @if (count($stats['sources']))
-                <div style="overflow-x:auto"><table class="ls-source-table"><thead><tr><th>Source</th><th>Leads</th><th>Converted</th><th>Share of demand</th><th>Conversion</th></tr></thead><tbody>
+                <div style="overflow-x:auto"><table class="ls-source-table"><thead><tr><th>{{ __('Source') }}</th><th>{{ __('Leads') }}</th><th>{{ __('Converted') }}</th><th>{{ __('Share of demand') }}</th><th>{{ __('Conversion') }}</th></tr></thead><tbody>
                     @foreach ($stats['sources'] as $source)
                         <tr><td class="ls-source-name">{{ $source['label'] }}</td><td>{{ $source['value'] }}</td><td>{{ $source['converted'] }}</td><td><div class="ls-source-meter"><div class="ls-bar-track"><div class="ls-bar-fill" style="width:{{ $stats['total'] ? ($source['value'] / $stats['total']) * 100 : 0 }}%"></div></div><span>{{ number_format($stats['total'] ? ($source['value'] / $stats['total']) * 100 : 0, 1) }}%</span></div></td><td><span class="ls-rate">{{ number_format($source['rate'], 1) }}%</span></td></tr>
                     @endforeach
                 </tbody></table></div>
             @else
-                <div class="ls-empty">No acquisition source data for this period.</div>
+                <div class="ls-empty">{{ __('No acquisition source data for this period.') }}</div>
             @endif
         </section>
 
         <section class="ls-grid-3">
             <article class="ls-panel">
-                <div class="ls-panel-head"><div><h2 class="ls-panel-title">Pipeline status</h2><p class="ls-panel-copy">Current distribution of the selected cohort.</p></div></div>
+                <div class="ls-panel-head"><div><h2 class="ls-panel-title">{{ __('Pipeline status') }}</h2><p class="ls-panel-copy">{{ __('Current distribution of the selected cohort.') }}</p></div></div>
                 @if (count($stats['statuses']))
                     <div class="ls-donut-wrap"><div class="ls-donut" style="background:conic-gradient({{ $donutStops }})"></div><div class="ls-legend-list">
                         @foreach ($stats['statuses'] as $index => $item)
                             <div class="ls-legend-row"><i class="ls-dot" style="background:{{ $statusColors[$index % count($statusColors)] }}"></i><span>{{ $item['label'] }}</span><strong>{{ $item['value'] }}</strong></div>
                         @endforeach
                     </div></div>
-                @else <div class="ls-empty">No status data.</div> @endif
+                @else <div class="ls-empty">{{ __('No status data.') }}</div> @endif
             </article>
 
             @foreach ([['title' => 'Budget profile', 'copy' => 'Demand and conversion by estimated event budget.', 'items' => $stats['budget_bands'], 'conversion' => true], ['title' => 'Guest profile', 'copy' => 'Most common event sizes in the inquiry pipeline.', 'items' => $stats['guest_bands'], 'conversion' => false]] as $chart)
+                @continue($chart['title'] === 'Budget profile' && auth()->user()?->canViewAmounts() === false)
                 <article class="ls-panel">
                     <div class="ls-panel-head"><div><h2 class="ls-panel-title">{{ $chart['title'] }}</h2><p class="ls-panel-copy">{{ $chart['copy'] }}</p></div></div>
                     <div class="ls-bars">
@@ -211,7 +214,7 @@
                             @if ($chart['conversion'] && $item['value'])<div style="margin:-.48rem 0 0 calc(33% + .65rem);color:#8b837b;font-size:.65rem">{{ number_format($item['conversion_rate'], 1) }}% converted</div>@endif
                         @endforeach
                     </div>
-                    @if ($chart['title'] === 'Budget profile')<div class="ls-insight-note">Total declared event budgets: <strong>€ {{ number_format($stats['budget_total'], 0, ',', '.') }}</strong>.</div>@endif
+                    @if ($chart['title'] === 'Budget profile')<div class="ls-insight-note">{{ __('Total declared event budgets:') }} <strong>€ {{ number_format($stats['budget_total'], 0, ',', '.') }}</strong>.</div>@endif
                 </article>
             @endforeach
         </section>
@@ -220,7 +223,7 @@
             @foreach ([['title' => 'Event types', 'copy' => 'Which services are entering the pipeline.', 'items' => $stats['event_types']], ['title' => 'Requested destinations', 'copy' => 'Top regions couples are considering.', 'items' => $stats['regions']], ['title' => 'Origin markets', 'copy' => 'Country, falling back to nationality.', 'items' => $stats['origins']]] as $chart)
                 <article class="ls-panel">
                     <div class="ls-panel-head"><div><h2 class="ls-panel-title">{{ $chart['title'] }}</h2><p class="ls-panel-copy">{{ $chart['copy'] }}</p></div></div>
-                    @if (count($chart['items']))<div class="ls-bars">@foreach ($chart['items'] as $item)<div class="ls-bar-row"><span class="ls-bar-label" title="{{ $item['label'] }}">{{ $item['label'] }}</span><div class="ls-bar-track"><div class="ls-bar-fill" style="width:{{ $item['rate'] }}%"></div></div><span class="ls-bar-value">{{ $item['value'] }}</span></div>@endforeach</div>@else<div class="ls-empty">Not enough data yet.</div>@endif
+                    @if (count($chart['items']))<div class="ls-bars">@foreach ($chart['items'] as $item)<div class="ls-bar-row"><span class="ls-bar-label" title="{{ $item['label'] }}">{{ $item['label'] }}</span><div class="ls-bar-track"><div class="ls-bar-fill" style="width:{{ $item['rate'] }}%"></div></div><span class="ls-bar-value">{{ $item['value'] }}</span></div>@endforeach</div>@else<div class="ls-empty">{{ __('Not enough data yet.') }}</div>@endif
                 </article>
             @endforeach
         </section>
@@ -229,7 +232,7 @@
             @foreach ([['title' => 'Ceremony preference', 'copy' => 'Religious, civil or symbolic demand.', 'items' => $stats['ceremonies']], ['title' => 'Venue requirement', 'copy' => 'Stay and event versus event-only demand.', 'items' => $stats['venue_requests']], ['title' => 'How couples discovered you', 'copy' => 'Attribution declared in completed questionnaires.', 'items' => $stats['discovery_sources']]] as $chart)
                 <article class="ls-panel">
                     <div class="ls-panel-head"><div><h2 class="ls-panel-title">{{ $chart['title'] }}</h2><p class="ls-panel-copy">{{ $chart['copy'] }}</p></div></div>
-                    @if (count($chart['items']))<div class="ls-bars">@foreach ($chart['items'] as $item)<div class="ls-bar-row"><span class="ls-bar-label" title="{{ $item['label'] }}">{{ $item['label'] }}</span><div class="ls-bar-track"><div class="ls-bar-fill" style="width:{{ $item['rate'] }}%"></div></div><span class="ls-bar-value">{{ $item['value'] }}</span></div>@endforeach</div>@else<div class="ls-empty">Not enough data yet.</div>@endif
+                    @if (count($chart['items']))<div class="ls-bars">@foreach ($chart['items'] as $item)<div class="ls-bar-row"><span class="ls-bar-label" title="{{ $item['label'] }}">{{ $item['label'] }}</span><div class="ls-bar-track"><div class="ls-bar-fill" style="width:{{ $item['rate'] }}%"></div></div><span class="ls-bar-value">{{ $item['value'] }}</span></div>@endforeach</div>@else<div class="ls-empty">{{ __('Not enough data yet.') }}</div>@endif
                 </article>
             @endforeach
         </section>
@@ -238,11 +241,11 @@
             @foreach ([['title' => 'Services couples value most', 'copy' => 'Top priorities selected in the questionnaire.', 'items' => $stats['priorities']], ['title' => 'Most desired venue styles', 'copy' => 'Venue types selected in the questionnaire.', 'items' => $stats['venue_types']]] as $chart)
                 <article class="ls-panel">
                     <div class="ls-panel-head"><div><h2 class="ls-panel-title">{{ $chart['title'] }}</h2><p class="ls-panel-copy">{{ $chart['copy'] }}</p></div></div>
-                    @if (count($chart['items']))<div class="ls-bars">@foreach ($chart['items'] as $item)<div class="ls-bar-row"><span class="ls-bar-label" title="{{ $item['label'] }}">{{ $item['label'] }}</span><div class="ls-bar-track"><div class="ls-bar-fill" style="width:{{ $item['rate'] }}%"></div></div><span class="ls-bar-value">{{ $item['value'] }}</span></div>@endforeach</div>@else<div class="ls-empty">Questionnaire data is not available for this period.</div>@endif
+                    @if (count($chart['items']))<div class="ls-bars">@foreach ($chart['items'] as $item)<div class="ls-bar-row"><span class="ls-bar-label" title="{{ $item['label'] }}">{{ $item['label'] }}</span><div class="ls-bar-track"><div class="ls-bar-fill" style="width:{{ $item['rate'] }}%"></div></div><span class="ls-bar-value">{{ $item['value'] }}</span></div>@endforeach</div>@else<div class="ls-empty">{{ __('Questionnaire data is not available for this period.') }}</div>@endif
                 </article>
             @endforeach
         </section>
 
-        <div class="ls-insight-note">Operational context: {{ $stats['questionnaires_completed'] }} of {{ $stats['questionnaires_sent'] }} sent questionnaires were completed, and {{ number_format($stats['follow_up_completion_rate'], 1) }}% of recorded follow-ups are completed. Percentages are calculated only where the underlying field is available.</div>
+        <div class="ls-insight-note">{{ __('Operational context: :completed of :sent sent questionnaires were completed, and :percent% of recorded follow-ups are completed. Percentages are calculated only where the underlying field is available.', ['completed' => $stats['questionnaires_completed'], 'sent' => $stats['questionnaires_sent'], 'percent' => number_format($stats['follow_up_completion_rate'], 1)]) }}</div>
     </div>
 </x-filament-panels::page>

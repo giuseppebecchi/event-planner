@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\ProjectResource;
+use App\Support\CompanyProfile;
 use Filament\Pages\Page;
 use Filament\Support\Enums\Width;
 use Illuminate\Contracts\Support\Htmlable;
@@ -24,12 +25,19 @@ class CustomerWelcome extends Page
 
     public function getTitle(): string|Htmlable
     {
-        return 'Welcome';
+        return __('Welcome');
     }
 
     public function getHeading(): string|Htmlable|null
     {
         return null;
+    }
+
+    public function getViewData(): array
+    {
+        $project = auth()->user()?->projects()->orderBy('event_date')->orderBy('projects.id')->first();
+
+        return ['plannerName' => $project ? CompanyProfile::forRecord($project)->text('company-representative') : null];
     }
 
     public function mount(): void

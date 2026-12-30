@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\HidesAmountsFromCollaborators;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CategoryBudgetSupplier extends Model
 {
+    use HidesAmountsFromCollaborators;
+    use BelongsToOrganization;
+
     public const STATUS_REQUESTED = 'requested';
 
     public const STATUS_RECEIVED = 'received';
@@ -49,6 +54,12 @@ class CategoryBudgetSupplier extends Model
         'finalist' => 'Finalist',
         'selected' => 'Selected',
         self::STATUS_CONFIRMED => 'Confirmed',
+    ];
+
+    private const RESTRICTED_AMOUNT_FIELDS = [
+        'proposed_amount', 'event_day_allocations', 'costs_and_conditions', 'cost_items_json', 'commission_mode',
+        'commission_percentage', 'commission_base_amount', 'commission_amount', 'commission_total_amount_payed',
+        'commission_payments_json', 'proposal_summary',
     ];
 
     protected $fillable = [

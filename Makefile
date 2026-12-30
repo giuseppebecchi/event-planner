@@ -1,6 +1,7 @@
 SHELL := /bin/sh
 DOCKER_COMPOSE ?= docker-compose
 APP_SERVICE := app
+MOODBOARD_WORKER_SERVICE := moodboard-worker
 NODE_SERVICE := node
 WEB_SERVICE := webserver
 DB_SERVICE := db
@@ -10,13 +11,13 @@ CACHE_ARTISAN := $(DOCKER_COMPOSE) exec -T --user www-data $(APP_SERVICE) php ar
 COMPOSER := $(DOCKER_COMPOSE) exec $(APP_SERVICE) composer
 NODE_RUN := $(DOCKER_COMPOSE) run --rm --entrypoint sh $(NODE_SERVICE) -c
 
-.PHONY: help env build up up-prod up-dev stop down restart destroy destroy-volumes ps install install-prod install-dev deploy-update deploy-pull composer-install composer-install-prod npm-install npm-build npm-dev publish-assets migrate migrate-fresh seed storage-link permissions key-generate optimize optimize-clear cache-clear test tinker artisan app node web db logs logs-watch log-app log-web log-db log-node wait-db backup-db restore-db
+.PHONY: help env build up up-prod up-dev stop down restart destroy destroy-volumes ps install install-prod install-dev deploy-update deploy-pull maintenance-on maintenance-off composer-install composer-install-prod npm-install npm-build npm-dev publish-assets migrate migrate-fresh seed storage-link permissions key-generate optimize optimize-clear cache-clear test tinker artisan app node web db logs logs-watch log-app log-web log-db log-node wait-db backup-db restore-db
 
 help:
 	@echo "Comandi disponibili:"
 	@echo "  make install-prod        Prima installazione server: env, build, dipendenze, asset, migrazioni, cache"
 	@echo "  make install-dev         Prima installazione sviluppo con Vite dev server"
-	@echo "  make up-prod             Avvia app, nginx, mysql, adminer"
+	@echo "  make up-prod             Avvia app, worker Moodboard, nginx, mysql e adminer"
 	@echo "  make up-dev              Avvia anche il servizio node/Vite"
 	@echo "  make down                Ferma e rimuove i container"
 	@echo "  make logs-watch          Segue i log di tutti i servizi"
@@ -27,6 +28,8 @@ help:
 	@echo "  make publish-assets      Pubblica asset Filament e Livewire in public/"
 	@echo "  make deploy-update       Aggiorna dipendenze, asset, migrazioni, cache e riavvia dopo git pull"
 	@echo "  make deploy-pull         Esegue git pull e poi make deploy-update"
+	@echo "  make maintenance-on      Attiva la pagina di manutenzione e sospende l'accesso"
+	@echo "  make maintenance-off     Riattiva gli accessi dopo le verifiche"
 
 # Crea i file .env solo se non esistono già.
 env:
@@ -40,7 +43,7 @@ up:
 	$(DOCKER_COMPOSE) up -d
 
 up-prod:
-	$(DOCKER_COMPOSE) up -d $(APP_SERVICE) $(WEB_SERVICE) $(DB_SERVICE) $(ADMINER_SERVICE)
+	$(DOCKER_COMPOSE) up -d $(APP_SERVICE) $(MOODBOARD_WORKER_SERVICE) $(WEB_SERVICE) $(DB_SERVICE) $(ADMINER_SERVICE)
 
 up-dev:
 	$(DOCKER_COMPOSE) up -d
@@ -70,11 +73,17 @@ install-dev: env build up-dev composer-install npm-install key-generate storage-
 
 deploy-update: env up-prod composer-install-prod npm-install npm-build publish-assets migrate storage-link permissions optimize-clear optimize
 	rm -f app/public/hot
-	$(DOCKER_COMPOSE) restart $(APP_SERVICE) $(WEB_SERVICE)
+	$(DOCKER_COMPOSE) restart $(APP_SERVICE) $(WEB_SERVICE) $(MOODBOARD_WORKER_SERVICE)
 
 deploy-pull:
 	git pull
 	$(MAKE) deploy-update
+
+maintenance-on:
+	$(CACHE_ARTISAN) down --render=errors.503 --retry=900
+
+maintenance-off:
+	$(CACHE_ARTISAN) up
 
 composer-install:
 	$(COMPOSER) install --no-interaction --optimize-autoloader

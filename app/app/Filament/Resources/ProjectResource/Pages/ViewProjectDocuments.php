@@ -63,21 +63,21 @@ class ViewProjectDocuments extends Page
     public function addProjectDocumentAction(): Action
     {
         return Action::make('addProjectDocument')
-            ->label('Add document')
-            ->modalHeading('Add project document')
-            ->modalSubmitActionLabel('Add document')
+            ->label(__('Add document'))
+            ->modalHeading(__('Add project document'))
+            ->modalSubmitActionLabel(__('Add document'))
             ->visible(fn (): bool => ! auth()->user()?->isCustomer())
             ->form([
                 TextInput::make('title')
                     ->required()
                     ->maxLength(255),
                 Select::make('type')
-                    ->label('Type')
-                    ->options(ProjectDocument::TYPE_OPTIONS)
+                    ->label(__('Type'))
+                    ->options(array_map('__', ProjectDocument::TYPE_OPTIONS))
                     ->default(ProjectDocument::TYPE_OTHER)
                     ->required(),
                 FileUpload::make('file_path')
-                    ->label('File')
+                    ->label(__('File'))
                     ->disk('public')
                     ->directory('projects/documents')
                     ->maxSize(20480)
@@ -103,7 +103,7 @@ class ViewProjectDocuments extends Page
                 $this->getRecord()->unsetRelation('projectDocuments');
 
                 Notification::make()
-                    ->title('Project document added')
+                    ->title(__('Project document added'))
                     ->success()
                     ->send();
             });

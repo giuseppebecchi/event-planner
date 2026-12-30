@@ -66,7 +66,7 @@ trait InteractsWithSupplierEventDays
 
         foreach ($selected as $row) {
             if (! in_array((string) ($row['date'] ?? ''), $availableDates, true)) {
-                throw ValidationException::withMessages([$errorKey => 'One of the selected days is outside the event dates.']);
+                throw ValidationException::withMessages([$errorKey => __('One of the selected days is outside the event dates.')]);
             }
         }
 
@@ -74,11 +74,11 @@ trait InteractsWithSupplierEventDays
 
         if ($usesAllocation) {
             if ($quoteAmount === null || $quoteAmount === '') {
-                throw ValidationException::withMessages([$errorKey => 'Enter the quote total before allocating it across event days.']);
+                throw ValidationException::withMessages([$errorKey => __('Enter the quote total before allocating it across event days.')]);
             }
 
             if ($selected->contains(fn (array $row): bool => ! is_numeric($row['amount'] ?? null) || (float) $row['amount'] < 0)) {
-                throw ValidationException::withMessages([$errorKey => 'Enter an amount for every selected day.']);
+                throw ValidationException::withMessages([$errorKey => __('Enter an amount for every selected day.')]);
             }
 
             $allocatedTotal = round($selected->sum(fn (array $row): float => (float) $row['amount']), 2);
@@ -86,7 +86,9 @@ trait InteractsWithSupplierEventDays
 
             if (abs($allocatedTotal - $quoteTotal) > 0.009) {
                 throw ValidationException::withMessages([
-                    $errorKey => 'The daily allocation must equal the quote total (EUR '.number_format($quoteTotal, 2, '.', ',').').',
+                    $errorKey => __('The daily allocation must equal the quote total (EUR :amount).', [
+                        'amount' => number_format($quoteTotal, 2, '.', ','),
+                    ]),
                 ]);
             }
         }

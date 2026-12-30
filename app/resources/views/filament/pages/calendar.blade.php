@@ -743,22 +743,22 @@
         <section class="wm-master-card wm-master-hero">
             <div class="wm-master-hero-grid">
                     <div>
-                        <p class="wm-master-kicker">Planner control room</p>
-                        <h1 class="wm-master-title">Planner Calendar</h1>
-                        <p class="wm-master-copy">The planner's master calendar to keep payment deadlines, checklist due dates and project events under control across all active weddings, with every item always tied back to its event.</p>
+                        <p class="wm-master-kicker">{{ __('Planner control room') }}</p>
+                        <h1 class="wm-master-title">{{ __('Planner Calendar') }}</h1>
+                        <p class="wm-master-copy">{{ __('The planner\'s master calendar to keep payment deadlines, checklist due dates and project events under control across all active weddings, with every item always tied back to its event.') }}</p>
                     </div>
 
                 <div class="wm-master-hero-stats">
                     <div class="wm-master-hero-chip">
-                        <p class="wm-master-hero-chip-label">Overdue</p>
+                        <p class="wm-master-hero-chip-label">{{ __('Overdue') }}</p>
                         <p class="wm-master-hero-chip-value">{{ $overdue['payments_count'] + $overdue['checklists_count'] }}</p>
                     </div>
                     <div class="wm-master-hero-chip">
-                        <p class="wm-master-hero-chip-label">Next 7 days</p>
+                        <p class="wm-master-hero-chip-label">{{ __('Next 7 days') }}</p>
                         <p class="wm-master-hero-chip-value">{{ $dueSoon['payments_count'] + $dueSoon['checklists_count'] }}</p>
                     </div>
                     <div class="wm-master-hero-chip">
-                        <p class="wm-master-hero-chip-label">Upcoming payments</p>
+                        <p class="wm-master-hero-chip-label">{{ __('Upcoming payments') }}</p>
                         <p class="wm-master-hero-chip-value">{{ $nextPayments->count() }}</p>
                     </div>
                 </div>
@@ -767,11 +767,11 @@
 
         <section class="wm-master-alerts">
             <article class="wm-master-card wm-master-alert is-danger">
-                <p class="wm-master-alert-label">Criticalities</p>
-                <h2 class="wm-master-alert-title">Overdue items requiring attention</h2>
+                <p class="wm-master-alert-label">{{ __('Criticalities') }}</p>
+                <h2 class="wm-master-alert-title">{{ __('Overdue items requiring attention') }}</h2>
                 <div class="wm-master-alert-stats">
-                    <span class="wm-master-alert-stat">{{ $overdue['payments_count'] }} overdue payments</span>
-                    <span class="wm-master-alert-stat">{{ $overdue['checklists_count'] }} overdue checklist items</span>
+                    <span class="wm-master-alert-stat">{{ trans_choice(':count overdue payment|:count overdue payments', (int) ($overdue['payments_count'])) }}</span>
+                    <span class="wm-master-alert-stat">{{ trans_choice(':count overdue checklist task|:count overdue checklist tasks', (int) ($overdue['checklists_count'])) }}</span>
                 </div>
 
                 <div class="wm-master-alert-list">
@@ -781,20 +781,20 @@
                                 <p class="wm-master-alert-item-title">{{ $item['title'] }}</p>
                                 <p class="wm-master-alert-item-meta">{{ $item['project_name'] }}</p>
                             </div>
-                            <p class="wm-master-alert-item-meta">{{ $item['start_date']->format('M j, Y') }}</p>
+                            <p class="wm-master-alert-item-meta">{{ \App\Support\Language::current()->date($item['start_date'], 'M j, Y', 'j M Y') }}</p>
                         </button>
                     @empty
-                        <div class="wm-calendar-empty">No overdue payments or checklist items.</div>
+                        <div class="wm-calendar-empty">{{ __('No overdue payments or checklist items.') }}</div>
                     @endforelse
                 </div>
             </article>
 
             <article class="wm-master-card wm-master-alert is-warning">
-                <p class="wm-master-alert-label">Imminent</p>
-                <h2 class="wm-master-alert-title">Items due in the next 7 days</h2>
+                <p class="wm-master-alert-label">{{ __('Imminent') }}</p>
+                <h2 class="wm-master-alert-title">{{ __('Items due in the next 7 days') }}</h2>
                 <div class="wm-master-alert-stats">
-                    <span class="wm-master-alert-stat">{{ $dueSoon['payments_count'] }} payments coming up</span>
-                    <span class="wm-master-alert-stat">{{ $dueSoon['checklists_count'] }} checklist items coming up</span>
+                    <span class="wm-master-alert-stat">{{ trans_choice(':count payment coming up|:count payments coming up', (int) ($dueSoon['payments_count'])) }}</span>
+                    <span class="wm-master-alert-stat">{{ trans_choice(':count checklist item coming up|:count checklist items coming up', (int) ($dueSoon['checklists_count'])) }}</span>
                 </div>
 
                 <div class="wm-master-alert-list">
@@ -804,10 +804,10 @@
                                 <p class="wm-master-alert-item-title">{{ $item['title'] }}</p>
                                 <p class="wm-master-alert-item-meta">{{ $item['project_name'] }}</p>
                             </div>
-                            <p class="wm-master-alert-item-meta">{{ $item['start_date']->format('M j, Y') }}</p>
+                            <p class="wm-master-alert-item-meta">{{ \App\Support\Language::current()->date($item['start_date'], 'M j, Y', 'j M Y') }}</p>
                         </button>
                     @empty
-                        <div class="wm-calendar-empty">No payment or checklist deadlines in the next 7 days.</div>
+                        <div class="wm-calendar-empty">{{ __('No payment or checklist deadlines in the next 7 days.') }}</div>
                     @endforelse
                 </div>
             </article>
@@ -817,7 +817,7 @@
             <article class="wm-master-card wm-calendar-shell">
                 <div class="wm-calendar-toolbar">
                     <div class="wm-calendar-nav">
-                        <button type="button" class="wm-calendar-nav-button" wire:click="previousMonth">Prev</button>
+                        <button type="button" class="wm-calendar-nav-button" wire:click="previousMonth">{{ __('Prev') }}</button>
                         <div class="wm-calendar-month-picker" x-data="{ openMonthPicker: false }">
                             <button type="button" class="wm-calendar-month-label" x-on:click="openMonthPicker = ! openMonthPicker">
                                 <span>{{ $this->getMonthLabel() }}</span>
@@ -834,37 +834,37 @@
 
                                     <input type="number" min="{{ min($yearOptions) }}" max="{{ max($yearOptions) }}" class="wm-calendar-month-year" wire:model="monthPickerForm.year">
 
-                                    <button type="button" class="wm-calendar-month-go" wire:click="goToSelectedMonth" x-on:click="openMonthPicker = false">Go</button>
+                                    <button type="button" class="wm-calendar-month-go" wire:click="goToSelectedMonth" x-on:click="openMonthPicker = false">{{ __('Go') }}</button>
                                 </div>
 
-                                <p class="wm-calendar-month-copy">Jump across planner months and review all active weddings in the same visual calendar.</p>
+                                <p class="wm-calendar-month-copy">{{ __('Jump across planner months and review all active weddings in the same visual calendar.') }}</p>
 
                                 <div class="wm-calendar-month-actions">
                                     <button type="button" class="wm-calendar-month-action" wire:click="goToToday" x-on:click="openMonthPicker = false">
-                                        Go to Today
+                                        {{ __('Go to Today') }}
                                     </button>
                                 </div>
                             </div>
                         </div>
-                        <button type="button" class="wm-calendar-nav-button" wire:click="nextMonth">Next</button>
+                        <button type="button" class="wm-calendar-nav-button" wire:click="nextMonth">{{ __('Next') }}</button>
                     </div>
 
                     <div class="wm-calendar-legend">
-                        <span class="wm-calendar-legend-chip"><span class="wm-calendar-legend-dot wm-dot-olive"></span>Checklist</span>
-                        <span class="wm-calendar-legend-chip"><span class="wm-calendar-legend-dot wm-dot-rose"></span>Payments</span>
-                        <span class="wm-calendar-legend-chip"><span class="wm-calendar-legend-dot wm-dot-sky"></span>Events</span>
+                        <span class="wm-calendar-legend-chip"><span class="wm-calendar-legend-dot wm-dot-olive"></span>{{ __('Checklist') }}</span>
+                        <span class="wm-calendar-legend-chip"><span class="wm-calendar-legend-dot wm-dot-rose"></span>{{ __('Payments') }}</span>
+                        <span class="wm-calendar-legend-chip"><span class="wm-calendar-legend-dot wm-dot-sky"></span>{{ __('Events') }}</span>
                     </div>
 
                     <div class="wm-calendar-nav">
-                        <button type="button" class="wm-calendar-view-button {{ $calendarView === 'month' ? 'is-active' : '' }}" wire:click="setCalendarView('month')">Month</button>
-                        <button type="button" class="wm-calendar-view-button {{ $calendarView === 'list' ? 'is-active' : '' }}" wire:click="setCalendarView('list')">List</button>
+                        <button type="button" class="wm-calendar-view-button {{ $calendarView === 'month' ? 'is-active' : '' }}" wire:click="setCalendarView('month')">{{ __('Month') }}</button>
+                        <button type="button" class="wm-calendar-view-button {{ $calendarView === 'list' ? 'is-active' : '' }}" wire:click="setCalendarView('list')">{{ __('List') }}</button>
                     </div>
                 </div>
 
                 @if ($calendarView === 'month')
                     <div class="wm-calendar-grid">
                         @foreach ($weekdayLabels as $label)
-                            <div class="wm-calendar-weekday">{{ $label }}</div>
+                            <div class="wm-calendar-weekday">{{ __($label) }}</div>
                         @endforeach
 
                         @foreach ($cells as $cell)
@@ -943,11 +943,11 @@
                                 <div class="wm-calendar-list-copy">
                                     <p class="wm-calendar-list-title">{{ $item['title'] }}</p>
                                     <p class="wm-calendar-list-meta">
-                                        {{ ucfirst($item['kind']) }}
+                                        {{ __(ucfirst($item['kind'])) }}
                                         · {{ $item['project_name'] }}
-                                        · {{ $item['start_date']->format('F j, Y') }}
+                                        · {{ \App\Support\Language::current()->date($item['start_date']) }}
                                         @if ($item['kind'] === 'event' && $item['end_date']->ne($item['start_date']))
-                                            - {{ $item['end_date']->format('F j, Y') }}
+                                            - {{ \App\Support\Language::current()->date($item['end_date']) }}
                                         @endif
                                     </p>
 
@@ -959,7 +959,7 @@
                                         <div class="wm-calendar-list-program">{!! $item['program_html'] !!}</div>
                                     @endif
 
-                                    <p class="wm-calendar-list-text"><a href="{{ $item['project_dashboard_url'] }}" class="wm-master-link">Open event</a></p>
+                                    <p class="wm-calendar-list-text"><a href="{{ $item['project_dashboard_url'] }}" class="wm-master-link">{{ __('Open event') }}</a></p>
                                 </div>
 
                                 <div class="wm-calendar-list-side">
@@ -971,7 +971,7 @@
                                 </div>
                             </article>
                         @empty
-                            <div class="wm-calendar-empty">No calendar items found.</div>
+                            <div class="wm-calendar-empty">{{ __('No calendar items found.') }}</div>
                         @endforelse
                     </div>
                 @endif
@@ -981,8 +981,8 @@
                 <section class="wm-master-card wm-master-panel">
                     <div class="wm-master-panel-head">
                         <div>
-                            <h2 class="wm-master-panel-title">Next 10 Payment Deadlines</h2>
-                            <p class="wm-master-panel-copy">Upcoming unpaid supplier payments across all active events.</p>
+                            <h2 class="wm-master-panel-title">{{ __('Next 10 Payment Deadlines') }}</h2>
+                            <p class="wm-master-panel-copy">{{ __('Upcoming unpaid supplier payments across all active events.') }}</p>
                         </div>
                     </div>
 
@@ -993,10 +993,10 @@
                                     <p class="wm-master-list-title">{{ $item['title'] }}</p>
                                     <p class="wm-master-list-meta">{{ $item['project_name'] }} · {{ $item['subtitle'] }}</p>
                                 </div>
-                                <div class="wm-master-list-date">{{ $item['start_date']->format('M j, Y') }}</div>
+                                <div class="wm-master-list-date">{{ \App\Support\Language::current()->date($item['start_date'], 'M j, Y', 'j M Y') }}</div>
                             </button>
                         @empty
-                            <div class="wm-calendar-empty">No upcoming unpaid payments.</div>
+                            <div class="wm-calendar-empty">{{ __('No upcoming unpaid payments.') }}</div>
                         @endforelse
                     </div>
                 </section>
@@ -1004,8 +1004,8 @@
                 <section class="wm-master-card wm-master-panel">
                     <div class="wm-master-panel-head">
                         <div>
-                            <h2 class="wm-master-panel-title">Next 10 Checklist Deadlines</h2>
-                            <p class="wm-master-panel-copy">Upcoming open checklist items across all active events.</p>
+                            <h2 class="wm-master-panel-title">{{ __('Next 10 Checklist Deadlines') }}</h2>
+                            <p class="wm-master-panel-copy">{{ __('Upcoming open checklist items across all active events.') }}</p>
                         </div>
                     </div>
 
@@ -1016,10 +1016,10 @@
                                     <p class="wm-master-list-title">{{ $item['title'] }}</p>
                                     <p class="wm-master-list-meta">{{ $item['project_name'] }}</p>
                                 </div>
-                                <div class="wm-master-list-date">{{ $item['start_date']->format('M j, Y') }}</div>
+                                <div class="wm-master-list-date">{{ \App\Support\Language::current()->date($item['start_date'], 'M j, Y', 'j M Y') }}</div>
                             </button>
                         @empty
-                            <div class="wm-calendar-empty">No upcoming checklist deadlines.</div>
+                            <div class="wm-calendar-empty">{{ __('No upcoming checklist deadlines.') }}</div>
                         @endforelse
                     </div>
                 </section>
@@ -1039,9 +1039,9 @@
                                 default => 'Project event',
                             } }}
                             · {{ $selectedItem['project_name'] }}
-                            · {{ $selectedItem['start_date']->format('F j, Y') }}
+                            · {{ \App\Support\Language::current()->date($selectedItem['start_date']) }}
                             @if ($selectedItem['kind'] === 'event' && $selectedItem['end_date']->ne($selectedItem['start_date']))
-                                - {{ $selectedItem['end_date']->format('F j, Y') }}
+                                - {{ \App\Support\Language::current()->date($selectedItem['end_date']) }}
                             @endif
                             @if ($selectedItem['kind'] === 'event' && ! $selectedItem['is_all_day'])
                                 · {{ $selectedItem['starts_at']->format('H:i') }}{{ $selectedItem['ends_at'] ? ' - ' . $selectedItem['ends_at']->format('H:i') : '' }}
@@ -1050,9 +1050,9 @@
                             @endif
                         </p>
                         <p class="wm-calendar-detail-text">
-                            <a href="{{ $selectedItem['project_dashboard_url'] }}" class="wm-master-link">Open event dashboard</a>
+                            <a href="{{ $selectedItem['project_dashboard_url'] }}" class="wm-master-link">{{ __('Open event dashboard') }}</a>
                             ·
-                            <a href="{{ $selectedItem['project_url'] }}" class="wm-master-link">Open event calendar</a>
+                            <a href="{{ $selectedItem['project_url'] }}" class="wm-master-link">{{ __('Open event calendar') }}</a>
                         </p>
                     </div>
 
@@ -1075,10 +1075,10 @@
                             color="danger"
                             wire:click="promptDeleteCalendarEvent({{ $selectedItem['id'] }})"
                         >
-                            Delete
+                            {{ __('Delete') }}
                         </x-filament::button>
                         <x-filament::button color="gray" wire:click="editCalendarEvent({{ $selectedItem['id'] }})">
-                            Edit
+                            {{ __('Edit') }}
                         </x-filament::button>
                     </div>
                 @endif
@@ -1093,7 +1093,7 @@
             <div class="wm-calendar-detail" role="dialog" aria-modal="true">
                 <div class="wm-calendar-detail-head">
                     <div>
-                        <h3 class="wm-calendar-detail-title">Delete event?</h3>
+                        <h3 class="wm-calendar-detail-title">{{ __('Delete event?') }}</h3>
                         <p class="wm-calendar-detail-meta">
                             This will permanently delete {{ $eventToDelete?->title ? '"' . $eventToDelete->title . '"' : 'this event' }} from the project calendar.
                         </p>
@@ -1106,10 +1106,10 @@
 
                 <div class="wm-calendar-detail-actions">
                     <x-filament::button color="gray" wire:click="cancelDeleteCalendarEvent">
-                        Cancel
+                        {{ __('Cancel') }}
                     </x-filament::button>
                     <x-filament::button color="danger" wire:click="confirmDeleteCalendarEvent">
-                        Delete event
+                        {{ __('Delete event') }}
                     </x-filament::button>
                 </div>
             </div>
@@ -1120,8 +1120,8 @@
             <div class="wm-calendar-detail" role="dialog" aria-modal="true">
                 <div class="wm-calendar-detail-head">
                     <div>
-                        <h3 class="wm-calendar-detail-title">Edit project event</h3>
-                        <p class="wm-calendar-detail-meta">Update event dates, timing, description and program.</p>
+                        <h3 class="wm-calendar-detail-title">{{ __('Edit project event') }}</h3>
+                        <p class="wm-calendar-detail-meta">{{ __('Update event dates, timing, description and program.') }}</p>
                     </div>
 
                     <button type="button" class="wm-calendar-detail-close" wire:click="closeProjectEventEditor">
@@ -1130,32 +1130,32 @@
                 </div>
 
                 <div class="wm-calendar-field" style="margin-top: 1rem;">
-                    <label for="master-calendar-edit-event-title">Title</label>
+                    <label for="master-calendar-edit-event-title">{{ __('Title') }}</label>
                     <input id="master-calendar-edit-event-title" type="text" class="wm-calendar-input" wire:model="editEventForm.title">
                     @error('editEventForm.title') <p class="wm-calendar-detail-text">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="wm-calendar-field" style="margin-top: 0.85rem;">
-                    <label for="master-calendar-edit-event-description">Description</label>
+                    <label for="master-calendar-edit-event-description">{{ __('Description') }}</label>
                     <textarea id="master-calendar-edit-event-description" class="wm-calendar-textarea" rows="3" wire:model="editEventForm.description"></textarea>
                 </div>
 
                 <div class="wm-calendar-field-grid" style="margin-top: 0.85rem;">
                     <label class="wm-calendar-toggle">
                         <input type="checkbox" wire:model.live="editEventForm.is_multi_day">
-                        <span>Event spans multiple days</span>
+                        <span>{{ __('Event spans multiple days') }}</span>
                     </label>
 
                     <label class="wm-calendar-toggle">
                         <input type="checkbox" wire:model.live="editEventForm.is_all_day">
-                        <span>All day</span>
+                        <span>{{ __('All day') }}</span>
                     </label>
                 </div>
 
                 @if (! ($editEventForm['is_multi_day'] ?? false))
                     <div class="wm-calendar-field-grid is-single" style="margin-top: 0.85rem;">
                         <div class="wm-calendar-field">
-                            <label for="master-calendar-edit-start-date">Date</label>
+                            <label for="master-calendar-edit-start-date">{{ __('Date') }}</label>
                             <input id="master-calendar-edit-start-date" type="date" class="wm-calendar-input" wire:model="editEventForm.start_date">
                             @error('editEventForm.start_date') <p class="wm-calendar-detail-text">{{ $message }}</p> @enderror
                         </div>
@@ -1163,12 +1163,12 @@
                 @else
                     <div class="wm-calendar-field-grid" style="margin-top: 0.85rem;">
                         <div class="wm-calendar-field">
-                            <label for="master-calendar-edit-start-date">Start date</label>
+                            <label for="master-calendar-edit-start-date">{{ __('Start date') }}</label>
                             <input id="master-calendar-edit-start-date" type="date" class="wm-calendar-input" wire:model="editEventForm.start_date">
                             @error('editEventForm.start_date') <p class="wm-calendar-detail-text">{{ $message }}</p> @enderror
                         </div>
                         <div class="wm-calendar-field">
-                            <label for="master-calendar-edit-end-date">End date</label>
+                            <label for="master-calendar-edit-end-date">{{ __('End date') }}</label>
                             <input id="master-calendar-edit-end-date" type="date" class="wm-calendar-input" wire:model="editEventForm.end_date">
                             @error('editEventForm.end_date') <p class="wm-calendar-detail-text">{{ $message }}</p> @enderror
                         </div>
@@ -1178,12 +1178,12 @@
                 @if (! ($editEventForm['is_all_day'] ?? false))
                     <div class="wm-calendar-field-grid" style="margin-top: 0.85rem;">
                         <div class="wm-calendar-field">
-                            <label for="master-calendar-edit-start-time">Start time</label>
+                            <label for="master-calendar-edit-start-time">{{ __('Start time') }}</label>
                             <input id="master-calendar-edit-start-time" type="time" class="wm-calendar-input" wire:model="editEventForm.start_time">
                             @error('editEventForm.start_time') <p class="wm-calendar-detail-text">{{ $message }}</p> @enderror
                         </div>
                         <div class="wm-calendar-field">
-                            <label for="master-calendar-edit-end-time">End time</label>
+                            <label for="master-calendar-edit-end-time">{{ __('End time') }}</label>
                             <input id="master-calendar-edit-end-time" type="time" class="wm-calendar-input" wire:model="editEventForm.end_time">
                             @error('editEventForm.end_time') <p class="wm-calendar-detail-text">{{ $message }}</p> @enderror
                         </div>
@@ -1192,22 +1192,22 @@
 
                 <label class="wm-calendar-toggle" style="margin-top: 0.85rem;">
                     <input type="checkbox" wire:model.live="editEventForm.include_program">
-                    <span>Insert program</span>
+                    <span>{{ __('Insert program') }}</span>
                 </label>
 
                 @if ($editEventForm['include_program'] ?? false)
                     <div class="wm-calendar-field" style="margin-top: 0.85rem;">
-                        <label for="master-calendar-edit-program-html">Program HTML</label>
+                        <label for="master-calendar-edit-program-html">{{ __('Program HTML') }}</label>
                         <textarea id="master-calendar-edit-program-html" class="wm-calendar-textarea" rows="8" wire:model="editEventForm.program_html"></textarea>
                     </div>
                 @endif
 
                 <div class="wm-calendar-detail-actions">
                     <x-filament::button color="gray" wire:click="closeProjectEventEditor">
-                        Cancel
+                        {{ __('Cancel') }}
                     </x-filament::button>
                     <x-filament::button wire:click="saveProjectEventChanges">
-                        Save changes
+                        {{ __('Save changes') }}
                     </x-filament::button>
                 </div>
             </div>

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\LeadResource\Pages;
 
 use App\Filament\Resources\LeadResource;
+use App\Filament\Resources\LeadResource\Pages\Concerns\TranslatesLeadBreadcrumb;
 use App\Models\Lead;
 use App\Models\Template;
 use App\Notifications\LeadQuestionnaireRequestNotification;
@@ -22,6 +23,8 @@ use Throwable;
 
 class ViewLeadFormData extends Page
 {
+    use TranslatesLeadBreadcrumb;
+
     use InteractsWithRecord;
 
     protected static string $resource = LeadResource::class;
@@ -39,30 +42,31 @@ class ViewLeadFormData extends Page
 
     public function getTitle(): string
     {
-        return sprintf('%s Questionnaire', $this->getRecordTitle());
+        return __(':name Questionnaire', ['name' => $this->getRecordTitle()]);
     }
 
     protected function getHeaderActions(): array
     {
         return [
             Action::make('sendFormByMail')
-                ->label('Send Form by mail')
+                ->label(__('Send Form by mail'))
                 ->icon('heroicon-o-envelope')
                 ->color('primary')
                 ->requiresConfirmation()
-                ->modalHeading('Send questionnaire by email?')
-                ->modalDescription(fn (): string => 'The questionnaire link will be sent to '.$this->formatEmailRecipients(
-                    $this->emailRecipients($this->getRecord())
-                ).'.')
+                ->modalHeading(__('Send questionnaire by email?'))
+                ->modalDescription(fn (): string => __('The questionnaire link will be sent to :recipients.', [
+                    'recipients' => $this->formatEmailRecipients($this->emailRecipients($this->getRecord())),
+                ]))
                 ->action(function (): void {
                     $this->sendFormByMail();
                 }),
             Action::make('openPublicForm')
-                ->label('Open public form')
+                ->label(__('Open public form'))
+                ->visible(fn (): bool => auth()->user()?->canViewAmounts() ?? true)
                 ->icon('heroicon-o-arrow-top-right-on-square')
                 ->url(fn (): string => $this->getRecord()->public_form_url, shouldOpenInNewTab: true),
             Action::make('markAsSent')
-                ->label(fn (): string => $this->getRecord()->form_sent_at ? 'Marked as sent' : 'Mark as sent')
+                ->label(fn (): string => __($this->getRecord()->form_sent_at ? __('Marked as sent') : __('Mark as sent')))
                 ->icon(fn (): string => $this->getRecord()->form_sent_at ? 'heroicon-o-check-circle' : 'heroicon-o-paper-airplane')
                 ->color(fn (): string => $this->getRecord()->form_sent_at ? 'success' : 'gray')
                 ->disabled(fn (): bool => filled($this->getRecord()->form_sent_at))
@@ -76,12 +80,12 @@ class ViewLeadFormData extends Page
                     $this->record = $lead->refresh();
 
                     Notification::make()
-                        ->title('Questionnaire marked as sent')
+                        ->title(__('Questionnaire marked as sent'))
                         ->success()
                         ->send();
                 }),
             Action::make('regenerateLink')
-                ->label('Regenerate link')
+                ->label(__('Regenerate link'))
                 ->icon('heroicon-o-arrow-path')
                 ->requiresConfirmation()
                 ->action(function (): void {
@@ -100,18 +104,18 @@ class ViewLeadFormData extends Page
 
         if ($recipients === []) {
             Notification::make()
-                ->title('Client email missing')
-                ->body('Add an email address to this lead before sending the questionnaire.')
+                ->title(__('Client email missing'))
+                ->body(__('Add an email address to this lead before sending the questionnaire.'))
                 ->danger()
                 ->send();
 
             return;
         }
 
-        if (! Template::query()->where('slug', 'mail-lead-questionnaire')->where('language', 'en')->exists()) {
+        if (! Template::localized($lead->organization_id, 'mail-lead-questionnaire', $lead->materialLanguage(), fallback: true)->exists()) {
             Notification::make()
-                ->title('Questionnaire email template missing')
-                ->body('Missing template slug: mail-lead-questionnaire.')
+                ->title(__('Questionnaire email template missing'))
+                ->body(__('Missing template slug: mail-lead-questionnaire.'))
                 ->danger()
                 ->send();
 
@@ -129,16 +133,16 @@ class ViewLeadFormData extends Page
             $this->record = $lead->refresh();
 
             Notification::make()
-                ->title('Questionnaire sent')
-                ->body('The questionnaire email was sent to '.$this->formatEmailRecipients($recipients).'.')
+                ->title(__('Questionnaire sent'))
+                ->body(__('The questionnaire email was sent to :recipients.', ['recipients' => $this->formatEmailRecipients($recipients)]))
                 ->success()
                 ->send();
         } catch (Throwable $exception) {
             report($exception);
 
             Notification::make()
-                ->title('Questionnaire could not be sent')
-                ->body('Check the mail configuration and questionnaire email template, then try again.')
+                ->title(__('Questionnaire could not be sent'))
+                ->body(__('Check the mail configuration and questionnaire email template, then try again.'))
                 ->danger()
                 ->send();
         }
@@ -169,7 +173,7 @@ class ViewLeadFormData extends Page
     protected function formatEmailRecipients(array $recipients): string
     {
         if ($recipients === []) {
-            return 'the client email';
+            return __('the client email');
         }
 
         if (count($recipients) === 1) {
@@ -178,7 +182,7 @@ class ViewLeadFormData extends Page
 
         $lastRecipient = array_pop($recipients);
 
-        return implode(', ', $recipients).' and '.$lastRecipient;
+        return __(':first and :last', ['first' => implode(', ', $recipients), 'last' => $lastRecipient]);
     }
 
     public function getSections(): array
@@ -251,6 +255,8 @@ class ViewLeadFormData extends Page
         $questionMap = $this->getQuestionMap();
 
         return collect($section['keys'])
+            ->reject(fn (string $key): bool => auth()->user()?->canViewAmounts() === false
+                && in_array($key, ['wedding_budget', 'side_events_budget'], true))
             ->map(fn (string $key): ?array => isset($questionMap[$key]) ? ['key' => $key, ...$questionMap[$key]] : null)
             ->filter();
     }
@@ -274,7 +280,7 @@ class ViewLeadFormData extends Page
     public function getFormattedAnswer(mixed $value, ?array $question = null): HtmlString
     {
         if (blank($value)) {
-            return new HtmlString('<div class="lead-form-data-answer-empty"><span class="lead-form-data-answer-empty-text">No answer yet</span></div>');
+            return new HtmlString('<div class="lead-form-data-answer-empty"><span class="lead-form-data-answer-empty-text">'.e(__('No answer yet')).'</span></div>');
         }
 
         if (is_array($value) && ($question['type'] ?? null) === 'images') {
@@ -284,9 +290,10 @@ class ViewLeadFormData extends Page
                     $url = e(Storage::disk('public')->url($path));
 
                     return sprintf(
-                        '<a class="lead-form-data-image-link" href="%s" target="_blank" rel="noopener noreferrer"><img src="%s" alt="Visual inspiration"></a>',
+                        '<a class="lead-form-data-image-link" href="%s" target="_blank" rel="noopener noreferrer"><img src="%s" alt="%s"></a>',
                         $url,
                         $url,
+                        e(__('Visual inspiration')),
                     );
                 })
                 ->implode('');

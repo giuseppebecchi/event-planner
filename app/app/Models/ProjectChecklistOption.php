@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjectChecklistOption extends Model
 {
+    use BelongsToOrganization;
+
     public const ASSIGNED_TO_OPTIONS = [
         'admin' => 'Admin',
         'client' => 'Client',
